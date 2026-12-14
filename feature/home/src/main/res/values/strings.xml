@@ -9,4 +9,5 @@
     <string name="home_menu_info">App info</string>
     <!-- Quoted so that the runs of spaces around the dots are kept. -->
     <string name="home_move_hint">"← → move   ·   OK confirm   ·   Back cancel"</string>
+    <string name="home_move_hint_grid">"← → ↑ ↓ move   ·   OK confirm   ·   Back cancel"</string>
 </resources>

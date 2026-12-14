@@ -1,6 +1,8 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
@@ -61,7 +63,8 @@ private fun rowFocus(key: String): HomeFocus = if (key == ADD_KEY) HomeFocus.Add
 internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: List<String>): HomeState {
     val current = rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
-    return remember { HomeState(current, listState, initialFocus, homeSignal, keys) }
+    val gridState = rememberLazyGridState()
+    return remember { HomeState(current, listState, gridState, initialFocus, homeSignal, keys) }
 }
 
 /**
@@ -72,6 +75,7 @@ internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: L
 internal class HomeState(
     currentState: MutableState<String?>,
     val listState: LazyListState,
+    val gridState: LazyGridState,
     initialFocus: HomeFocus,
     homeSignal: Int,
     keys: List<String>,
@@ -110,6 +114,13 @@ internal class HomeState(
     /** The toolbar item focus enters on: the one focused last. */
     var lastToolbar by mutableStateOf(allApps)
 
+    /** The grid's column count, or 0 when the home shows its row. Set by the home on every layout change. */
+    var columns = 0
+
+    private fun isShown(key: String): Boolean =
+        if (columns > 0) gridState.layoutInfo.visibleItemsInfo.any { it.key == key }
+        else listState.layoutInfo.visibleItemsInfo.any { it.key == key }
+
     /** The part of the row an item must stay inside, in root pixels (the screen inside its margins). Set by the row. */
     var span: ClosedFloatingPointRange<Float> = 0f..Float.MAX_VALUE
 
@@ -138,8 +149,10 @@ internal class HomeState(
                 }
                 current = key
                 val index = order.indexOf(key).takeIf { it >= 0 } ?: order.size
-                if (listState.layoutInfo.visibleItemsInfo.none { it.key == key }) listState.scrollToItem(index)
-                snapshotFlow { listState.layoutInfo.visibleItemsInfo.any { it.key == key } }.first { it }
+                if (!isShown(key)) {
+                    if (columns > 0) gridState.scrollToItem(index - index % columns) else listState.scrollToItem(index)
+                }
+                snapshotFlow { isShown(key) }.first { it }
                 requester(key).requestFocus()
             }
         }
@@ -179,8 +192,25 @@ internal class HomeState(
         else -> cards.firstOrNull { it.packageName == key }?.let { Reported(it, bounds[key]?.center) }
     }
 
-    /** Keeps the moving card on screen once the row is laid out in its new order. */
+    /** Keeps the moving card on screen once the row or the grid is laid out in its new order. */
     suspend fun bringMovingCardIntoView() {
+        if (columns > 0) {
+            snapshotFlow { gridState.layoutInfo }.drop(1).first()
+            val m = move ?: return
+            val info = gridState.layoutInfo
+            val item = info.visibleItemsInfo.firstOrNull { it.key == m.packageName }
+            if (item == null) {
+                val index = m.order.indexOf(m.packageName)
+                return gridState.scrollToItem(index - index % columns)
+            }
+            val delta = when {
+                item.offset.y < 0 -> item.offset.y.toFloat()
+                item.offset.y + item.size.height > info.viewportEndOffset -> (item.offset.y + item.size.height - info.viewportEndOffset).toFloat()
+                else -> 0f
+            }
+            if (delta != 0f) gridState.animateScrollBy(delta, LauncherMotion.settle())
+            return
+        }
         snapshotFlow { listState.layoutInfo }.drop(1).first()
         withFrameNanos { }
         val box = move?.let { bounds[it.packageName] } ?: return
@@ -255,7 +285,14 @@ internal class HomeState(
                     move = m.copy(order = m.order.toMutableList().apply { add(to, removeAt(from)) })
                 }
             }
-            Key.DirectionUp, Key.DirectionDown -> Unit
+            // In the grid, ↑ and ↓ move by a row.
+            Key.DirectionUp, Key.DirectionDown -> if (down && columns > 0) {
+                val from = m.order.indexOf(m.packageName)
+                val to = if (event.key == Key.DirectionUp) from - columns else from + columns
+                if (to in m.order.indices) {
+                    move = m.copy(order = m.order.toMutableList().apply { add(to, removeAt(from)) })
+                }
+            }
             in OkKeys -> when {
                 down && event.nativeKeyEvent.repeatCount == 0 -> gate.moveOkArmed = true
                 !down && gate.moveOkArmed -> {

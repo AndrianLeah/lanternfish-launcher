@@ -60,6 +60,8 @@ data class SettingsUiState(
 internal object SettingsTags {
     const val TITLE = "settings.title"
     const val DEVICE_SETTINGS = "settings.device_settings"
+    const val LAYOUT = "settings.layout"
+    const val COLUMNS = "settings.columns"
     const val LAST_USED = "settings.lastUsed"
     const val CLOCK = "settings.clock"
     const val ORDER = "settings.order"

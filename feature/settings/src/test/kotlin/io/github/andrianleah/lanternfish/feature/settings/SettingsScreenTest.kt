@@ -24,6 +24,7 @@ import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
+import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
@@ -124,7 +125,8 @@ class SettingsScreenTest {
     /** From the Home section's sidebar item, opens Clock format. */
     private fun openClockPicker() {
         press(Key.DirectionRight)
-        // Last used, then the clock.
+        // Layout, Last used, then the clock.
+        press(Key.DirectionDown)
         press(Key.DirectionDown)
         focused(SettingsTags.CLOCK)
         press(Key.DirectionCenter)
@@ -170,11 +172,11 @@ class SettingsScreenTest {
     fun rightEntersRowsLeftReturns() {
         settings = LauncherSettings(background = Background.MATRIX)
         show()
-        // Apps on home is read-only, so the first row to take focus is the next one.
+        // Apps on home is read-only, so the first row to take focus is the next one: Layout.
         press(Key.DirectionRight)
-        focused(SettingsTags.LAST_USED)
+        focused(SettingsTags.LAYOUT)
         press(Key.DirectionUp)
-        focused(SettingsTags.LAST_USED)
+        focused(SettingsTags.LAYOUT)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
@@ -184,7 +186,7 @@ class SettingsScreenTest {
         press(Key.DirectionLeft)
         focused(SettingsTags.section(SettingsSection.HOME))
         press(Key.DirectionRight)
-        focused(SettingsTags.LAST_USED)
+        focused(SettingsTags.LAYOUT)
         assertTrue(sections.isEmpty())
         // In Background the first row is the backgrounds, entered on the selected one, not the nearest.
         press(Key.DirectionLeft)
@@ -215,6 +217,38 @@ class SettingsScreenTest {
         option("12-hour").assertDoesNotExist()
         focused(SettingsTags.CLOCK)
         rule.onNodeWithTag(SettingsTags.CLOCK).assertTextContains("12-hour")
+    }
+
+    @Test
+    fun columnsShowOnlyInTheGrid() {
+        show()
+        rule.onNodeWithTag(SettingsTags.LAYOUT).assertTextContains("Row")
+        rule.onNodeWithTag(SettingsTags.COLUMNS).assertDoesNotExist()
+        press(Key.DirectionRight)
+        focused(SettingsTags.LAYOUT)
+        press(Key.DirectionCenter)
+        press(Key.DirectionDown)
+        focused(SettingsTags.option("Grid"))
+        press(Key.DirectionCenter)
+        assertEquals(HomeLayout.GRID, settings.homeLayout)
+        rule.onNodeWithTag(SettingsTags.COLUMNS).assertTextContains("6")
+    }
+
+    @Test
+    fun columnsPickerStoresTheCount() {
+        settings = LauncherSettings(homeLayout = HomeLayout.GRID)
+        show()
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        focused(SettingsTags.COLUMNS)
+        press(Key.DirectionCenter)
+        focused(SettingsTags.option("6"))
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        focused(SettingsTags.option("8"))
+        press(Key.DirectionCenter)
+        assertEquals(8, settings.gridColumns)
+        rule.onNodeWithTag(SettingsTags.COLUMNS).assertTextContains("8")
     }
 
     @Test
@@ -501,7 +535,7 @@ class SettingsScreenTest {
     fun backFromSidebarCallsOnBack() {
         show()
         press(Key.DirectionRight)
-        focused(SettingsTags.LAST_USED)
+        focused(SettingsTags.LAYOUT)
         // Back from a row goes to the sidebar first.
         rule.pressBackKey()
         focused(SettingsTags.section(SettingsSection.HOME))
@@ -514,7 +548,7 @@ class SettingsScreenTest {
     fun backOnTheDispatcherFromSidebarCallsOnBack() {
         show()
         press(Key.DirectionRight)
-        focused(SettingsTags.LAST_USED)
+        focused(SettingsTags.LAYOUT)
         // Back from a row goes to the sidebar first.
         rule.pressBackOnDispatcher()
         focused(SettingsTags.section(SettingsSection.HOME))

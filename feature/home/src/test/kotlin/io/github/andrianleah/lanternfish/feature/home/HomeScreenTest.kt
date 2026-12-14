@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
+import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
@@ -54,7 +56,12 @@ class HomeScreenTest {
     private var cards by mutableStateOf(four)
     private var signal by mutableIntStateOf(0)
 
-    private fun show(initial: List<HomeCard> = four, focus: HomeFocus = HomeFocus.First) {
+    private fun show(
+        initial: List<HomeCard> = four,
+        focus: HomeFocus = HomeFocus.First,
+        layout: HomeLayout = HomeLayout.ROW,
+        columns: Int = 3,
+    ) {
         cards = initial
         rule.setContent {
             LauncherTheme {
@@ -75,6 +82,8 @@ class HomeScreenTest {
                     onRemove = {},
                     onAppInfo = {},
                     onFocusChanged = { _, _ -> },
+                    layout = layout,
+                    columns = columns,
                 )
             }
         }
@@ -150,6 +159,76 @@ class HomeScreenTest {
         focused(HomeTags.card("app.b"))
         press(Key.DirectionRight)
         focused(HomeTags.card("app.c"))
+    }
+
+    private fun cards(vararg labels: String) = labels.map { card("app.${it.lowercase()}", it) }
+
+    @Test
+    fun gridShowsEveryAppAndTheAddTile() {
+        show(layout = HomeLayout.GRID)
+        listOf("app.a", "app.b", "app.c", "app.d").forEach { rule.onNodeWithTag(HomeTags.card(it)).assertIsDisplayed() }
+        rule.onNodeWithTag(HomeTags.ADD).assertIsDisplayed()
+        focused(HomeTags.card("app.a"))
+    }
+
+    @Test
+    fun gridMovesFocusAcrossAndDown() {
+        // Three columns: Alfa Bravo Charlie, then Delta and the Add tile.
+        show(layout = HomeLayout.GRID)
+        press(Key.DirectionRight)
+        focused(HomeTags.card("app.b"))
+        press(Key.DirectionDown)
+        focused(HomeTags.ADD)
+        press(Key.DirectionLeft)
+        focused(HomeTags.card("app.d"))
+        press(Key.DirectionUp)
+        focused(HomeTags.card("app.a"))
+    }
+
+    @Test
+    fun gridNeverLeavesSideways() {
+        show(layout = HomeLayout.GRID)
+        press(Key.DirectionLeft)
+        focused(HomeTags.card("app.a"))
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        focused(HomeTags.card("app.c"))
+    }
+
+    @Test
+    fun gridUpFromTheTopRowGoesToTheToolbar() {
+        show(layout = HomeLayout.GRID)
+        press(Key.DirectionRight)
+        press(Key.DirectionUp)
+        focused(HomeTags.ALL_APPS)
+        press(Key.DirectionDown)
+        focused(HomeTags.card("app.b"))
+    }
+
+    @Test
+    fun gridShowsTwoRowsAndScrollsAWholeRow() {
+        // Alfa Bravo Charlie / Delta Echo Foxtrot / Golf Hotel and the Add tile: the third row is off screen.
+        show(cards("Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel"), layout = HomeLayout.GRID)
+        rule.onNodeWithTag(HomeTags.card("app.golf")).assertIsNotDisplayed()
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        focused(HomeTags.card("app.golf"))
+        rule.onNodeWithTag(HomeTags.card("app.golf")).assertIsDisplayed()
+        rule.onNodeWithTag(HomeTags.card("app.delta")).assertIsDisplayed()
+        rule.onNodeWithTag(HomeTags.card("app.alfa")).assertIsNotDisplayed()
+    }
+
+    @Test
+    fun gridMoveGoesByRows() {
+        show(cards("Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot"), layout = HomeLayout.GRID)
+        press(Key.DirectionRight)
+        longPress("app.bravo")
+        press(Key.DirectionCenter)
+        rule.onNodeWithText(MOVE_HINT_GRID).assertIsDisplayed()
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertEquals(listOf(1 to 4), moves)
     }
 
     @Test
@@ -362,5 +441,6 @@ class HomeScreenTest {
     private companion object {
         const val EMPTY_HINT = "Add the apps you use most: you’ll find them here, in the order you like."
         const val MOVE_HINT = "← → move   ·   OK confirm   ·   Back cancel"
+        const val MOVE_HINT_GRID = "← → ↑ ↓ move   ·   OK confirm   ·   Back cancel"
     }
 }

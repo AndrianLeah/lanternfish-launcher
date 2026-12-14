@@ -61,7 +61,9 @@ class SectionHomeTest {
     private fun focused(tag: String) = rule.onNodeWithTag(tag).assertIsFocused()
 
     private fun openClockSheet() {
+        // Layout, Last used, then the clock.
         press(Key.DirectionRight)
+        press(Key.DirectionDown)
         press(Key.DirectionDown)
         focused(SettingsTags.CLOCK)
         press(Key.DirectionCenter)

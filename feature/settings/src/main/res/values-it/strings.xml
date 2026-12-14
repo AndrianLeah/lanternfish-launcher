@@ -12,6 +12,12 @@
     <!-- Impostazioni · home -->
     <string name="settings_home_description">Le app le aggiungi, togli e sposti dalla home: tieni premuto OK su una app.</string>
     <string name="settings_home_count">App nella home</string>
+    <string name="settings_layout">Disposizione</string>
+    <string name="settings_layout_description">Come la home mostra le app.</string>
+    <string name="settings_layout_row">Riga</string>
+    <string name="settings_layout_grid">Griglia</string>
+    <string name="settings_columns">Colonne</string>
+    <string name="settings_columns_description">App in ogni riga della griglia. Se ne vedono due righe alla volta, le altre scorrono.</string>
     <string name="settings_last_used">Mostra «Ultimo uso»</string>
     <string name="settings_clock">Formato dell’orologio</string>
     <string name="settings_clock_description">Come appare l’ora nella home e nel salvaschermo.</string>

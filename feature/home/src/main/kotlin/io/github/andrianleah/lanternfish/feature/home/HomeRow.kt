@@ -143,6 +143,6 @@ private fun OpenInMargins(state: HomeState, key: String, openWidth: Float, close
     }
 }
 
-private fun Modifier.rowItem(state: HomeState, key: String) = this
+internal fun Modifier.rowItem(state: HomeState, key: String) = this
     .focusRequester(state.requester(key))
     .onFocusChanged { state.onRowFocus(key, it.isFocused) }

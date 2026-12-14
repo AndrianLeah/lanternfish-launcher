@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
+import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.designsystem.Dimens
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
@@ -27,8 +28,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 
 /**
- * The home: clock, toolbar and the row of home apps closed by the Add card. The row's current
- * card stays open while focus is in the toolbar or in the card's menu. [onFocusChanged] reports
+ * The home: clock, toolbar and the home apps closed by the Add card, as a row of cards or, with [layout] GRID, a grid
+ * of [columns] tiles two rows tall. The current card stays open while focus is in the toolbar or in the card's menu. [onFocusChanged] reports
  * the current card (null for the Add card) with its centre in root pixels, when it changes and
  * while that centre moves.
  */
@@ -48,9 +49,13 @@ fun HomeScreen(
     onRemove: (String) -> Unit,
     onAppInfo: (String) -> Unit,
     onFocusChanged: (HomeCard?, centre: Offset?) -> Unit,
+    layout: HomeLayout = HomeLayout.ROW,
+    columns: Int = 6,
 ) {
     val keys = cards.map { it.packageName }
     val state = rememberHomeState(initialFocus, homeSignal, keys)
+    val grid = layout == HomeLayout.GRID
+    state.columns = if (grid) columns else 0
     val byKey = cards.associateBy { it.packageName }
     val shown = state.order(keys).mapNotNull { byKey[it] }
     val shownKeys by rememberUpdatedState(shown.map { it.packageName })
@@ -103,15 +108,15 @@ fun HomeScreen(
                 text = stringResource(R.string.home_empty_hint),
                 style = LauncherType.Secondary,
                 color = LauncherColors.ContentSecondary,
-                modifier = Modifier.padding(start = Dimens.Margin, top = 500.dp),
+                modifier = Modifier.padding(start = Dimens.Margin, top = if (grid) GridTop - 52.dp else 500.dp),
             )
         }
 
-        HomeRow(state, shown, h24, onLaunch, onAdd)
+        if (grid) HomeGrid(state, shown, columns, onLaunch, onAdd) else HomeRow(state, shown, h24, onLaunch, onAdd)
 
         if (state.move != null) {
             Text(
-                text = stringResource(R.string.home_move_hint),
+                text = stringResource(if (grid) R.string.home_move_hint_grid else R.string.home_move_hint),
                 style = LauncherType.Secondary,
                 color = LauncherColors.ContentSecondary,
                 modifier = Modifier.padding(start = Dimens.Margin, top = 970.dp),

@@ -42,6 +42,8 @@ class SettingsStoreTest {
         val all = LauncherSettings(
             homeApps = listOf("b.app", "a.app"),
             showLastUsed = false,
+            homeLayout = HomeLayout.GRID,
+            gridColumns = 8,
             clock = ClockFormat.H12,
             allAppsOrder = AllAppsOrder.RECENT,
             showSystemApps = true,
@@ -58,6 +60,15 @@ class SettingsStoreTest {
         )
         store.update { all }
         assertEquals(all, store.settings.first())
+    }
+
+    @Test
+    fun columnsOutsideTheRangeFallBack() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[intPreferencesKey("grid_columns")] = 12 }
+        assertEquals(6, SettingsStore(ds).settings.first().gridColumns)
+        SettingsStore(ds).update { it.copy(gridColumns = 2) }
+        assertEquals(3, ds.data.first()[intPreferencesKey("grid_columns")])
     }
 
     @Test

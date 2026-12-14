@@ -61,7 +61,9 @@ internal fun HomeMenuOverlay(anchor: Rect, menu: @Composable () -> Unit) {
         place = { size, layer ->
             val maxX = layer.width - Dimens.Margin.roundToPx() - size.width
             val x = anchor.left.roundToInt().coerceAtMost(maxX).coerceAtLeast(0)
-            val y = (anchor.top - MenuGap.toPx()).roundToInt() - size.height
+            // Above the card; below it when there is no room above (the grid's top row).
+            val above = (anchor.top - MenuGap.toPx()).roundToInt() - size.height
+            val y = if (above >= 0) above else (anchor.bottom + MenuGap.toPx()).roundToInt().coerceAtMost(layer.height - size.height)
             IntOffset(x, y.coerceAtLeast(0))
         },
         menu = menu,

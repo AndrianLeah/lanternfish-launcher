@@ -13,6 +13,7 @@ import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.data.UsageStatsSource
 import io.github.andrianleah.lanternfish.core.navigation.LauncherLifecycle
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
+import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.core.text.LastUsed
 import io.github.andrianleah.lanternfish.core.ui.dayTicker
 import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
@@ -68,6 +69,11 @@ class HomeViewModel internal constructor(
     val clock: StateFlow<ClockFormat> = currentSettings.settings
         .map { it.clock }
         .stateIn(viewModelScope, SharingStarted.Eagerly, currentSettings.settings.value.clock)
+
+    /** How the home lays out its apps, and the grid's columns: the stored ones from the first frame. */
+    val layout: StateFlow<Pair<HomeLayout, Int>> = currentSettings.settings
+        .map { it.homeLayout to it.gridColumns }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, currentSettings.settings.value.let { it.homeLayout to it.gridColumns })
 
     init {
         viewModelScope.launch {

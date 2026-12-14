@@ -3,6 +3,9 @@ package io.github.andrianleah.lanternfish.core.settings
 data class LauncherSettings(
     val homeApps: List<String> = emptyList(),
     val showLastUsed: Boolean = true,
+    val homeLayout: HomeLayout = HomeLayout.ROW,
+    /** Columns of the grid layout, within [GRID_COLUMNS]. */
+    val gridColumns: Int = 6,
     val clock: ClockFormat = ClockFormat.AUTO,
     val allAppsOrder: AllAppsOrder = AllAppsOrder.ALPHABETICAL,
     val showSystemApps: Boolean = false,

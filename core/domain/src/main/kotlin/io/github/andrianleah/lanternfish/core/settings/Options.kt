@@ -12,6 +12,12 @@ fun ClockFormat.uses24Hour(device24Hour: Boolean): Boolean = when (this) {
 
 enum class AllAppsOrder { ALPHABETICAL, RECENT }
 
+/** How the home shows its apps: one row of cards, or a grid of tiles two rows tall that scrolls by rows. */
+enum class HomeLayout { ROW, GRID }
+
+/** The grid's column counts the user can pick. */
+val GRID_COLUMNS = 3..8
+
 enum class Background { BLACK, AURORA, NEBULA, MATRIX }
 
 enum class Intensity(val gain: Float) {

@@ -8,11 +8,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.andrianleah.lanternfish.core.settings.AllAppsOrder
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
+import io.github.andrianleah.lanternfish.core.settings.GRID_COLUMNS
+import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 
-/** Home: how many apps the home holds, Last used, the clock, the order of All apps, system apps. */
+/**
+ * Home: how many apps the home holds, the layout (and the grid's columns), Last used, the clock, the order of All apps,
+ * system apps.
+ */
 @Composable
 internal fun SectionHome(
     settings: LauncherSettings,
@@ -26,13 +31,36 @@ internal fun SectionHome(
         description = stringResource(R.string.settings_home_description),
     ) {
         SettingRow(label = stringResource(R.string.settings_home_count), value = homeCount.toString(), kind = RowKind.INFO)
+        PickerRow(
+            label = stringResource(R.string.settings_layout),
+            description = stringResource(R.string.settings_layout_description),
+            options = listOf(
+                HomeLayout.ROW to stringResource(R.string.settings_layout_row),
+                HomeLayout.GRID to stringResource(R.string.settings_layout_grid),
+            ),
+            selected = settings.homeLayout,
+            onSelect = { layout -> onUpdate { it.copy(homeLayout = layout) } },
+            openSheet = openSheet,
+            modifier = Modifier.focusRequester(firstRow).testTag(SettingsTags.LAYOUT),
+        )
+        if (settings.homeLayout == HomeLayout.GRID) {
+            PickerRow(
+                label = stringResource(R.string.settings_columns),
+                description = stringResource(R.string.settings_columns_description),
+                options = GRID_COLUMNS.map { it to it.toString() },
+                selected = settings.gridColumns,
+                onSelect = { columns -> onUpdate { it.copy(gridColumns = columns) } },
+                openSheet = openSheet,
+                modifier = Modifier.testTag(SettingsTags.COLUMNS),
+            )
+        }
         SettingRow(
             label = stringResource(R.string.settings_last_used),
             value = null,
             kind = RowKind.SWITCH,
             checked = settings.showLastUsed,
             onClick = { onUpdate { it.copy(showLastUsed = !it.showLastUsed) } },
-            modifier = Modifier.focusRequester(firstRow).testTag(SettingsTags.LAST_USED),
+            modifier = Modifier.testTag(SettingsTags.LAST_USED),
         )
         PickerRow(
             label = stringResource(R.string.settings_clock),

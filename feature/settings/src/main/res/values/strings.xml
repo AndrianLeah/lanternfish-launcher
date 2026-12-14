@@ -12,6 +12,12 @@
     <!-- Settings · home -->
     <string name="settings_home_description">Add, remove and move apps on the home screen: hold OK on an app.</string>
     <string name="settings_home_count">Apps on home</string>
+    <string name="settings_layout">Layout</string>
+    <string name="settings_layout_description">How the home shows its apps.</string>
+    <string name="settings_layout_row">Row</string>
+    <string name="settings_layout_grid">Grid</string>
+    <string name="settings_columns">Columns</string>
+    <string name="settings_columns_description">Apps in each row of the grid. Two rows show at a time, and the others scroll.</string>
     <string name="settings_last_used">Show “Last used”</string>
     <string name="settings_clock">Clock format</string>
     <string name="settings_clock_description">How the time appears on home and in the screensaver.</string>

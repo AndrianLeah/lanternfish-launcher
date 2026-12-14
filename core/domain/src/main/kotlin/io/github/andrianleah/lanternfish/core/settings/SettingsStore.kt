@@ -59,6 +59,8 @@ class SettingsStore(
     private object Keys {
         val homeApps = stringPreferencesKey("home_apps")
         val showLastUsed = booleanPreferencesKey("show_last_used")
+        val homeLayout = stringPreferencesKey("home_layout")
+        val gridColumns = intPreferencesKey("grid_columns")
         val clock = stringPreferencesKey("clock")
         val allAppsOrder = stringPreferencesKey("all_apps_order")
         val showSystemApps = booleanPreferencesKey("show_system_apps")
@@ -84,6 +86,8 @@ class SettingsStore(
         return LauncherSettings(
             homeApps = HomeList.decode(this[Keys.homeApps]),
             showLastUsed = this[Keys.showLastUsed] ?: d.showLastUsed,
+            homeLayout = enumOr(this[Keys.homeLayout], d.homeLayout),
+            gridColumns = this[Keys.gridColumns]?.takeIf { it in GRID_COLUMNS } ?: d.gridColumns,
             clock = enumOr(this[Keys.clock], d.clock),
             allAppsOrder = enumOr(this[Keys.allAppsOrder], d.allAppsOrder),
             showSystemApps = this[Keys.showSystemApps] ?: d.showSystemApps,
@@ -103,6 +107,8 @@ class SettingsStore(
     private fun androidx.datastore.preferences.core.MutablePreferences.write(s: LauncherSettings) {
         this[Keys.homeApps] = HomeList.encode(s.homeApps)
         this[Keys.showLastUsed] = s.showLastUsed
+        this[Keys.homeLayout] = s.homeLayout.name
+        this[Keys.gridColumns] = s.gridColumns.coerceIn(GRID_COLUMNS)
         this[Keys.clock] = s.clock.name
         this[Keys.allAppsOrder] = s.allAppsOrder.name
         this[Keys.showSystemApps] = s.showSystemApps
