@@ -7,7 +7,7 @@ data class LauncherSettings(
     val allAppsOrder: AllAppsOrder = AllAppsOrder.ALPHABETICAL,
     val showSystemApps: Boolean = false,
     val background: Background = Background.BLACK,
-    val intensity: Intensity = Intensity.BASSA,
+    val intensity: Intensity = Intensity.LOW,
     val tintFromApp: Boolean = true,
     /** The icon pack's package; [NO_ICON_PACK] for none. */
     val iconPack: String = DEFAULT_ICON_PACK,

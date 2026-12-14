@@ -46,7 +46,7 @@ class SettingsStoreTest {
             allAppsOrder = AllAppsOrder.RECENT,
             showSystemApps = true,
             background = Background.MATRIX,
-            intensity = Intensity.ALTA,
+            intensity = Intensity.HIGH,
             tintFromApp = false,
             iconPack = "pack.x",
             missingIcon = MissingIcon.APP_ICON,

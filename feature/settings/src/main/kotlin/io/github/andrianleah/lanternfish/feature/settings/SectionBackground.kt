@@ -62,9 +62,9 @@ internal fun SectionBackground(
                 label = stringResource(R.string.settings_intensity),
                 description = stringResource(R.string.settings_intensity_description),
                 options = listOf(
-                    Intensity.BASSA to stringResource(R.string.settings_intensity_low),
-                    Intensity.MEDIA to stringResource(R.string.settings_intensity_medium),
-                    Intensity.ALTA to stringResource(R.string.settings_intensity_high),
+                    Intensity.LOW to stringResource(R.string.settings_intensity_low),
+                    Intensity.MEDIUM to stringResource(R.string.settings_intensity_medium),
+                    Intensity.HIGH to stringResource(R.string.settings_intensity_high),
                 ),
                 selected = settings.intensity,
                 onSelect = { intensity -> onUpdate { it.copy(intensity = intensity) } },

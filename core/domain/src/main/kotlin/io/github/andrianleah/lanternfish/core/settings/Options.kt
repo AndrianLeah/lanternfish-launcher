@@ -15,9 +15,9 @@ enum class AllAppsOrder { ALPHABETICAL, RECENT }
 enum class Background { BLACK, AURORA, NEBULA, MATRIX }
 
 enum class Intensity(val gain: Float) {
-    BASSA(0.55f),
-    MEDIA(0.8f),
-    ALTA(1f),
+    LOW(0.55f),
+    MEDIUM(0.8f),
+    HIGH(1f),
 }
 
 enum class MissingIcon { MONOGRAM, APP_ICON }
