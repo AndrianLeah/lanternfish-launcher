@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wszystkie aplikacje -->
+    <string name="apps_title">Wszystkie aplikacje</string>
+    <plurals name="apps_count">
+        <item quantity="one">%d aplikacja</item>
+        <item quantity="few">%d aplikacje</item>
+        <item quantity="many">%d aplikacji</item>
+        <item quantity="other">%d aplikacji</item>
+    </plurals>
+    <string name="apps_menu_add">Dodaj na ekran główny</string>
+    <string name="apps_menu_remove">Usuń z ekranu głównego</string>
+    <string name="apps_menu_info">Informacje o aplikacji</string>
+    <string name="apps_menu_uninstall">Odinstaluj</string>
+
+    <!-- Dodaj na ekran główny -->
+    <string name="apps_add_title">Dodaj na ekran główny</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="one">%d aplikacja poza ekranem głównym · OK, aby dodać</item>
+        <item quantity="few">%d aplikacje poza ekranem głównym · OK, aby dodać</item>
+        <item quantity="many">%d aplikacji poza ekranem głównym · OK, aby dodać</item>
+        <item quantity="other">%d aplikacji poza ekranem głównym · OK, aby dodać</item>
+    </plurals>
+</resources>

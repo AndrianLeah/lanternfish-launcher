@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tüm uygulamalar -->
+    <string name="apps_title">Tüm uygulamalar</string>
+    <plurals name="apps_count">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <string name="apps_menu_add">Ana ekrana ekle</string>
+    <string name="apps_menu_remove">Ana ekrandan kaldır</string>
+    <string name="apps_menu_info">Uygulama bilgisi</string>
+    <string name="apps_menu_uninstall">Kaldır</string>
+
+    <!-- Ana ekrana ekle -->
+    <string name="apps_add_title">Ana ekrana ekle</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="one">%d uygulama henüz ana ekranda değil · Eklemek için OK</item>
+        <item quantity="other">%d uygulama henüz ana ekranda değil · Eklemek için OK</item>
+    </plurals>
+</resources>

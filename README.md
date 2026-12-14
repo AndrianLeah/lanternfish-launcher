@@ -6,7 +6,7 @@ An Android TV launcher made for the NVIDIA SHIELD TV on an OLED TV: a black home
 - **Made for OLED.** Pure black, colour only as light around the focused app, and static elements dimmed against burn-in.
 - **Icons from icon packs.** It draws the [Lanternfish Icon Pack](https://github.com/AndrianLeah/lanternfish-icon-pack) by default, tinted with each app's colour, or any Nova or ADW icon pack you install.
 - **Photo screensaver.** It shows the pictures in the device's `Pictures/Lanternfish` folder, and only the clock at night if you want.
-- **Your language.** The interface follows the device's language: Italian on Italian devices, English otherwise.
+- **Your language.** The interface follows the device's language: English, Italian, German, Spanish, French, Portuguese (Brazil), Dutch, Polish, Russian, Turkish, Japanese, Korean or Chinese (Simplified), and English on any other.
 
 ## Install
 
@@ -26,7 +26,7 @@ Press Home on the TV and pick Lanternfish Launcher when Android TV asks which ho
 python -I -m unittest discover -s design/tools
 ```
 
-`test` also runs Android lint on `:app` and the Android modules it depends on, and compiles the pure-Kotlin `:core:domain` against the Java 8 API only, which Android 11 supports, so a newer Java API fails the build. English lives in `values/` and Italian in `values-it/`: every string must be in both, and `test` fails when one is missing.
+`test` also runs Android lint on `:app` and the Android modules it depends on, and compiles the pure-Kotlin `:core:domain` against the Java 8 API only, which Android 11 supports, so a newer Java API fails the build. English lives in `values/` and each translation in its own `values-<language>/`: every string must be in every language with the English placeholders and the language's plural forms, and `test` fails when one is missing.
 
 ## Architecture
 

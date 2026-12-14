@@ -18,7 +18,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
             testOptions.unitTests.isIncludeAndroidResources = true
-            androidResources { localeFilters += listOf("en", "it") }
+            androidResources {
+                // English and the launcher's translations only: libraries' other languages stay out.
+                localeFilters += listOf("en", "it", "de", "es", "fr", "pt", "nl", "pl", "ru", "tr", "ja", "ko", "zh-rCN")
+            }
             // Lint the library and feature modules this app depends on; an error fails the build.
             lint {
                 checkDependencies = true

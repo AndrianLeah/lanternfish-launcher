@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">모든 앱</string>
+    <string name="home_settings">설정</string>
+    <string name="home_add_card">앱 추가</string>
+    <string name="home_empty_hint">자주 쓰는 앱을 추가해 보세요. 원하는 순서대로 여기에 모여요.</string>
+    <string name="home_menu_move">이동</string>
+    <string name="home_menu_remove">홈에서 제거</string>
+    <string name="home_menu_info">앱 정보</string>
+    <!-- 점 주변의 공백 줄을 유지하도록 따옴표로 감쌉니다. -->
+    <string name="home_move_hint">"← → 이동   ·   OK 확인   ·   뒤로 취소"</string>
+    <string name="home_move_hint_grid">"← → ↑ ↓ 이동   ·   OK 확인   ·   뒤로 취소"</string>
+</resources>

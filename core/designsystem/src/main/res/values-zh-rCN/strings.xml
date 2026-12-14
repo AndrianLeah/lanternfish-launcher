@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_card_last_used">最近使用 · %1$s</string>
+    <string name="app_card_moving">← →  移动</string>
+    <string name="switch_on">开</string>
+    <string name="switch_off">关</string>
+</resources>

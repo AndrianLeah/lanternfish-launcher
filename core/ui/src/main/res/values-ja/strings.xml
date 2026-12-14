@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 解決されたインターフェースの言語（言語タグ）。日付とサイズはこの言語で書かれます。 -->
+    <string name="ui_language">ja</string>
+    <!-- ホーム · 最終使用: 「最終使用 · %1$s」を埋めます -->
+    <string name="last_used_today">今日 %1$s</string>
+    <string name="last_used_yesterday">昨日 %1$s</string>
+</resources>

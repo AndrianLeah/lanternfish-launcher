@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_card_last_used">마지막 사용 · %1$s</string>
+    <string name="app_card_moving">← →  이동</string>
+    <string name="switch_on">켜짐</string>
+    <string name="switch_off">꺼짐</string>
+</resources>

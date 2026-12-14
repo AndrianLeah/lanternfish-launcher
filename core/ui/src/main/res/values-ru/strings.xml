@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Язык интерфейса, как языковой тег: даты и размеры записываются на нём. -->
+    <string name="ui_language">ru</string>
+    <!-- Home · последний запуск: подставляется в «Использовалось · %1$s» -->
+    <string name="last_used_today">сегодня, %1$s</string>
+    <string name="last_used_yesterday">вчера, %1$s</string>
+</resources>

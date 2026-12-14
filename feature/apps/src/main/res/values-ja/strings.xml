@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- すべてのアプリ -->
+    <string name="apps_title">すべてのアプリ</string>
+    <plurals name="apps_count">
+        <item quantity="other">%d 個のアプリ</item>
+    </plurals>
+    <string name="apps_menu_add">ホームに追加</string>
+    <string name="apps_menu_remove">ホームから削除</string>
+    <string name="apps_menu_info">アプリ情報</string>
+    <string name="apps_menu_uninstall">アンインストール</string>
+
+    <!-- ホームに追加 -->
+    <string name="apps_add_title">ホームに追加</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="other">ホームにないアプリ %d 個 · OK で追加</item>
+    </plurals>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">すべてのアプリ</string>
+    <string name="home_settings">設定</string>
+    <string name="home_add_card">アプリを追加</string>
+    <string name="home_empty_hint">よく使うアプリを追加してください。好きな順番でここに並びます。</string>
+    <string name="home_menu_move">移動</string>
+    <string name="home_menu_remove">ホームから削除</string>
+    <string name="home_menu_info">アプリ情報</string>
+    <!-- Quoted so that the runs of spaces around the dots are kept. -->
+    <string name="home_move_hint">"← → 移動   ·   OK 決定   ·   戻る キャンセル"</string>
+    <string name="home_move_hint_grid">"← → ↑ ↓ 移動   ·   OK 決定   ·   戻る キャンセル"</string>
+</resources>

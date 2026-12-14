@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arayüzün çözümlenen dili, dil etiketi olarak: tarihler ve boyutlar bu dilde yazılır. -->
+    <string name="ui_language">tr</string>
+    <!-- Home · son kullanım: "Son kullanım · %1$s" metnini doldurur -->
+    <string name="last_used_today">bugün, %1$s</string>
+    <string name="last_used_yesterday">dün, %1$s</string>
+</resources>

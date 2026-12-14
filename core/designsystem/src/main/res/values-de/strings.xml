@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_card_last_used">Zuletzt verwendet · %1$s</string>
+    <string name="app_card_moving">← →  Verschieben</string>
+    <string name="switch_on">Ein</string>
+    <string name="switch_off">Aus</string>
+</resources>

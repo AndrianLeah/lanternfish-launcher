@@ -2,6 +2,8 @@
 
 Date: 2026-12-14. Status: approved by Andrian on 2026-12-14.
 
+**Update 2026-12-14, later:** Andrian asked for the most common languages too. Besides Italian, the launcher now ships German, Spanish, French, Brazilian Portuguese (`values-pt`), Dutch, Polish, Russian, Turkish, Japanese, Korean and Simplified Chinese (`values-zh-rCN`), translated from the English by one agent per language and reviewed side by side. Right-to-left languages (Arabic, Hebrew) stay out: the home's scrolling is laid out for left-to-right. `localeFilters` and the translation check cover every language, with each language's plural forms and the English placeholders. Cyrillic, Japanese, Korean and Chinese letters are not in Bricolage Grotesque or Rethink Sans, so Android draws them with the system font. The non-goal “Languages other than English and Italian” below no longer holds.
+
 **Update 2026-12-14:** the Language picker is dropped. The launcher follows the device's language only: Italian on an Italian device, English on every other language, as the resources resolve. `LocalizedText` keeps its `ui_language` rule, so dates follow the language the strings resolved to. The spec was brought in line on 2026-12-14: the picker is gone from the Intent, the goals, the key terms, the approaches, the design, the builder's choices and the verification.
 
 ## Intent

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 界面解析后的语言，以语言标签表示：日期和尺寸将以此语言书写。 -->
+    <string name="ui_language">zh</string>
+    <!-- 主屏幕 · 最近使用：用于填充“最近使用 · %1$s” -->
+    <string name="last_used_today">今天，%1$s</string>
+    <string name="last_used_yesterday">昨天，%1$s</string>
+</resources>

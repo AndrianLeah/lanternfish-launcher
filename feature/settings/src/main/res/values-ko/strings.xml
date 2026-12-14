@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 설정 -->
+    <string name="settings_title">설정</string>
+    <string name="settings_section_home">홈</string>
+    <string name="settings_section_background">배경</string>
+    <string name="settings_section_icons">아이콘</string>
+    <string name="settings_section_screensaver">화면 보호기</string>
+    <string name="settings_section_about">정보</string>
+    <string name="settings_device_settings">기기 설정</string>
+
+    <!-- 설정 · 홈 -->
+    <string name="settings_home_description">홈 화면의 앱을 추가하고, 제거하고, 이동하세요: 앱에서 OK를 길게 누르면 돼요.</string>
+    <string name="settings_home_count">홈의 앱</string>
+    <string name="settings_layout">배치</string>
+    <string name="settings_layout_description">홈이 앱을 보여주는 방식이에요.</string>
+    <string name="settings_layout_row">한 줄</string>
+    <string name="settings_layout_grid">그리드</string>
+    <string name="settings_columns">열</string>
+    <string name="settings_columns_description">격자의 각 줄에 들어갈 앱 수예요. 한 번에 두 줄이 보이고 나머지는 스크롤돼요.</string>
+    <string name="settings_last_used">‘마지막 사용’ 표시</string>
+    <string name="settings_clock">시계 형식</string>
+    <string name="settings_clock_description">홈과 화면 보호기에 시간을 어떻게 표시할지 정해요.</string>
+    <string name="settings_clock_auto">자동</string>
+    <string name="settings_clock_24">24시간</string>
+    <string name="settings_clock_12">12시간</string>
+    <string name="settings_order">모든 앱 순서</string>
+    <string name="settings_order_description">모든 앱에서 앱을 정렬하는 방식이에요.</string>
+    <string name="settings_order_alphabetical">가나다순</string>
+    <string name="settings_order_recent">최근 사용순</string>
+    <string name="settings_system_apps">시스템 앱 표시</string>
+
+    <!-- 설정 · 배경 -->
+    <string name="settings_background_description">홈 뒤에서 움직이며 선택된 앱의 색을 띠어요. 앱을 열면 멈춰요.</string>
+    <string name="settings_background_black">검은색</string>
+    <string name="settings_background_aurora">오로라</string>
+    <string name="settings_background_nebula">성운</string>
+    <string name="settings_background_matrix">매트릭스</string>
+    <string name="settings_intensity">강도</string>
+    <string name="settings_intensity_description">배경이 얼마나 밝은지 정해요.</string>
+    <string name="settings_intensity_low">낮음</string>
+    <string name="settings_intensity_medium">보통</string>
+    <string name="settings_intensity_high">높음</string>
+    <string name="settings_tint">선택된 앱의 색</string>
+
+    <!-- 설정 · 아이콘 -->
+    <string name="settings_icons_description">먼저 선택한 아이콘 팩을 쓰고, 없으면 이름의 첫 글자나 앱 아이콘을 보여줘요.</string>
+    <string name="settings_open_pack">Lanternfish Icon Pack 열기</string>
+    <string name="settings_open_pack_description">아이콘, 아직 그리지 않은 아이콘, 요청 목록이에요.</string>
+    <string name="settings_icon_pack">아이콘 팩</string>
+    <string name="settings_icon_pack_title">아이콘 팩</string>
+    <string name="settings_icon_pack_description">이 기기에 설치된 팩이며 Nova와 ADW 형식을 지원해요. Lanternfish Icon Pack은 런처 자체의 팩이에요.</string>
+    <string name="settings_icon_pack_description_none">설치된 팩이 없어요: Lanternfish Icon Pack을 설치하면 런처의 아이콘을 쓸 수 있어요.</string>
+    <string name="settings_icon_pack_none">없음</string>
+    <string name="settings_missing_icon">아이콘이 없으면</string>
+    <string name="settings_missing_icon_description">팩에 없는 앱에 무엇을 보여줄지 정해요.</string>
+    <string name="settings_missing_icon_monogram">이름의 첫 글자</string>
+    <string name="settings_missing_icon_app">앱 아이콘</string>
+
+    <!-- 설정 · 화면 보호기 -->
+    <string name="settings_screensaver_description">사진은 이 기기의 Pictures/Lanternfish 폴더에서 가져와요.</string>
+    <string name="settings_screensaver_empty">이 기기의 Pictures/Lanternfish 폴더가 비어 있어요: 사진을 추가하기 전까지 화면 보호기에는 시계만 나와요. PC에서: adb push &lt;폴더&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder">폴더</string>
+    <plurals name="settings_folder_ready">
+        <item quantity="other">Pictures/Lanternfish · 사진 %d장</item>
+    </plurals>
+    <string name="settings_folder_empty">비어 있음</string>
+    <string name="settings_folder_no_permission">권한 필요</string>
+    <string name="settings_folder_description">PC에서 사진을 추가하세요: adb push &lt;폴더&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder_rescan">사진 다시 검색</string>
+    <string name="settings_delay">시작 대기 시간</string>
+    <string name="settings_delay_description">리모컨을 쓰지 않은 채 얼마나 지나야 할지 정해요.</string>
+    <string name="settings_delay_permission">이 설정을 바꾸려면 권한이 필요해요. PC에서: adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <plurals name="settings_delay_minutes">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <string name="settings_delay_hour">1시간</string>
+    <string name="settings_delay_never">안 함</string>
+    <string name="settings_photo_seconds">사진 하나당 표시 시간</string>
+    <string name="settings_photo_seconds_description">다음 사진으로 넘어가기 전까지 각 사진이 머무는 시간이에요.</string>
+    <plurals name="settings_photo_seconds_value">
+        <item quantity="other">%d초</item>
+    </plurals>
+    <string name="settings_photo_order">순서</string>
+    <string name="settings_photo_order_description">사진이 나타나는 순서예요.</string>
+    <string name="settings_photo_order_random">무작위</string>
+    <string name="settings_photo_order_newest">최신순</string>
+    <string name="settings_photo_order_oldest">오래된순</string>
+    <string name="settings_portraits">세로 사진</string>
+    <string name="settings_portraits_description">세로 사진 한 장만 나오면 양옆이 많이 비어요: 두 장을 나란히 놓으면 함께 들어가요.</string>
+    <string name="settings_portraits_pair">두 장씩 나란히</string>
+    <string name="settings_portraits_single">한 장씩</string>
+    <string name="settings_captions">시간과 설명</string>
+    <string name="settings_night_clock">밤에는 시계만</string>
+    <string name="settings_night_clock_value">%1$s – %2$s</string>
+    <string name="settings_start_now">지금 시작</string>
+
+    <!-- 설정 · 정보 -->
+    <string name="settings_about_description">런처와 이 기기의 정보예요.</string>
+    <string name="settings_version">버전</string>
+    <string name="settings_device">기기</string>
+    <string name="settings_storage">여유 공간</string>
+    <string name="settings_about_version_value">%1$s · %2$s</string>
+    <string name="settings_about_device_value">%1$s · Android %2$s</string>
+    <string name="settings_about_storage_value">%1$s / %2$s</string>
+    <string name="settings_installed_apps">설치된 앱</string>
+    <string name="settings_licenses">라이선스</string>
+    <string name="settings_licenses_value">아이콘, 글꼴, 코드</string>
+
+    <!-- 라이선스 -->
+    <string name="licenses_title">라이선스</string>
+    <string name="licenses_launcher">Lanternfish Launcher: GNU GPL 3.0 라이선스의 자유 소프트웨어예요.</string>
+    <string name="licenses_system_icons">시스템 아이콘: Material Symbols를 바탕으로 만들었으며 Apache 2.0이에요.</string>
+    <string name="licenses_fonts">글꼴: Bricolage Grotesque와 Rethink Sans, SIL Open Font License 1.1이에요.</string>
+    <string name="licenses_code">코드: AndroidX와 Kotlin, Apache 2.0이에요.</string>
+</resources>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paramètres -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_section_home">Accueil</string>
+    <string name="settings_section_background">Arrière-plan</string>
+    <string name="settings_section_icons">Icônes</string>
+    <string name="settings_section_screensaver">Économiseur d’écran</string>
+    <string name="settings_section_about">À propos</string>
+    <string name="settings_device_settings">Paramètres de l’appareil</string>
+
+    <!-- Paramètres · accueil -->
+    <string name="settings_home_description">Ajoutez, retirez et déplacez les applications de l’accueil : maintenez OK sur une application.</string>
+    <string name="settings_home_count">Applications sur l’accueil</string>
+    <string name="settings_layout">Disposition</string>
+    <string name="settings_layout_description">Comment l’accueil affiche ses applications.</string>
+    <string name="settings_layout_row">Ligne</string>
+    <string name="settings_layout_grid">Grille</string>
+    <string name="settings_columns">Colonnes</string>
+    <string name="settings_columns_description">Applications sur chaque ligne de la grille. Deux lignes s’affichent à la fois, les autres défilent.</string>
+    <string name="settings_last_used">Afficher « Dernière utilisation »</string>
+    <string name="settings_clock">Format de l’horloge</string>
+    <string name="settings_clock_description">Comment l’heure s’affiche sur l’accueil et dans l’économiseur d’écran.</string>
+    <string name="settings_clock_auto">Automatique</string>
+    <string name="settings_clock_24">24 heures</string>
+    <string name="settings_clock_12">12 heures</string>
+    <string name="settings_order">Ordre de Toutes les applications</string>
+    <string name="settings_order_description">Comment les applications sont triées dans Toutes les applications.</string>
+    <string name="settings_order_alphabetical">Alphabétique</string>
+    <string name="settings_order_recent">Utilisées récemment</string>
+    <string name="settings_system_apps">Afficher les applications système</string>
+
+    <!-- Paramètres · fond -->
+    <string name="settings_background_description">Se déplace derrière l’accueil et prend la couleur de l’application sélectionnée. S’arrête quand vous ouvrez une application.</string>
+    <string name="settings_background_black">Noir</string>
+    <string name="settings_background_aurora">Aurore</string>
+    <string name="settings_background_nebula">Nébuleuse</string>
+    <string name="settings_background_matrix">Matrice</string>
+    <string name="settings_intensity">Intensité</string>
+    <string name="settings_intensity_description">Luminosité du fond.</string>
+    <string name="settings_intensity_low">Faible</string>
+    <string name="settings_intensity_medium">Moyenne</string>
+    <string name="settings_intensity_high">Forte</string>
+    <string name="settings_tint">Couleur de l’application sélectionnée</string>
+
+    <!-- Paramètres · icônes -->
+    <string name="settings_icons_description">D’abord le pack d’icônes choisi, puis l’initiale du nom ou l’icône de l’application.</string>
+    <string name="settings_open_pack">Ouvrir Lanternfish Icon Pack</string>
+    <string name="settings_open_pack_description">Les icônes, celles qui restent à dessiner et les demandes.</string>
+    <string name="settings_icon_pack">Pack d’icônes</string>
+    <string name="settings_icon_pack_title">Pack d’icônes</string>
+    <string name="settings_icon_pack_description">Packs installés sur cet appareil, au format Nova et ADW. Lanternfish Icon Pack est celui du launcher.</string>
+    <string name="settings_icon_pack_description_none">Aucun pack installé : installez Lanternfish Icon Pack pour avoir les icônes du launcher.</string>
+    <string name="settings_icon_pack_none">Aucun</string>
+    <string name="settings_missing_icon">Si une icône manque</string>
+    <string name="settings_missing_icon_description">Ce qu’on affiche pour une application que le pack ne contient pas.</string>
+    <string name="settings_missing_icon_monogram">Initiale du nom</string>
+    <string name="settings_missing_icon_app">Icône de l’application</string>
+
+    <!-- Paramètres · économiseur d’écran -->
+    <string name="settings_screensaver_description">Les photos viennent du dossier Pictures/Lanternfish de cet appareil.</string>
+    <string name="settings_screensaver_empty">Le dossier Pictures/Lanternfish de cet appareil est vide : tant que vous n’ajoutez pas de photos, l’économiseur d’écran n’affiche que l’horloge. Depuis le PC : adb push &lt;dossier&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder">Dossier</string>
+    <plurals name="settings_folder_ready">
+        <item quantity="one">Pictures/Lanternfish · %d photo</item>
+        <item quantity="many">Pictures/Lanternfish · %d de photos</item>
+        <item quantity="other">Pictures/Lanternfish · %d photos</item>
+    </plurals>
+    <string name="settings_folder_empty">Vide</string>
+    <string name="settings_folder_no_permission">Autorisation requise</string>
+    <string name="settings_folder_description">Ajoutez des photos depuis le PC : adb push &lt;dossier&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder_rescan">Rechercher à nouveau les photos</string>
+    <string name="settings_delay">Démarrer après</string>
+    <string name="settings_delay_description">Durée sans utiliser la télécommande.</string>
+    <string name="settings_delay_permission">Pour le changer, il faut une autorisation : depuis le PC, adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <plurals name="settings_delay_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="many">%d de minutes</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="settings_delay_hour">1 heure</string>
+    <string name="settings_delay_never">Jamais</string>
+    <string name="settings_photo_seconds">Chaque photo reste</string>
+    <string name="settings_photo_seconds_description">Durée d’affichage de chaque photo avant la suivante.</string>
+    <plurals name="settings_photo_seconds_value">
+        <item quantity="one">%d seconde</item>
+        <item quantity="many">%d de secondes</item>
+        <item quantity="other">%d secondes</item>
+    </plurals>
+    <string name="settings_photo_order">Ordre</string>
+    <string name="settings_photo_order_description">L’ordre d’affichage des photos.</string>
+    <string name="settings_photo_order_random">Aléatoire</string>
+    <string name="settings_photo_order_newest">Les plus récentes d’abord</string>
+    <string name="settings_photo_order_oldest">Les plus anciennes d’abord</string>
+    <string name="settings_portraits">Photos en portrait</string>
+    <string name="settings_portraits_description">Une photo en portrait seule laisse du noir sur les côtés : côte à côte, on en voit deux.</string>
+    <string name="settings_portraits_pair">Deux côte à côte</string>
+    <string name="settings_portraits_single">Une à la fois</string>
+    <string name="settings_captions">Heure et légende</string>
+    <string name="settings_night_clock">Horloge seule la nuit</string>
+    <string name="settings_night_clock_value">%1$s – %2$s</string>
+    <string name="settings_start_now">Démarrer maintenant</string>
+
+    <!-- Paramètres · à propos -->
+    <string name="settings_about_description">Le launcher et cet appareil.</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_device">Appareil</string>
+    <string name="settings_storage">Espace libre</string>
+    <string name="settings_about_version_value">%1$s · %2$s</string>
+    <string name="settings_about_device_value">%1$s · Android %2$s</string>
+    <string name="settings_about_storage_value">%1$s sur %2$s</string>
+    <string name="settings_installed_apps">Applications installées</string>
+    <string name="settings_licenses">Licences</string>
+    <string name="settings_licenses_value">Icônes, polices, code</string>
+
+    <!-- Licences -->
+    <string name="licenses_title">Licences</string>
+    <string name="licenses_launcher">Lanternfish Launcher : logiciel libre sous licence GNU GPL 3.0.</string>
+    <string name="licenses_system_icons">Icônes système : dessinées à partir de Material Symbols, Apache 2.0.</string>
+    <string name="licenses_fonts">Polices : Bricolage Grotesque et Rethink Sans, SIL Open Font License 1.1.</string>
+    <string name="licenses_code">Code : AndroidX et Kotlin, Apache 2.0.</string>
+</resources>

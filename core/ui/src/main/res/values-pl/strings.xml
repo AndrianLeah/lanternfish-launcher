@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Język, do którego rozwiązał się interfejs, jako znacznik języka: daty i rozmiary są w nim zapisywane. -->
+    <string name="ui_language">pl</string>
+    <!-- Home · ostatnio używane: uzupełnia „Ostatnio używane · %1$s” -->
+    <string name="last_used_today">dzisiaj, %1$s</string>
+    <string name="last_used_yesterday">wczoraj, %1$s</string>
+</resources>

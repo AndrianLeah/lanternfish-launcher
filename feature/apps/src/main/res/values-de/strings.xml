@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alle Apps -->
+    <string name="apps_title">Alle Apps</string>
+    <plurals name="apps_count">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
+    <string name="apps_menu_add">Zum Startbildschirm hinzufügen</string>
+    <string name="apps_menu_remove">Vom Startbildschirm entfernen</string>
+    <string name="apps_menu_info">App-Info</string>
+    <string name="apps_menu_uninstall">Deinstallieren</string>
+
+    <!-- Zum Startbildschirm hinzufügen -->
+    <string name="apps_add_title">Zum Startbildschirm hinzufügen</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="one">%d App fehlt noch · OK zum Hinzufügen</item>
+        <item quantity="other">%d Apps fehlen noch · OK zum Hinzufügen</item>
+    </plurals>
+</resources>

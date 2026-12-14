@@ -51,10 +51,19 @@ class LocalizedTextTest {
         assertEquals("1,5 GB", t.bytes(1_610_612_736))
     }
 
-    /** German is not a language of the interface: it shows English, so the dates and sizes are English too. */
     @Test
     @Config(qualifiers = "de-rDE")
-    fun germanDeviceFormatsInEnglish() {
+    fun germanTexts() {
+        val t = text()
+        assertEquals("Montag, 14. Dezember", t.homeDate(monday))
+        assertEquals("heute, 15:04", t.lastUsed(LastUsed.Today(LocalTime.of(15, 4)), h24 = true))
+        assertEquals("1,5 GB", t.bytes(1_610_612_736))
+    }
+
+    /** Swedish is not a language of the interface: it shows English, so the dates and sizes are English too. */
+    @Test
+    @Config(qualifiers = "sv-rSE")
+    fun swedishDeviceFormatsInEnglish() {
         val t = text()
         assertEquals("Monday, December 14", t.homeDate(monday))
         assertEquals("1.5 GB", t.bytes(1_610_612_736))

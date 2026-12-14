@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_card_last_used">Son kullanım · %1$s</string>
+    <string name="app_card_moving">← →  Taşı</string>
+    <string name="switch_on">Açık</string>
+    <string name="switch_off">Kapalı</string>
+</resources>

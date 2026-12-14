@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_home">Inicio</string>
+    <string name="settings_section_background">Fondo</string>
+    <string name="settings_section_icons">Iconos</string>
+    <string name="settings_section_screensaver">Salvapantallas</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_device_settings">Ajustes del dispositivo</string>
+
+    <!-- Ajustes · inicio -->
+    <string name="settings_home_description">Añade, quita y mueve apps en la pantalla de inicio: mantén OK pulsado sobre una app.</string>
+    <string name="settings_home_count">Apps en el inicio</string>
+    <string name="settings_layout">Disposición</string>
+    <string name="settings_layout_description">Cómo muestra el inicio sus apps.</string>
+    <string name="settings_layout_row">Fila</string>
+    <string name="settings_layout_grid">Cuadrícula</string>
+    <string name="settings_columns">Columnas</string>
+    <string name="settings_columns_description">Apps en cada fila de la cuadrícula. Se ven dos filas a la vez y las demás se desplazan.</string>
+    <string name="settings_last_used">Mostrar «Último uso»</string>
+    <string name="settings_clock">Formato de hora</string>
+    <string name="settings_clock_description">Cómo aparece la hora en el inicio y en el salvapantallas.</string>
+    <string name="settings_clock_auto">Automático</string>
+    <string name="settings_clock_24">24 horas</string>
+    <string name="settings_clock_12">12 horas</string>
+    <string name="settings_order">Orden de Todas las apps</string>
+    <string name="settings_order_description">Cómo se ordenan las apps en Todas las apps.</string>
+    <string name="settings_order_alphabetical">Alfabético</string>
+    <string name="settings_order_recent">Usadas recientemente</string>
+    <string name="settings_system_apps">Mostrar apps del sistema</string>
+
+    <!-- Ajustes · fondo -->
+    <string name="settings_background_description">Se mueve detrás de la pantalla de inicio y toma el color de la app enfocada. Se detiene al abrir una app.</string>
+    <string name="settings_background_black">Negro</string>
+    <string name="settings_background_aurora">Aurora</string>
+    <string name="settings_background_nebula">Nebulosa</string>
+    <string name="settings_background_matrix">Matriz</string>
+    <string name="settings_intensity">Intensidad</string>
+    <string name="settings_intensity_description">Cuánta luz tiene el fondo.</string>
+    <string name="settings_intensity_low">Baja</string>
+    <string name="settings_intensity_medium">Media</string>
+    <string name="settings_intensity_high">Alta</string>
+    <string name="settings_tint">Color de la app enfocada</string>
+
+    <!-- Ajustes · iconos -->
+    <string name="settings_icons_description">Primero el paquete de iconos elegido y después la inicial del nombre o el icono de la app.</string>
+    <string name="settings_open_pack">Abrir Lanternfish Icon Pack</string>
+    <string name="settings_open_pack_description">Los iconos, los que faltan por dibujar y las peticiones.</string>
+    <string name="settings_icon_pack">Paquete de iconos</string>
+    <string name="settings_icon_pack_title">Paquete de iconos</string>
+    <string name="settings_icon_pack_description">Paquetes instalados en este dispositivo, en formato Nova y ADW. Lanternfish Icon Pack es el del launcher.</string>
+    <string name="settings_icon_pack_description_none">Ningún paquete instalado: instala Lanternfish Icon Pack para tener los iconos del launcher.</string>
+    <string name="settings_icon_pack_none">Ninguno</string>
+    <string name="settings_missing_icon">Si falta un icono</string>
+    <string name="settings_missing_icon_description">Qué mostrar para una app que el paquete no tiene.</string>
+    <string name="settings_missing_icon_monogram">Inicial del nombre</string>
+    <string name="settings_missing_icon_app">Icono de la app</string>
+
+    <!-- Ajustes · salvapantallas -->
+    <string name="settings_screensaver_description">Las fotos vienen de la carpeta Pictures/Lanternfish de este dispositivo.</string>
+    <string name="settings_screensaver_empty">La carpeta Pictures/Lanternfish de este dispositivo está vacía: hasta que añadas fotos, el salvapantallas muestra solo el reloj. Desde el PC: adb push &lt;carpeta&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder">Carpeta</string>
+    <plurals name="settings_folder_ready">
+        <item quantity="one">Pictures/Lanternfish · %d foto</item>
+        <item quantity="many">Pictures/Lanternfish · %d de fotos</item>
+        <item quantity="other">Pictures/Lanternfish · %d fotos</item>
+    </plurals>
+    <string name="settings_folder_empty">Vacía</string>
+    <string name="settings_folder_no_permission">Hace falta permiso</string>
+    <string name="settings_folder_description">Añade fotos desde el PC: adb push &lt;carpeta&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder_rescan">Buscar fotos de nuevo</string>
+    <string name="settings_delay">Empezar tras</string>
+    <string name="settings_delay_description">Cuánto tiempo sin usar el control remoto.</string>
+    <string name="settings_delay_permission">Para cambiarlo hace falta un permiso: desde el PC, adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <plurals name="settings_delay_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d de minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="settings_delay_hour">1 hora</string>
+    <string name="settings_delay_never">Nunca</string>
+    <string name="settings_photo_seconds">Cada foto dura</string>
+    <string name="settings_photo_seconds_description">Cuánto dura cada foto antes de la siguiente.</string>
+    <plurals name="settings_photo_seconds_value">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d de segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <string name="settings_photo_order">Orden</string>
+    <string name="settings_photo_order_description">El orden en que aparecen las fotos.</string>
+    <string name="settings_photo_order_random">Aleatorio</string>
+    <string name="settings_photo_order_newest">Más reciente primero</string>
+    <string name="settings_photo_order_oldest">Más antigua primero</string>
+    <string name="settings_portraits">Fotos verticales</string>
+    <string name="settings_portraits_description">Una foto vertical sola deja mucho negro a los lados: juntas, caben dos.</string>
+    <string name="settings_portraits_pair">Dos juntas</string>
+    <string name="settings_portraits_single">Una a la vez</string>
+    <string name="settings_captions">Hora y pie de foto</string>
+    <string name="settings_night_clock">De noche, solo el reloj</string>
+    <string name="settings_night_clock_value">%1$s – %2$s</string>
+    <string name="settings_start_now">Empezar ahora</string>
+
+    <!-- Ajustes · acerca de -->
+    <string name="settings_about_description">El launcher y este dispositivo.</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_device">Dispositivo</string>
+    <string name="settings_storage">Espacio libre</string>
+    <string name="settings_about_version_value">%1$s · %2$s</string>
+    <string name="settings_about_device_value">%1$s · Android %2$s</string>
+    <string name="settings_about_storage_value">%1$s de %2$s</string>
+    <string name="settings_installed_apps">Apps instaladas</string>
+    <string name="settings_licenses">Licencias</string>
+    <string name="settings_licenses_value">Iconos, fuentes, código</string>
+
+    <!-- Licencias -->
+    <string name="licenses_title">Licencias</string>
+    <string name="licenses_launcher">Lanternfish Launcher: software libre con licencia GNU GPL 3.0.</string>
+    <string name="licenses_system_icons">Iconos del sistema: basados en Material Symbols, Apache 2.0.</string>
+    <string name="licenses_fonts">Fuentes: Bricolage Grotesque y Rethink Sans, SIL Open Font License 1.1.</string>
+    <string name="licenses_code">Código: AndroidX y Kotlin, Apache 2.0.</string>
+</resources>

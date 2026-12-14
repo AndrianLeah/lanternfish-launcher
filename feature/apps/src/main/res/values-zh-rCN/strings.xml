@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 所有应用 -->
+    <string name="apps_title">所有应用</string>
+    <plurals name="apps_count">
+        <item quantity="other">%d 个应用</item>
+    </plurals>
+    <string name="apps_menu_add">添加到主屏幕</string>
+    <string name="apps_menu_remove">从主屏幕移除</string>
+    <string name="apps_menu_info">应用信息</string>
+    <string name="apps_menu_uninstall">卸载</string>
+
+    <!-- 添加到主屏幕 -->
+    <string name="apps_add_title">添加到主屏幕</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="other">%d 个应用尚未在主屏幕上 · OK 添加</item>
+    </plurals>
+</resources>

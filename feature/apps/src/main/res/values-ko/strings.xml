@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 모든 앱 -->
+    <string name="apps_title">모든 앱</string>
+    <plurals name="apps_count">
+        <item quantity="other">앱 %d개</item>
+    </plurals>
+    <string name="apps_menu_add">홈에 추가</string>
+    <string name="apps_menu_remove">홈에서 제거</string>
+    <string name="apps_menu_info">앱 정보</string>
+    <string name="apps_menu_uninstall">제거</string>
+
+    <!-- 홈에 추가 -->
+    <string name="apps_add_title">홈에 추가</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="other">홈에 아직 없는 앱 %d개 · OK로 추가</item>
+    </plurals>
+</resources>

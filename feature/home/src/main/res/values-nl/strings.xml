@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">Alle apps</string>
+    <string name="home_settings">Instellingen</string>
+    <string name="home_add_card">App toevoegen</string>
+    <string name="home_empty_hint">Voeg de apps toe die je het meest gebruikt: je vindt ze hier, in de volgorde die jij wilt.</string>
+    <string name="home_menu_move">Verplaatsen</string>
+    <string name="home_menu_remove">Verwijderen van startscherm</string>
+    <string name="home_menu_info">App-info</string>
+    <!-- Tussen aanhalingstekens zodat de reeksen spaties rond de punten bewaard blijven. -->
+    <string name="home_move_hint">"← → verplaatsen   ·   OK bevestigen   ·   Terug annuleren"</string>
+    <string name="home_move_hint_grid">"← → ↑ ↓ verplaatsen   ·   OK bevestigen   ·   Terug annuleren"</string>
+</resources>

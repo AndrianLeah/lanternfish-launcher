@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Todas las apps -->
+    <string name="apps_title">Todas las apps</string>
+    <plurals name="apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="many">%d de apps</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="apps_menu_add">Añadir al inicio</string>
+    <string name="apps_menu_remove">Quitar del inicio</string>
+    <string name="apps_menu_info">Info de la app</string>
+    <string name="apps_menu_uninstall">Desinstalar</string>
+
+    <!-- Añadir al inicio -->
+    <string name="apps_add_title">Añadir al inicio</string>
+    <plurals name="apps_add_subtitle">
+        <item quantity="one">%d app aún fuera del inicio · OK para añadir</item>
+        <item quantity="many">%d de apps aún fuera del inicio · OK para añadir</item>
+        <item quantity="other">%d apps aún fuera del inicio · OK para añadir</item>
+    </plurals>
+</resources>

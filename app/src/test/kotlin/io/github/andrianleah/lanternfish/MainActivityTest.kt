@@ -191,8 +191,16 @@ class MainActivityTest {
 
     @Test
     fun deviceLanguageDecides() {
-        // Italian on an Italian device; English on a German one and on an English one: there is no setting.
-        for ((qualifiers, settings) in listOf("it-rIT" to "Impostazioni", "de-rDE" to "Settings", "en-rUS" to "Settings")) {
+        // Each translation on a device in its language; English on a Swedish one, which has none, and on an English
+        // one: there is no setting.
+        val languages = listOf(
+            "it-rIT" to "Impostazioni",
+            "de-rDE" to "Einstellungen",
+            "ja-rJP" to "設定",
+            "sv-rSE" to "Settings",
+            "en-rUS" to "Settings",
+        )
+        for ((qualifiers, settings) in languages) {
             RuntimeEnvironment.setQualifiers("+$qualifiers")
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { navigator.navigate(Screen.Settings(SettingsSection.HOME)) }

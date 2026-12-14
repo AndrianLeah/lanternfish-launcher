@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ayarlar -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_home">Ana ekran</string>
+    <string name="settings_section_background">Arka plan</string>
+    <string name="settings_section_icons">Simgeler</string>
+    <string name="settings_section_screensaver">Ekran koruyucu</string>
+    <string name="settings_section_about">Hakkında</string>
+    <string name="settings_device_settings">Cihaz ayarları</string>
+
+    <!-- Ayarlar · ana ekran -->
+    <string name="settings_home_description">Ana ekrandaki uygulamaları ekle, kaldır ve taşı: bir uygulamada OK tuşunu basılı tut.</string>
+    <string name="settings_home_count">Ana ekrandaki uygulamalar</string>
+    <string name="settings_layout">Düzen</string>
+    <string name="settings_layout_description">Ana ekran uygulamaları nasıl gösterir.</string>
+    <string name="settings_layout_row">Tek sıra</string>
+    <string name="settings_layout_grid">Izgara</string>
+    <string name="settings_columns">Sütun</string>
+    <string name="settings_columns_description">Izgaranın her satırındaki uygulama sayısı. Aynı anda iki satır görünür, diğerleri kaydırılır.</string>
+    <string name="settings_last_used">“Son kullanım”ı göster</string>
+    <string name="settings_clock">Saat biçimi</string>
+    <string name="settings_clock_description">Saatin ana ekranda ve ekran koruyucuda nasıl görüneceği.</string>
+    <string name="settings_clock_auto">Otomatik</string>
+    <string name="settings_clock_24">24 saatlik</string>
+    <string name="settings_clock_12">12 saatlik</string>
+    <string name="settings_order">Tüm uygulamalar sırası</string>
+    <string name="settings_order_description">Tüm uygulamalar ekranında uygulamaların nasıl sıralanacağı.</string>
+    <string name="settings_order_alphabetical">Alfabetik</string>
+    <string name="settings_order_recent">Son kullanılana göre</string>
+    <string name="settings_system_apps">Sistem uygulamalarını göster</string>
+
+    <!-- Ayarlar · arka plan -->
+    <string name="settings_background_description">Ana ekranın arkasında hareket eder ve odaktaki uygulamanın rengini alır. Bir uygulama açtığında durur.</string>
+    <string name="settings_background_black">Siyah</string>
+    <string name="settings_background_aurora">Aurora</string>
+    <string name="settings_background_nebula">Bulutsu</string>
+    <string name="settings_background_matrix">Matris</string>
+    <string name="settings_intensity">Yoğunluk</string>
+    <string name="settings_intensity_description">Arka planın ne kadar parlak olduğu.</string>
+    <string name="settings_intensity_low">Düşük</string>
+    <string name="settings_intensity_medium">Orta</string>
+    <string name="settings_intensity_high">Yüksek</string>
+    <string name="settings_tint">Odaktaki uygulamanın rengi</string>
+
+    <!-- Ayarlar · simgeler -->
+    <string name="settings_icons_description">Önce seçilen simge paketi, sonra adın ilk harfi ya da uygulamanın simgesi.</string>
+    <string name="settings_open_pack">Lanternfish Icon Pack’i aç</string>
+    <string name="settings_open_pack_description">Simgeler, henüz çizilmemiş olanlar ve istekler.</string>
+    <string name="settings_icon_pack">Simge paketi</string>
+    <string name="settings_icon_pack_title">Simge paketi</string>
+    <string name="settings_icon_pack_description">Bu cihaza kurulu paketler, Nova ve ADW biçiminde. Lanternfish Icon Pack, başlatıcının kendi paketidir.</string>
+    <string name="settings_icon_pack_description_none">Kurulu paket yok: başlatıcının simgelerini almak için Lanternfish Icon Pack’i kur.</string>
+    <string name="settings_icon_pack_none">Yok</string>
+    <string name="settings_missing_icon">Simge yoksa</string>
+    <string name="settings_missing_icon_description">Paketinde simgesi olmayan bir uygulama için ne gösterilecek.</string>
+    <string name="settings_missing_icon_monogram">Adın ilk harfi</string>
+    <string name="settings_missing_icon_app">Uygulama simgesi</string>
+
+    <!-- Ayarlar · ekran koruyucu -->
+    <string name="settings_screensaver_description">Fotoğraflar bu cihazdaki Pictures/Lanternfish klasöründen gelir.</string>
+    <string name="settings_screensaver_empty">Bu cihazdaki Pictures/Lanternfish klasörü boş: fotoğraf ekleyene kadar ekran koruyucu yalnızca saati gösterir. Bilgisayardan: adb push &lt;klasör&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder">Klasör</string>
+    <plurals name="settings_folder_ready">
+        <item quantity="one">Pictures/Lanternfish · %d fotoğraf</item>
+        <item quantity="other">Pictures/Lanternfish · %d fotoğraf</item>
+    </plurals>
+    <string name="settings_folder_empty">Boş</string>
+    <string name="settings_folder_no_permission">İzin gerekli</string>
+    <string name="settings_folder_description">Bilgisayardan fotoğraf ekle: adb push &lt;klasör&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder_rescan">Fotoğrafları yeniden tara</string>
+    <string name="settings_delay">Başlatma gecikmesi</string>
+    <string name="settings_delay_description">Kumandaya dokunulmadan geçen süre.</string>
+    <string name="settings_delay_permission">Bunu değiştirmek bir izin gerektirir: bilgisayardan, adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <plurals name="settings_delay_minutes">
+        <item quantity="one">%d dakika</item>
+        <item quantity="other">%d dakika</item>
+    </plurals>
+    <string name="settings_delay_hour">1 saat</string>
+    <string name="settings_delay_never">Hiçbir zaman</string>
+    <string name="settings_photo_seconds">Her fotoğraf kalır</string>
+    <string name="settings_photo_seconds_description">Her fotoğrafın bir sonrakine geçmeden önce ne kadar kaldığı.</string>
+    <plurals name="settings_photo_seconds_value">
+        <item quantity="one">%d saniye</item>
+        <item quantity="other">%d saniye</item>
+    </plurals>
+    <string name="settings_photo_order">Sıra</string>
+    <string name="settings_photo_order_description">Fotoğrafların hangi sırayla geçeceği.</string>
+    <string name="settings_photo_order_random">Rastgele</string>
+    <string name="settings_photo_order_newest">En yeniden eskiye</string>
+    <string name="settings_photo_order_oldest">En eskiden yeniye</string>
+    <string name="settings_portraits">Dikey fotoğraflar</string>
+    <string name="settings_portraits_description">Dikey bir fotoğraf tek başına kenarlarda çok siyah boşluk bırakır: yan yana iki tane sığar.</string>
+    <string name="settings_portraits_pair">Yan yana iki tane</string>
+    <string name="settings_portraits_single">Tek tek</string>
+    <string name="settings_captions">Saat ve açıklama</string>
+    <string name="settings_night_clock">Gece yalnızca saat</string>
+    <string name="settings_night_clock_value">%1$s – %2$s</string>
+    <string name="settings_start_now">Şimdi başlat</string>
+
+    <!-- Ayarlar · hakkında -->
+    <string name="settings_about_description">Başlatıcı ve bu cihaz.</string>
+    <string name="settings_version">Sürüm</string>
+    <string name="settings_device">Cihaz</string>
+    <string name="settings_storage">Boş alan</string>
+    <string name="settings_about_version_value">%1$s · %2$s</string>
+    <string name="settings_about_device_value">%1$s · Android %2$s</string>
+    <string name="settings_about_storage_value">%1$s / %2$s</string>
+    <string name="settings_installed_apps">Kurulu uygulamalar</string>
+    <string name="settings_licenses">Lisanslar</string>
+    <string name="settings_licenses_value">Simgeler, yazı tipleri, kod</string>
+
+    <!-- Lisanslar -->
+    <string name="licenses_title">Lisanslar</string>
+    <string name="licenses_launcher">Lanternfish Launcher: GNU GPL 3.0 lisanslı özgür yazılım.</string>
+    <string name="licenses_system_icons">Sistem simgeleri: Material Symbols üzerine çizilmiştir, Apache 2.0.</string>
+    <string name="licenses_fonts">Yazı tipleri: Bricolage Grotesque ve Rethink Sans, SIL Open Font License 1.1.</string>
+    <string name="licenses_code">Kod: AndroidX ve Kotlin, Apache 2.0.</string>
+</resources>

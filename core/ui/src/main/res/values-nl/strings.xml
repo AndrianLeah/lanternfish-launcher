@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- De taal waarin de interface is ingesteld, als taalcode: datums en formaten worden in die taal geschreven. -->
+    <string name="ui_language">nl</string>
+    <!-- Home · laatst gebruikt: vult «Laatst gebruikt · %1$s» -->
+    <string name="last_used_today">vandaag, %1$s</string>
+    <string name="last_used_yesterday">gisteren, %1$s</string>
+</resources>

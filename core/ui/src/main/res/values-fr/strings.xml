@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La langue résolue de l’interface, sous forme de code de langue : les dates et les tailles sont écrites dans cette langue. -->
+    <string name="ui_language">fr</string>
+    <!-- Accueil · dernière utilisation : remplit « Dernière utilisation · %1$s » -->
+    <string name="last_used_today">aujourd’hui, %1$s</string>
+    <string name="last_used_yesterday">hier, %1$s</string>
+</resources>

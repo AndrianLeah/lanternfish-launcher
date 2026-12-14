@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Instellingen -->
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_section_home">Startscherm</string>
+    <string name="settings_section_background">Achtergrond</string>
+    <string name="settings_section_icons">Iconen</string>
+    <string name="settings_section_screensaver">Schermbeveiliging</string>
+    <string name="settings_section_about">Over</string>
+    <string name="settings_device_settings">Apparaatinstellingen</string>
+
+    <!-- Instellingen · startscherm -->
+    <string name="settings_home_description">Voeg apps toe aan het startscherm, verwijder ze en verplaats ze: houd OK ingedrukt op een app.</string>
+    <string name="settings_home_count">Apps op startscherm</string>
+    <string name="settings_layout">Indeling</string>
+    <string name="settings_layout_description">Hoe het startscherm de apps toont.</string>
+    <string name="settings_layout_row">Rij</string>
+    <string name="settings_layout_grid">Raster</string>
+    <string name="settings_columns">Kolommen</string>
+    <string name="settings_columns_description">Apps per rij in het raster. Twee rijen zijn zichtbaar, de andere scrollen.</string>
+    <string name="settings_last_used">‘Laatst gebruikt’ tonen</string>
+    <string name="settings_clock">Klokweergave</string>
+    <string name="settings_clock_description">Hoe de tijd verschijnt op het startscherm en in de schermbeveiliging.</string>
+    <string name="settings_clock_auto">Automatisch</string>
+    <string name="settings_clock_24">24-uurs</string>
+    <string name="settings_clock_12">12-uurs</string>
+    <string name="settings_order">Volgorde van Alle apps</string>
+    <string name="settings_order_description">Hoe de apps gesorteerd zijn in Alle apps.</string>
+    <string name="settings_order_alphabetical">Alfabetisch</string>
+    <string name="settings_order_recent">Recent gebruikt</string>
+    <string name="settings_system_apps">Toon systeemapps</string>
+
+    <!-- Instellingen · achtergrond -->
+    <string name="settings_background_description">Beweegt achter het startscherm en neemt de kleur van de geselecteerde app over. Stopt wanneer je een app opent.</string>
+    <string name="settings_background_black">Zwart</string>
+    <string name="settings_background_aurora">Aurora</string>
+    <string name="settings_background_nebula">Nevel</string>
+    <string name="settings_background_matrix">Matrix</string>
+    <string name="settings_intensity">Intensiteit</string>
+    <string name="settings_intensity_description">Hoe helder de achtergrond is.</string>
+    <string name="settings_intensity_low">Laag</string>
+    <string name="settings_intensity_medium">Gemiddeld</string>
+    <string name="settings_intensity_high">Hoog</string>
+    <string name="settings_tint">Kleur van geselecteerde app</string>
+
+    <!-- Instellingen · iconen -->
+    <string name="settings_icons_description">Eerst het gekozen iconenpakket, daarna de beginletter van de naam of het icoon van de app.</string>
+    <string name="settings_open_pack">Open Lanternfish Icon Pack</string>
+    <string name="settings_open_pack_description">De iconen, de nog te tekenen iconen en de verzoeken.</string>
+    <string name="settings_icon_pack">Iconenpakket</string>
+    <string name="settings_icon_pack_title">Iconenpakket</string>
+    <string name="settings_icon_pack_description">Pakketten die op dit apparaat zijn geïnstalleerd, in het Nova- en ADW-formaat. Lanternfish Icon Pack is het pakket van de launcher zelf.</string>
+    <string name="settings_icon_pack_description_none">Geen pakket geïnstalleerd: installeer Lanternfish Icon Pack om de iconen van de launcher te krijgen.</string>
+    <string name="settings_icon_pack_none">Geen</string>
+    <string name="settings_missing_icon">Als een icoon ontbreekt</string>
+    <string name="settings_missing_icon_description">Wat getoond wordt voor een app die het pakket niet heeft.</string>
+    <string name="settings_missing_icon_monogram">Beginletter van de naam</string>
+    <string name="settings_missing_icon_app">Icoon van de app</string>
+
+    <!-- Instellingen · schermbeveiliging -->
+    <string name="settings_screensaver_description">De foto’s komen uit de map Pictures/Lanternfish op dit apparaat.</string>
+    <string name="settings_screensaver_empty">De map Pictures/Lanternfish op dit apparaat is leeg: zolang je geen foto’s toevoegt, toont de schermbeveiliging alleen de klok. Vanaf de pc: adb push &lt;map&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder">Map</string>
+    <plurals name="settings_folder_ready">
+        <item quantity="one">Pictures/Lanternfish · %d foto</item>
+        <item quantity="other">Pictures/Lanternfish · %d foto’s</item>
+    </plurals>
+    <string name="settings_folder_empty">Leeg</string>
+    <string name="settings_folder_no_permission">Toestemming nodig</string>
+    <string name="settings_folder_description">Voeg foto’s toe vanaf de pc: adb push &lt;map&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder_rescan">Zoek opnieuw naar foto’s</string>
+    <string name="settings_delay">Starten na</string>
+    <string name="settings_delay_description">Hoe lang er niets met de afstandsbediening gebeurt.</string>
+    <string name="settings_delay_permission">Hiervoor is een toestemming nodig: vanaf de pc, adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <plurals name="settings_delay_minutes">
+        <item quantity="one">%d minuut</item>
+        <item quantity="other">%d minuten</item>
+    </plurals>
+    <string name="settings_delay_hour">1 uur</string>
+    <string name="settings_delay_never">Nooit</string>
+    <string name="settings_photo_seconds">Elke foto blijft</string>
+    <string name="settings_photo_seconds_description">Hoe lang elke foto blijft staan voordat de volgende komt.</string>
+    <plurals name="settings_photo_seconds_value">
+        <item quantity="one">%d seconde</item>
+        <item quantity="other">%d seconden</item>
+    </plurals>
+    <string name="settings_photo_order">Volgorde</string>
+    <string name="settings_photo_order_description">De volgorde waarin de foto’s verschijnen.</string>
+    <string name="settings_photo_order_random">Willekeurig</string>
+    <string name="settings_photo_order_newest">Nieuwste eerst</string>
+    <string name="settings_photo_order_oldest">Oudste eerst</string>
+    <string name="settings_portraits">Staande foto’s</string>
+    <string name="settings_portraits_description">Een staande foto alleen laat veel zwart aan de zijkanten: naast elkaar passen er twee.</string>
+    <string name="settings_portraits_pair">Twee naast elkaar</string>
+    <string name="settings_portraits_single">Een per keer</string>
+    <string name="settings_captions">Tijd en bijschrift</string>
+    <string name="settings_night_clock">’s Nachts alleen de klok</string>
+    <string name="settings_night_clock_value">%1$s – %2$s</string>
+    <string name="settings_start_now">Nu starten</string>
+
+    <!-- Instellingen · over -->
+    <string name="settings_about_description">De launcher en dit apparaat.</string>
+    <string name="settings_version">Versie</string>
+    <string name="settings_device">Apparaat</string>
+    <string name="settings_storage">Vrije ruimte</string>
+    <string name="settings_about_version_value">%1$s · %2$s</string>
+    <string name="settings_about_device_value">%1$s · Android %2$s</string>
+    <string name="settings_about_storage_value">%1$s van %2$s</string>
+    <string name="settings_installed_apps">Geïnstalleerde apps</string>
+    <string name="settings_licenses">Licenties</string>
+    <string name="settings_licenses_value">Iconen, lettertypen, code</string>
+
+    <!-- Licenties -->
+    <string name="licenses_title">Licenties</string>
+    <string name="licenses_launcher">Lanternfish Launcher: vrije software onder de GNU GPL 3.0.</string>
+    <string name="licenses_system_icons">Systeemiconen: getekend op Material Symbols, Apache 2.0.</string>
+    <string name="licenses_fonts">Lettertypen: Bricolage Grotesque en Rethink Sans, SIL Open Font License 1.1.</string>
+    <string name="licenses_code">Code: AndroidX en Kotlin, Apache 2.0.</string>
+</resources>

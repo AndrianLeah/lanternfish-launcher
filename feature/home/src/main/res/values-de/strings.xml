@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">Alle Apps</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_add_card">App hinzufügen</string>
+    <string name="home_empty_hint">Füge die Apps hinzu, die du am meisten nutzt: Du findest sie hier, in der Reihenfolge, die dir gefällt.</string>
+    <string name="home_menu_move">Verschieben</string>
+    <string name="home_menu_remove">Vom Startbildschirm entfernen</string>
+    <string name="home_menu_info">App-Info</string>
+    <!-- In Anführungszeichen, damit die Leerzeichen um die Punkte erhalten bleiben. -->
+    <string name="home_move_hint">"← → verschieben   ·   OK bestätigen   ·   Zurück abbrechen"</string>
+    <string name="home_move_hint_grid">"← → ↑ ↓ verschieben   ·   OK bestätigen   ·   Zurück abbrechen"</string>
+</resources>
