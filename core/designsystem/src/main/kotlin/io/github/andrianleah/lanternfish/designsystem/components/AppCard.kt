@@ -39,8 +39,9 @@ import io.github.andrianleah.lanternfish.designsystem.R
 
 private val CardShape = RoundedCornerShape(40.dp)
 
-/** An open card's size, for keeping it whole on screen before it has finished opening. */
+/** A card's sizes, for keeping the open one whole on screen before it has finished opening. */
 val AppCardOpenWidth = 640.dp
+val AppCardClosedWidth = 172.dp
 val AppCardHeight = 360.dp
 
 /**
@@ -48,6 +49,7 @@ val AppCardHeight = 360.dp
  * at most.
  * [expanded] keeps it open without focus, as the home does for its current card while focus is in
  * the toolbar or the card's menu. The icon's circle morphs into the Material 3 Expressive shape that [shapeKey] picks.
+ * With [openWithFocus] false, only [expanded] and [moving] open it.
  */
 @Composable
 fun AppCard(
@@ -61,12 +63,16 @@ fun AppCard(
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
     shapeKey: String = name,
+    openWithFocus: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val open = focused || moving || expanded
+    // A row of cards passes openWithFocus = false and drives [expanded] from one state, so the card closing and the one
+    // opening start on the same frame: two focus states can arrive a frame apart, and the row would jump.
+    val open = (openWithFocus && focused) || moving || expanded
 
-    val width by animateDpAsState(if (open) AppCardOpenWidth else 172.dp, LauncherMotion.spring(), label = "width")
+    // No overshoot: the card after a closing one rides its edge, and a bounce would make the row wobble.
+    val width by animateDpAsState(if (open) AppCardOpenWidth else AppCardClosedWidth, LauncherMotion.settle(), label = "width")
     val shapeSize by animateDpAsState(if (open) 200.dp else 104.dp, LauncherMotion.spring(), label = "shapeSize")
     val morph = remember(shapeKey) { IconShapes.morphFor(shapeKey) }
     val shapeProgress by animateFloatAsState(if (open) 1f else 0f, LauncherMotion.settle(), label = "shapeProgress")

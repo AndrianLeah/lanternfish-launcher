@@ -36,12 +36,15 @@ import io.github.andrianleah.lanternfish.designsystem.R
 
 private val AddShape = RoundedCornerShape(40.dp)
 
+/** The Add card's width when focused, for keeping it inside the screen's margins as it opens. */
+val AddCardOpenWidth = 360.dp
+
 /** The empty slot at the end of the home row: a dashed outline that opens into a button on focus. */
 @Composable
 fun AddCard(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val width by animateDpAsState(if (focused) 360.dp else 172.dp, LauncherMotion.spring(), label = "width")
+    val width by animateDpAsState(if (focused) AddCardOpenWidth else AppCardClosedWidth, LauncherMotion.settle(), label = "width")
     val ink by animateColorAsState(
         if (focused) LauncherColors.FocusOnSurface else LauncherColors.ContentIcon,
         tween(LauncherMotion.COLOR_FADE_MS),

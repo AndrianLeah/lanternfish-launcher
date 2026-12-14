@@ -2,7 +2,7 @@ package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -23,6 +24,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.ui.LongPressOkGate
+import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 
@@ -108,8 +110,8 @@ internal class HomeState(
     /** The toolbar item focus enters on: the one focused last. */
     var lastToolbar by mutableStateOf(allApps)
 
-    /** Brings the moving card on screen. */
-    val moveView = BringIntoViewRequester()
+    /** The part of the row an item must stay inside, in root pixels (the screen inside its margins). Set by the row. */
+    var span: ClosedFloatingPointRange<Float> = 0f..Float.MAX_VALUE
 
     private val gate = KeyGate()
     private var previousKeys = keys
@@ -180,7 +182,22 @@ internal class HomeState(
     /** Keeps the moving card on screen once the row is laid out in its new order. */
     suspend fun bringMovingCardIntoView() {
         snapshotFlow { listState.layoutInfo }.drop(1).first()
-        moveView.bringIntoView()
+        withFrameNanos { }
+        val box = move?.let { bounds[it.packageName] } ?: return
+        scrollToShow(box.left, box.right)
+    }
+
+    /**
+     * Scrolls the row by the least distance that puts root pixels [left]..[right] inside [span], at the cards' own pace,
+     * so a scroll and the cards' change of width move together and never back.
+     */
+    suspend fun scrollToShow(left: Float, right: Float) {
+        val delta = when {
+            right > span.endInclusive -> right - span.endInclusive
+            left < span.start -> left - span.start
+            else -> 0f
+        }
+        if (delta != 0f) listState.animateScrollBy(delta, LauncherMotion.settle())
     }
 
     /** A row item gained or lost focus. */
