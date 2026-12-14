@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An Android TV launcher for OLED with a home you fill yourself, expressive icon shapes, and a photo screensaver.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lanternfish Launcher">
+  <meta property="og:description" content="The Android TV home you fill yourself.">
+  <meta property="og:url" content="https://andrianleah.github.io/lanternfish-launcher/">
+  <meta property="og:image" content="https://andrianleah.github.io/lanternfish-launcher/images/v1/social-preview.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:alt" content="Lanternfish Launcher with expressive app icons and a preview of its TV home screen.">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://andrianleah.github.io/lanternfish-launcher/">
+  <link rel="icon" href="assets/lanternfish-v1.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style-v1.css">
+  <title>Lanternfish Launcher</title>
+</head>
+<body>
+  <a class="skip-link button" href="#content">Skip to content</a>
+  <header class="top-bar page-width">
+    <a class="brand" href="./"><img src="assets/lanternfish-v1.svg" width="48" height="48" alt="">Lanternfish Launcher</a>
+    <a class="button button--outlined" href="https://github.com/AndrianLeah/lanternfish-launcher">GitHub</a>
+  </header>
+
+  <main class="page-width sections" id="content" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero__copy">
+        <h1 id="page-title">The Android TV home you fill yourself.</h1>
+        <p>Choose the apps you want on your home screen. Keep it pure black for OLED, or let the app in focus light up the background.</p>
+        <a class="button button--primary" href="https://github.com/AndrianLeah/lanternfish-launcher/blob/main/docs/development.md#build-and-install">Build the preview</a>
+        <p class="hero__requirement">Android 11 or later</p>
+      </div>
+      <div class="hero__preview">
+        <img class="tv" src="images/v1/home-spotify.webp" width="1600" height="900" fetchpriority="high" alt="Lanternfish home with Spotify focused in a row of apps against a green nebula">
+      </div>
+    </section>
+
+    <section class="panel panel--layout" aria-labelledby="layouts-title">
+      <div class="section-copy">
+        <div class="heading">
+          <svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#clover"/><use class="glyph" href="assets/shapes-v1.svg#apps" x="50" y="50" width="100" height="100"/></svg>
+          <h2 id="layouts-title">A row or a grid.</h2>
+        </div>
+        <p>Put your apps in a row of expanding cards or in a grid with three to eight columns.</p>
+      </div>
+      <div class="previews previews--pair">
+        <figure>
+          <img class="tv" src="images/v1/home-prime-video.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A row of app cards with the focused Prime Video card expanded">
+          <figcaption class="chip"><svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#sparkle" x="42" y="42" width="116" height="116"/></svg>Row</figcaption>
+        </figure>
+        <figure>
+          <img class="tv" src="images/v1/home-grid.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A two-row grid of apps with Spotify focused and a tile to add an app">
+          <figcaption class="chip"><svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#sparkle" x="42" y="42" width="116" height="116"/></svg>Grid</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="backgrounds-title">
+      <div class="section-copy">
+        <div class="heading">
+          <svg class="badge badge--amber" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#cookie-9"/><use class="glyph" href="assets/shapes-v1.svg#sparkle" x="50" y="50" width="100" height="100"/></svg>
+          <h2 id="backgrounds-title">Lit by the app you pick.</h2>
+        </div>
+        <p>There’s pure black for OLED, plus three animated backgrounds that take their colour from the app in focus.</p>
+      </div>
+      <div class="previews previews--backgrounds">
+        <figure>
+          <img class="tv" src="images/v1/home-youtube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Red clouds and stars behind the home screen">
+          <figcaption>Nebula</figcaption>
+        </figure>
+        <figure>
+          <img class="tv" src="images/v1/home-aurora.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Green aurora curtains across the home screen">
+          <figcaption>Aurora</figcaption>
+        </figure>
+        <figure>
+          <img class="tv" src="images/v1/home-matrix.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Green falling characters behind the home screen">
+          <figcaption>Matrix</figcaption>
+        </figure>
+        <figure>
+          <img class="tv" src="images/v1/home-black.webp" width="1600" height="900" loading="lazy" decoding="async" alt="App cards against a pure black background">
+          <figcaption>Black</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel panel--icons" aria-labelledby="icons-title">
+      <div class="icon-copy section-copy">
+        <svg class="badge badge--brown" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#star" x="50" y="50" width="100" height="100"/></svg>
+        <h2 id="icons-title">Icons with character.</h2>
+        <p>The icon changes colour and shape as you move between apps. Use Lanternfish Icon Pack or install any Nova or ADW pack.</p>
+      </div>
+      <div class="mosaic" aria-hidden="true">
+        <svg class="badge app-stremio" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#cookie-9"/><use class="glyph" href="assets/shapes-v1.svg#stremio" x="50" y="50" width="100" height="100"/></svg>
+        <svg class="badge app-youtube" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#clover"/><use class="glyph" href="assets/shapes-v1.svg#youtube" x="50" y="50" width="100" height="100"/></svg>
+        <svg class="badge app-spotify" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#spotify" x="50" y="50" width="100" height="100"/></svg>
+        <svg class="badge app-prime" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#cookie-12"/><use class="glyph" href="assets/shapes-v1.svg#prime-video" x="50" y="50" width="100" height="100"/></svg>
+        <svg class="badge app-geforce" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#soft-burst"/><use class="glyph" href="assets/shapes-v1.svg#geforce-now" x="50" y="50" width="100" height="100"/></svg>
+        <svg class="badge app-xtra" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#cookie-6"/><use class="glyph" href="assets/shapes-v1.svg#xtra" x="50" y="50" width="100" height="100"/></svg>
+      </div>
+      <a class="button button--tonal" href="https://andrianleah.github.io/lanternfish-icon-pack/">Explore the icon pack</a>
+    </section>
+
+    <section class="panel panel--photos" aria-labelledby="photos-title">
+      <div class="section-copy">
+        <div class="heading">
+          <svg class="badge badge--amber" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#soft-burst"/><use class="glyph" href="assets/shapes-v1.svg#image" x="50" y="50" width="100" height="100"/></svg>
+          <h2 id="photos-title">Your photos, on the big screen.</h2>
+        </div>
+        <p>Show your own photos in a slideshow, with a moving clock and an optional clock-only mode at night.</p>
+      </div>
+      <div class="previews previews--pair">
+        <img class="tv" src="images/v1/screensaver-vestrahorn.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A full-screen landscape of Vestrahorn reflected on a beach with a clock in the upper corner">
+        <img class="tv" src="images/v1/screensaver-portraits.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Two portrait photos of the Northern Lights displayed side by side with a clock below">
+      </div>
+    </section>
+
+    <section class="panel panel--settings" aria-labelledby="settings-title">
+      <div class="section-copy">
+        <div class="heading">
+          <svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#gem"/><use class="glyph" href="assets/shapes-v1.svg#settings" x="50" y="50" width="100" height="100"/></svg>
+          <h2 id="settings-title">Make it yours.</h2>
+        </div>
+        <p>Set the clock, sort All apps and tune the screensaver. The interface follows your TV’s language and supports 13 languages.</p>
+      </div>
+      <img class="tv" src="images/v1/settings-home.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Home settings with options for layout, columns, clock format and showing system apps">
+    </section>
+
+    <section class="callout" aria-labelledby="build-title">
+      <svg class="callout__shape callout__shape--right" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#cookie-12"/></svg>
+      <svg class="callout__shape callout__shape--left" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#clover"/></svg>
+      <h2 id="build-title">Build Lanternfish Launcher.</h2>
+      <p>Free and open source for Android TV.</p>
+      <a class="button button--dark" href="https://github.com/AndrianLeah/lanternfish-launcher/blob/main/docs/development.md#build-and-install">Build from source</a>
+    </section>
+  </main>
+
+  <footer class="footer page-width">
+    <p>Free software under the <a href="https://github.com/AndrianLeah/lanternfish-launcher/blob/main/LICENSE">GPL-3.0</a>.</p>
+    <nav aria-label="Project links">
+      <a href="https://github.com/AndrianLeah/lanternfish-launcher">Source on GitHub</a>
+      <a href="https://andrianleah.github.io/lanternfish-icon-pack/">Lanternfish Icon Pack</a>
+      <a href="credits.html">Credits</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Development
+
+## Build and install
+
+Use JDK 21 and point `sdk.dir` in `local.properties` to your Android SDK. With ADB connected to your Android TV, run the following from the repository root:
+
+```sh
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+On Windows, use `.\gradlew.bat` in place of `./gradlew`.
+
+Press Home on the remote and choose Lanternfish Launcher when Android TV asks which launcher to use.
+
+## Checks
+
+```sh
+./gradlew test :app:assembleDebug
+python -I -m unittest discover -s design/tools
+```
+
+The Gradle checks run Android lint, compile `:core:domain` against the Java 8 API, and validate resource keys, placeholders and plural forms in every supported language.
+
+The app uses Kotlin, Compose for TV and Hilt. Features share only `:core:*` modules and register through `FeatureEntry`. See the [module map](superpowers/specs/2026-12-13-modular-architecture-design.md#module-map) and the [interface design and drawables](../design/README.md).
+
+## Landing page
+
+Build the static site and serve it locally from the repository root.
+
+```sh
+python -I site/build.py
+python -I -m http.server 8000 --bind 127.0.0.1 --directory build/site
+```
+
+Open [the local preview](http://127.0.0.1:8000/). The [FigCraft design](../design/landing.figcraft) supplies the layout and the social preview. The [Pages workflow](../.github/workflows/pages.yml) publishes the build when the repository uses GitHub Actions as its Pages source.
