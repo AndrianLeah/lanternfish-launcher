@@ -45,7 +45,7 @@ object LauncherType {
     )
 
     val Clock = display(700, 104f, 104.sp, -3f)
-    val AppName = display(700, 76f, 79.8.sp, -2f)
+    val AppName = display(700, 64f, 67.2.sp, -2f)
     val ScreenTitle = display(700, 64f, 67.2.sp, -2f)
     val SectionTitle = display(700, 44f, TextUnit.Unspecified, -1f)
     val ScreensaverTime = display(700, 72f, 72.sp, -2f)

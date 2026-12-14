@@ -91,7 +91,7 @@ class ComponentsTest {
     }
 
     @Test
-    fun longNameStaysOnOneLine() {
+    fun longNameTakesTwoLinesAtMost() {
         val focus = FocusRequester()
         val long = "N".repeat(60)
         rule.setContent {
@@ -108,7 +108,8 @@ class ComponentsTest {
         assertEquals(640, width("card"))
         val longHeight = rule.onNodeWithText(long, useUnmergedTree = true).fetchSemanticsNode().size.height
         val oneLine = rule.onNodeWithText("N", useUnmergedTree = true).fetchSemanticsNode().size.height
-        assertEquals(oneLine, longHeight)
+        // Two lines: taller than one and a half, shorter than two and a half (three would pass that).
+        assertTrue("$longHeight against one line of $oneLine", longHeight in (oneLine * 3 / 2)..(oneLine * 5 / 2))
     }
 
     @Test

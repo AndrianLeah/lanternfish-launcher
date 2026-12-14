@@ -7,10 +7,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,7 +39,8 @@ import io.github.andrianleah.lanternfish.designsystem.R
 private val CardShape = RoundedCornerShape(40.dp)
 
 /**
- * An app on the home row: a narrow icon at rest that opens into a wide coloured card on focus.
+ * An app on the home row: a narrow icon at rest that opens into a wide coloured card on focus, its name on two lines
+ * at most.
  * [expanded] keeps it open without focus, as the home does for its current card while focus is in
  * the toolbar or the card's menu.
  */
@@ -90,27 +95,32 @@ fun AppCard(
         )
         AppIcon(icon, glyphSize, glyphColor, shapeColor, Modifier.offset(glyphX, glyphY))
         if (open) {
-            Text(
-                text = name,
-                color = colors.text,
-                style = LauncherType.AppName,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.offset(290.dp, 118.dp).width(330.dp),
-            )
             val secondary = when {
                 moving -> stringResource(R.string.app_card_moving)
                 lastUsed != null -> stringResource(R.string.app_card_last_used, lastUsed)
                 else -> null
             }
-            if (secondary != null) {
+            // The name takes two lines at most, and the block is centred on the icon's shape.
+            Column(
+                Modifier.offset(x = 290.dp).width(330.dp).fillMaxHeight(),
+                verticalArrangement = Arrangement.Center,
+            ) {
                 Text(
-                    text = secondary,
+                    text = name,
                     color = colors.text,
-                    style = LauncherType.Secondary,
-                    maxLines = 1,
-                    modifier = Modifier.offset(290.dp, 212.dp).width(330.dp),
+                    style = LauncherType.AppName,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (secondary != null) {
+                    Text(
+                        text = secondary,
+                        color = colors.text,
+                        style = LauncherType.Secondary,
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 14.dp),
+                    )
+                }
             }
         }
     }

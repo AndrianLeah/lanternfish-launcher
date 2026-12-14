@@ -133,6 +133,16 @@ class HomeScreenTest {
     }
 
     @Test
+    fun lastCardOpensWholeOnScreen() {
+        // All four fit while narrow, so nothing scrolls before Delta opens towards the edge.
+        show(four, HomeFocus.Card("app.d"))
+        focused(HomeTags.card("app.d"))
+        val box = rule.onNodeWithTag(HomeTags.card("app.d")).fetchSemanticsNode().boundsInRoot
+        val screen = rule.onRoot().fetchSemanticsNode().size.width
+        assertTrue("card ends at ${box.right}, screen is $screen", box.right <= screen)
+    }
+
+    @Test
     fun rightMovesFocusAlongRow() {
         show()
         focused(HomeTags.card("app.a"))
