@@ -3,6 +3,7 @@ package io.github.andrianleah.lanternfish.designsystem.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -38,11 +39,15 @@ import io.github.andrianleah.lanternfish.designsystem.R
 
 private val CardShape = RoundedCornerShape(40.dp)
 
+/** An open card's size, for keeping it whole on screen before it has finished opening. */
+val AppCardOpenWidth = 640.dp
+val AppCardHeight = 360.dp
+
 /**
  * An app on the home row: a narrow icon at rest that opens into a wide coloured card on focus, its name on two lines
  * at most.
  * [expanded] keeps it open without focus, as the home does for its current card while focus is in
- * the toolbar or the card's menu.
+ * the toolbar or the card's menu. The icon's circle morphs into the Material 3 Expressive shape that [shapeKey] picks.
  */
 @Composable
 fun AppCard(
@@ -55,14 +60,16 @@ fun AppCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
+    shapeKey: String = name,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val open = focused || moving || expanded
 
-    val width by animateDpAsState(if (open) 640.dp else 172.dp, LauncherMotion.spring(), label = "width")
+    val width by animateDpAsState(if (open) AppCardOpenWidth else 172.dp, LauncherMotion.spring(), label = "width")
     val shapeSize by animateDpAsState(if (open) 200.dp else 104.dp, LauncherMotion.spring(), label = "shapeSize")
-    val shapeRadius by animateDpAsState(if (open) 64.dp else 52.dp, LauncherMotion.spring(), label = "shapeRadius")
+    val morph = remember(shapeKey) { IconShapes.morphFor(shapeKey) }
+    val shapeProgress by animateFloatAsState(if (open) 1f else 0f, LauncherMotion.settle(), label = "shapeProgress")
     val shapeX by animateDpAsState(if (open) 52.dp else 34.dp, LauncherMotion.spring(), label = "shapeX")
     val shapeY by animateDpAsState(if (open) 80.dp else 128.dp, LauncherMotion.spring(), label = "shapeY")
     val glyphSize by animateDpAsState(if (open) 104.dp else 56.dp, LauncherMotion.spring(), label = "glyphSize")
@@ -72,7 +79,7 @@ fun AppCard(
     val shapeColor by animateColorAsState(if (open) colors.shape else LauncherColors.SurfaceShape, fade, label = "shape")
     val glyphColor by animateColorAsState(if (open) colors.onShape else LauncherColors.ContentIcon, fade, label = "glyph")
 
-    var card = modifier.semantics { contentDescription = name }.width(width).height(360.dp)
+    var card = modifier.semantics { contentDescription = name }.width(width).height(AppCardHeight)
     if (moving) {
         card = card
             .dropShadow(CardShape, Shadow(radius = 56.dp, color = colors.brand))
@@ -91,7 +98,7 @@ fun AppCard(
             Modifier
                 .offset(shapeX, shapeY)
                 .size(shapeSize)
-                .background(shapeColor, RoundedCornerShape(shapeRadius)),
+                .background(shapeColor, MorphShape(morph, shapeProgress)),
         )
         AppIcon(icon, glyphSize, glyphColor, shapeColor, Modifier.offset(glyphX, glyphY))
         if (open) {

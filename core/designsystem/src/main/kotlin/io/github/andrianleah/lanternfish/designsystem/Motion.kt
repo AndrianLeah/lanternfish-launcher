@@ -7,6 +7,9 @@ object LauncherMotion {
     /** A little overshoot, like cubic-bezier(.3,1.12,.6,1). */
     fun <T> spring(): SpringSpec<T> = spring(dampingRatio = 0.8f, stiffness = 380f)
 
+    /** The same pace with no overshoot: for a shape's morph, which must never pass its target. */
+    fun <T> settle(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 380f)
+
     const val COLOR_FADE_MS = 250
     const val BACKGROUND_FADE_MS = 600
 }

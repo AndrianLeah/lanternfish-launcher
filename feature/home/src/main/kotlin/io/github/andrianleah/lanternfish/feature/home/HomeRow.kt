@@ -12,7 +12,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
@@ -20,8 +20,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,11 +31,12 @@ import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 import io.github.andrianleah.lanternfish.designsystem.Dimens
 import io.github.andrianleah.lanternfish.designsystem.components.AddCard
 import io.github.andrianleah.lanternfish.designsystem.components.AppCard
-import kotlinx.coroutines.launch
+import io.github.andrianleah.lanternfish.designsystem.components.AppCardHeight
+import io.github.andrianleah.lanternfish.designsystem.components.AppCardOpenWidth
 
 /**
  * The row of home apps, [shown] in the order the [state] gives, closed by the Add card. The current card is open and
- * keeps itself whole on screen while it grows; ↓ from the toolbar comes back to it, and ← → never leave the row.
+ * scrolls whole on screen as it opens; ↓ from the toolbar comes back to it, and ← → never leave the row.
  */
 @Composable
 internal fun HomeRow(
@@ -47,7 +48,7 @@ internal fun HomeRow(
 ) {
     val listState = state.listState
     val text = rememberLocalizedText()
-    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     LazyRow(
         state = listState,
         modifier = Modifier
@@ -77,6 +78,12 @@ internal fun HomeRow(
             val key = card.packageName
             val moving = state.move?.packageName == key
             val inView = remember { BringIntoViewRequester() }
+            // Focus brings a card on screen while it is still narrow. Once, as it becomes current, ask for the room it
+            // will have when open, so the row scrolls one smooth step instead of following the card as it grows.
+            val opening = state.current == key && state.move == null
+            LaunchedEffect(opening) {
+                if (opening) inView.bringIntoView(Rect(0f, 0f, with(density) { AppCardOpenWidth.toPx() }, with(density) { AppCardHeight.toPx() }))
+            }
             AppCard(
                 name = card.label,
                 lastUsed = card.lastUsed?.let { text.lastUsed(it, h24) },
@@ -86,6 +93,7 @@ internal fun HomeRow(
                 onClick = { onLaunch(key) },
                 onLongClick = { state.openMenu(key) },
                 expanded = state.current == key,
+                shapeKey = key,
                 modifier = Modifier
                     .rowItem(state, key)
                     .testTag(HomeTags.card(key))
@@ -94,9 +102,7 @@ internal fun HomeRow(
                         if (state.bounds[key] != box) state.bounds[key] = box
                     }
                     .then(if (moving) Modifier.bringIntoViewRequester(state.moveView) else Modifier)
-                    // Focus brings a card on screen while it is still narrow: keep the current one whole as it opens.
-                    .bringIntoViewRequester(inView)
-                    .onSizeChanged { if (state.current == key && state.move == null) scope.launch { inView.bringIntoView() } },
+                    .bringIntoViewRequester(inView),
             )
         }
         item(key = ADD_KEY) {
