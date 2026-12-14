@@ -13,6 +13,8 @@ On Windows, use `.\gradlew.bat` in place of `./gradlew`.
 
 Press Home on the remote and choose Lanternfish Launcher when Android TV asks which launcher to use.
 
+The public APK uses a different signing key from development builds. To install it over a debug-signed build of the same app, first uninstall that build. Uninstalling clears its launcher settings.
+
 ## Checks
 
 ```sh
@@ -23,6 +25,8 @@ python -I -m unittest discover -s design/tools
 The Gradle checks run Android lint, compile `:core:domain` against the Java 8 API, and validate resource keys, placeholders and plural forms in every supported language.
 
 The app uses Kotlin, Compose for TV and Hilt. Features share only `:core:*` modules and register through `FeatureEntry`. See the [module map](superpowers/specs/2026-12-13-modular-architecture-design.md#module-map) and the [interface design and drawables](../design/README.md).
+
+See [Releasing](../RELEASING.md) to publish a signed APK.
 
 ## Landing page
 

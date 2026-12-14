@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read version and notes
+        shell: bash
+        run: |
+          if [[ "$(git cat-file -t "refs/tags/$GITHUB_REF_NAME")" != tag ]]; then
+            echo "::error::A release needs an annotated version tag"
+            exit 1
+          fi
+          git for-each-ref "refs/tags/$GITHUB_REF_NAME" --format='%(contents)' > "$RUNNER_TEMP/release-notes.md"
+          printf 'VERSION=%s\n' "${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Test the design tools
+        run: python3 -I -m unittest discover -s design/tools
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-37.1 build-tools;37.0.0"
+      - name: Test the app
+        run: ./gradlew test --console=plain
+      - name: Sign and verify the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          LANTERNFISH_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" || -z "$LANTERNFISH_STORE_PASSWORD" ]]; then
+            echo "::error::Set RELEASE_KEYSTORE_BASE64 and RELEASE_STORE_PASSWORD to publish a release"
+            exit 1
+          fi
+          umask 077
+          signing_dir="$(mktemp -d "${RUNNER_TEMP}/lanternfish-signing.XXXXXX")"
+          trap 'rm -f -- "$signing_dir/release.jks" "$signing_dir/certificate.der"; rmdir -- "$signing_dir"' EXIT
+          export LANTERNFISH_KEYSTORE="$signing_dir/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$LANTERNFISH_KEYSTORE"
+          unset KEYSTORE_BASE64
+          ./gradlew :app:assembleRelease "-Planternfish.version=$VERSION" --console=plain --no-daemon --no-configuration-cache
+          keytool -exportcert -storetype PKCS12 -keystore "$LANTERNFISH_KEYSTORE" -alias lanternfish-launcher \
+            -storepass:env LANTERNFISH_STORE_PASSWORD -file "$signing_dir/certificate.der"
+          apk=app/build/outputs/apk/release/app-release.apk
+          verification="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk")"
+          actual="$(awk 'tolower($0) ~ /^(v[0-9.]+ )?signer( #[0-9]+)?:? certificate sha-256 digest: [0-9a-f]+$/ { print tolower($NF) }' <<< "$verification" | sort -u)"
+          expected="$(sha256sum "$signing_dir/certificate.der" | cut -d ' ' -f1)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::The APK was not signed with the Launcher release certificate"
+            exit 1
+          fi
+          badging="$("$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk")"
+          version_code="$(awk -F. '{ printf "%.0f\n", $1 * 10000 + $2 * 100 + $3 }' <<< "$VERSION")"
+          package="${badging%%$'\n'*}"
+          expected_package="package: name='io.github.andrianleah.lanternfish' versionCode='$version_code' versionName='$VERSION'"
+          if [[ "$package" != "$expected_package" && "$package" != "$expected_package "* ]]; then
+            echo "::error::The APK package or version does not match the release tag"
+            exit 1
+          fi
+          cp "$apk" lanternfish-launcher.apk
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" lanternfish-launcher.apk --verify-tag \
+            --title "Lanternfish Launcher $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
