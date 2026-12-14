@@ -1,5 +1,6 @@
 """Turn design/icons/*.svg (the launcher's interface icons and app icon) into Android
-VectorDrawables in :core:designsystem.
+VectorDrawables in :core:designsystem, and launcher.svg into the app's icon layers and TV banner
+in :app.
 
 Run from the repository root: python -I design/tools/build_drawables.py
 """
@@ -42,6 +43,65 @@ def svg_to_vector(svg_text: str) -> str:
     return "\n".join(lines)
 
 
+# The app icon: the launcher glyph in white on black, its lure's light in amber. The light is the
+# circle at the end of the lure in launcher.svg (build-icons.js draws it at 19.4, 9.0, radius 2.6).
+FISH = "#FFEDEDF0"
+LIGHT = "#FFFFD27A"
+LURE = (19.4, 9.0, 2.6)
+
+
+def _circle(cx, cy, r):
+    return f"M{cx - r:g} {cy:g} A{r:g} {r:g} 0 1 0 {cx + r:g} {cy:g} A{r:g} {r:g} 0 1 0 {cx - r:g} {cy:g} Z"
+
+
+def _glyph(svg_text):
+    vector = svg_to_vector(svg_text)
+    return vector[vector.index("android:pathData=") + len("android:pathData="):].split("/>")[0]
+
+
+def _vector(width, height, body):
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        f'    android:width="{width}dp"\n    android:height="{height}dp"\n'
+        f'    android:viewportWidth="{width}"\n    android:viewportHeight="{height}">\n'
+        f"{body}</vector>\n"
+    )
+
+
+def _group(scale, x, y, paths):
+    lines = [f'    <group android:scaleX="{scale}" android:scaleY="{scale}" android:translateX="{x}" android:translateY="{y}">']
+    lines += [f'        <path android:fillColor="{color}" android:pathData={data}/>' for color, data in paths]
+    return "\n".join(lines) + "\n    </group>\n"
+
+
+def app_icon(svg_text):
+    """The adaptive icon's foreground and monochrome layers (108 dp, the glyph 32 dp across: 44 % of the
+    72 dp visible tile, as in the design) and the 320 x 180 TV banner, from launcher.svg."""
+    glyph = _glyph(svg_text)
+    if f"{LURE[0]:g} {LURE[1] + LURE[2]:g}" not in glyph:
+        raise ValueError("launcher.svg has no lure light at LURE: update LURE to match the drawing")
+    light = quoteattr(_circle(*LURE))
+    colored = [(FISH, glyph), (LIGHT, light)]
+    return {
+        "ic_launcher_foreground": _vector(108, 108, _group(1.6, 34.8, 34.8, colored)),
+        "ic_launcher_monochrome": _vector(108, 108, _group(1.6, 34.8, 34.8, [("#FFFFFFFF", glyph)])),
+        "banner": _vector(320, 180, '    <path android:fillColor="#FF000000" android:pathData="M0 0 H320 V180 H0 Z"/>\n'
+                          + _group(4.6667, 104, 34, colored)),
+    }
+
+
+def main_app(svg, res_dir):
+    drawable_dir = Path(res_dir) / "drawable"
+    drawable_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        layers = app_icon(Path(svg).read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise SystemExit(f"{svg}: {e}")
+    for name, xml in layers.items():
+        (drawable_dir / f"{name}.xml").write_text(xml, encoding="utf-8", newline="\n")
+
+
 def main(svg_dir, res_dir):
     svg_dir, res_dir = Path(svg_dir), Path(res_dir)
     drawable_dir = res_dir / "drawable"
@@ -58,3 +118,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 1:
         raise SystemExit("usage: python -I design/tools/build_drawables.py (from the repository root)")
     main(ROOT / "design/icons", ROOT / "core/designsystem/src/main/res")
+    main_app(ROOT / "design/icons/launcher.svg", ROOT / "app/src/main/res")

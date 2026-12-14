@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_drawables import main, svg_to_vector
+from build_drawables import LIGHT, app_icon, main, main_app, svg_to_vector
 
 NS = 'xmlns="http://www.w3.org/2000/svg"'
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,6 +51,27 @@ class SvgToVectorTest(unittest.TestCase):
             main(ROOT / "design/icons", res)
             checked_in = ROOT / "core/designsystem/src/main/res/drawable"
             for out in (res / "drawable").glob("ic_set_*.xml"):
+                self.assertEqual((checked_in / out.name).read_text("utf-8"), out.read_text("utf-8"), out.name)
+
+
+class AppIconTest(unittest.TestCase):
+    def test_layersAndBannerCarryTheGlyphAndItsLight(self):
+        layers = app_icon((ROOT / "design/icons/launcher.svg").read_text("utf-8"))
+        self.assertEqual({"ic_launcher_foreground", "ic_launcher_monochrome", "banner"}, set(layers))
+        self.assertIn(LIGHT, layers["ic_launcher_foreground"])
+        self.assertIn(LIGHT, layers["banner"])
+        self.assertNotIn(LIGHT, layers["ic_launcher_monochrome"])
+        self.assertEqual(1, layers["ic_launcher_monochrome"].count("<path"))
+
+    def test_rejectsAGlyphWithoutTheLight(self):
+        with self.assertRaises(ValueError):
+            app_icon(svg('<path d="M0 0h24v24H0z"/>'))
+
+    def test_matchesTheCheckedInAppIcon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            main_app(ROOT / "design/icons/launcher.svg", tmp)
+            checked_in = ROOT / "app/src/main/res/drawable"
+            for out in (Path(tmp) / "drawable").glob("*.xml"):
                 self.assertEqual((checked_in / out.name).read_text("utf-8"), out.read_text("utf-8"), out.name)
 
 

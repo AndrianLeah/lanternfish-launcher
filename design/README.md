@@ -17,4 +17,4 @@ python -I design/tools/build_drawables.py
 python -I -m unittest discover -s design/tools
 ```
 
-The script writes `core/designsystem/src/main/res/drawable/ic_set_<name>.xml`; commit the generated files. The test also checks that the checked-in drawables match the SVGs.
+The script writes `core/designsystem/src/main/res/drawable/ic_set_<name>.xml`, and from `launcher.svg` the app's icon layers and TV banner in `app/src/main/res/drawable` (`ic_launcher_foreground`, `ic_launcher_monochrome`, `banner`: the fish white on black, the lure's light amber); commit the generated files. The test also checks that the checked-in drawables match the SVGs.
