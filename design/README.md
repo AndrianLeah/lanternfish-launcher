@@ -1,6 +1,8 @@
 # Design
 
 - `lanternfish-launcher.figcraft`: the design system and every screen of the launcher (FigCraft).
+- `landing.figcraft`: the website layout (FigCraft).
+- `social-preview.pcraft`: the editable 1280 × 640 social card (PhotoCraft, Git LFS). The website serves its [WebP export](../docs/images/social-preview-v2.webp).
 - `icons/`: the launcher's own interface icons (`ui_*.svg`) and its app icon (`launcher.svg`): filled, monochrome, one shape on a 24 × 24 grid, content inside 2–22. The launcher tints them.
   `icons/launcher.svg` and the pack's `svg/lanternfish.svg` are copies of one drawing: change them together.
 - `icons/source/`: `icons.vectorcraft` holds the drawings, one artboard per icon named like its SVG, and `build-icons.js` is the script that draws them (VectorCraft `script.run`).

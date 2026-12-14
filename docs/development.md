@@ -33,4 +33,4 @@ python -I site/build.py
 python -I -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
-Open [the local preview](http://127.0.0.1:8000/). The [FigCraft design](../design/landing.figcraft) supplies the layout and the social preview. The [Pages workflow](../.github/workflows/pages.yml) publishes the build when the repository uses GitHub Actions as its Pages source.
+Open [the local preview](http://127.0.0.1:8000/). The [FigCraft file](../design/landing.figcraft) supplies the layout, and the [PhotoCraft file](../design/social-preview.pcraft) holds the editable social card. The [Pages workflow](../.github/workflows/pages.yml) publishes the build when the repository uses GitHub Actions as its Pages source.
