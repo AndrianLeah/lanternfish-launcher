@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://andrianleah.github.io/lanternfish-launcher/">Explore the launcher</a> ·
-  <a href="docs/development.md#build-and-install">Build the preview</a> ·
+  <a href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk">Download APK</a> ·
   <a href="https://andrianleah.github.io/lanternfish-icon-pack/">Browse the icon pack</a>
 </p>
 
@@ -22,6 +22,13 @@
 
 <img src="docs/images/home-grid.webp" alt="A two-row grid of apps with Spotify focused" width="49%"> <img src="docs/images/screensaver-vestrahorn.webp" alt="The photo screensaver with a clock over Vestrahorn in Iceland" width="49%">
 
-Requires Android 11 or later. The interface follows your TV’s language and supports 13 languages. The first APK release is pending.
+## Install
+
+Lanternfish requires Android TV 11 or later and follows your TV’s language, with 13 available.
+
+1. [Download the APK](https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk) and install it on the TV with an APK installer or `adb install -r lanternfish-launcher.apk`.
+2. Press Home and choose Lanternfish Launcher when Android TV asks which launcher to use.
+
+See the [development guide](docs/development.md) to build from source.
 
 [GPL-3.0](LICENSE) · Screensaver photo by [Luca Micheli](https://unsplash.com/photos/ruWkmt3nU58)
