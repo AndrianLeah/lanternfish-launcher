@@ -8,6 +8,6 @@ A custom home screen for Android TV, designed for OLED. Choose the apps you want
 
 Requires Android 11 or later. Available in 13 languages and follows the TV’s language.
 
-The first release is pending. [Build and install a preview](docs/development.md#build-and-install) or explore the [design files](design/README.md).
+The first release is pending. [Visit the website](https://andrianleah.github.io/lanternfish-launcher/) or [build and install a preview](docs/development.md#build-and-install).
 
 [GPL-3.0](LICENSE) · Screensaver photo by [Luca Micheli](https://unsplash.com/photos/ruWkmt3nU58)
