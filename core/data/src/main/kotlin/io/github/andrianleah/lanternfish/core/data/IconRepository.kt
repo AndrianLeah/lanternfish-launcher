@@ -1,0 +1,238 @@
+package io.github.andrianleah.lanternfish.core.data
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
+import android.util.Xml
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.core.graphics.drawable.toBitmap
+import androidx.palette.graphics.Palette
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.andrianleah.lanternfish.core.apps.AppEntry
+import io.github.andrianleah.lanternfish.core.color.Argb
+import io.github.andrianleah.lanternfish.core.icons.IconChoice
+import io.github.andrianleah.lanternfish.core.icons.IconPackIndex
+import io.github.andrianleah.lanternfish.core.icons.IconResolver
+import io.github.andrianleah.lanternfish.core.icons.Monogram
+import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.settings.MissingIcon
+import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.xmlpull.v1.XmlPullParser
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * [AppIcons] from the chosen icon pack, the launcher's table of system apps and the apps' own icons; packs and colours
+ * kept once read.
+ */
+@Singleton
+class IconRepository(
+    private val context: Context,
+    /** The launcher's interface icons by name, which the table of system apps names. */
+    private val setDrawables: Map<String, Int>,
+    private val resolver: IconResolver,
+) : AppIcons {
+    /** The interface icons and the table of system apps, read from the design system's resources and assets. */
+    @Inject constructor(@ApplicationContext context: Context) : this(
+        context,
+        IconSet.drawables(context.resources),
+        IconResolver(IconSet.systemIcons(context.assets)),
+    )
+
+    /** What is read once from an icon pack: its index, null when the pack is missing, and whether it draws glyphs. */
+    private class PackInfo(val index: IconPackIndex?, val glyphs: Boolean)
+
+    /** Each pack as read, also when the pack is missing; guarded by itself. */
+    private val packs = HashMap<String, PackInfo>()
+
+    /** Bumped by [forget], under the lock of [packs]: a pack read meanwhile may be out of date. */
+    private var forgets = 0
+
+    private val brandCache = HashMap<String, Argb?>()
+    private val brandLock = Mutex()
+
+    /** (package, label) of the installed icon packs, found through the two theme actions. */
+    override fun installedPacks(): List<Pair<String, String>> {
+        val pm = context.packageManager
+        return THEME_ACTIONS
+            .flatMap { pm.queryIntentActivities(Intent(it), 0) }
+            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+            .distinctBy { it.first }
+    }
+
+    /** The pack's index, read once and kept, also when the pack is missing, until [forget]. */
+    fun pack(pkg: String?): IconPackIndex? = pkg?.let { packInfo(it).index }
+
+    /**
+     * Whether the pack's drawables are single-colour glyphs for the launcher to tint: its application carries
+     * [GLYPHS_MARKER] set to true. Read and kept with the pack's index; false when the pack is missing.
+     */
+    fun isGlyphPack(pkg: String): Boolean = packInfo(pkg).glyphs
+
+    private fun packInfo(pkg: String): PackInfo {
+        val forgetsBefore = synchronized(packs) {
+            packs[pkg]?.let { return it }
+            forgets
+        }
+        // Read outside the lock: a big pack takes a while, and forget must not wait for it. Kept only if nothing
+        // was forgotten meanwhile, since the pack may have changed while it was read.
+        val info = PackInfo(loadPack(pkg), hasGlyphMarker(pkg))
+        synchronized(packs) { if (forgets == forgetsBefore) packs[pkg] = info }
+        return info
+    }
+
+    /** Drops [pkg]'s index and marker, off the main thread; it never waits for a pack being read. */
+    override suspend fun forget(pkg: String) {
+        withContext(Dispatchers.Default) {
+            synchronized(packs) {
+                forgets++
+                packs.remove(pkg)
+            }
+        }
+    }
+
+    override fun source(app: AppEntry, settings: LauncherSettings, locale: Locale): IconSource {
+        val chosenPack = settings.chosenIconPack
+        // Read once, so that the index and the marker come from the same read of the pack.
+        val pack = chosenPack?.let { packInfo(it) }
+        val glyphs = pack?.glyphs == true
+        return when (val choice = resolver.resolve(app, settings.missingIcon, pack?.index, glyphs, locale)) {
+            is IconChoice.SystemIcon -> setDrawables[choice.name]?.let { id ->
+                IconSource.Glyph(
+                    ImageVector.vectorResource(theme = null, res = context.resources, resId = id),
+                )
+            } ?: letter(app, locale)
+            // A drawable the pack names but does not have: use the missing-icon setting directly. Unlike a real
+            // "no entry", this skips the system table (the real pack never maps an app that table covers).
+            is IconChoice.PackIcon -> chosenPack?.let { packIcon(it, choice.drawableName, glyphs) }
+                ?: fallback(app, settings.missingIcon, locale)
+            IconChoice.AppIcon -> appIcon(app, locale)
+            is IconChoice.Monogram -> IconSource.Letter(choice.letter)
+        }
+    }
+
+    override suspend fun brand(app: AppEntry): Argb? {
+        val pm = context.packageManager
+        val updated = try {
+            pm.getPackageInfo(app.packageName, 0).lastUpdateTime
+        } catch (_: Exception) {
+            0L
+        }
+        val key = "${app.packageName}:$updated"
+        brandLock.withLock { if (brandCache.containsKey(key)) return brandCache[key] }
+        val color = withContext(Dispatchers.Default) { computeBrand(app) }
+        brandLock.withLock { brandCache[key] = color }
+        return color
+    }
+
+    private fun computeBrand(app: AppEntry): Argb? {
+        val pm = context.packageManager
+        val drawable: Drawable = runCatching {
+            pm.getActivityBanner(android.content.ComponentName(app.packageName, app.activityName))
+        }.getOrNull() ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
+            ?: runCatching {
+                pm.getActivityIcon(android.content.ComponentName(app.packageName, app.activityName))
+            }.getOrNull()
+            ?: return null
+        val bitmap = drawable.scaledBitmap(MAX_PALETTE_PX)
+        val swatch = Palette.from(bitmap).generate().let { it.vibrantSwatch ?: it.dominantSwatch }
+        return swatch?.let { Argb(it.rgb) }
+    }
+
+    private fun loadPack(pkg: String): IconPackIndex? = try {
+        val res = context.packageManager.getResourcesForApplication(pkg)
+        val id = res.getIdentifier("appfilter", "xml", pkg)
+        val parser: XmlPullParser = if (id != 0) {
+            res.getXml(id)
+        } else {
+            Xml.newPullParser().apply { setInput(res.assets.open("appfilter.xml"), null) }
+        }
+        IconPackIndex.fromItems(AppFilterParser.items(parser).toList().asSequence())
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Whether [pkg]'s application carries [GLYPHS_MARKER] set to true; false when it is missing. */
+    private fun hasGlyphMarker(pkg: String): Boolean = try {
+        // The flags overload needs API 33.
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getApplicationInfo(pkg, PackageManager.GET_META_DATA)
+        info.metaData?.getBoolean(GLYPHS_MARKER) == true
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * The pack's drawable [name]: from a glyph pack ([glyphs]) its vector, to tint, or its picture when it is not a
+     * vector; from any other pack its picture. Null when the pack does not have it or cannot be read.
+     */
+    private fun packIcon(pkg: String, name: String, glyphs: Boolean): IconSource? = try {
+        val res = context.packageManager.getResourcesForApplication(pkg)
+        val id = res.getIdentifier(name, "drawable", pkg)
+        when {
+            id == 0 -> null
+            glyphs -> packGlyph(res, id) ?: packPicture(res, id)
+            else -> packPicture(res, id)
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** The pack's drawable [id] as a vector; null when it is not a vector drawable. */
+    private fun packGlyph(res: Resources, id: Int): IconSource? = try {
+        IconSource.Glyph(ImageVector.vectorResource(theme = null, res = res, resId = id))
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun packPicture(res: Resources, id: Int): IconSource =
+        IconSource.Picture(res.getDrawable(id, null).toImage())
+
+    /** The icon for an app the pack has none for, by the fallback setting [missing]. */
+    private fun fallback(app: AppEntry, missing: MissingIcon, locale: Locale): IconSource = when (missing) {
+        MissingIcon.APP_ICON -> appIcon(app, locale)
+        MissingIcon.MONOGRAM -> letter(app, locale)
+    }
+
+    private fun appIcon(app: AppEntry, locale: Locale): IconSource = appPicture(app) ?: letter(app, locale)
+
+    private fun letter(app: AppEntry, locale: Locale): IconSource = IconSource.Letter(Monogram.of(app.label, locale))
+
+    private fun appPicture(app: AppEntry): IconSource? = try {
+        val icon = context.packageManager.getActivityIcon(
+            android.content.ComponentName(app.packageName, app.activityName),
+        )
+        IconSource.Picture(icon.toImage())
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun Drawable.toImage(): ImageBitmap = toBitmap(ICON_PX, ICON_PX).asImageBitmap()
+
+    private fun Drawable.scaledBitmap(max: Int): Bitmap {
+        val w = intrinsicWidth.takeIf { it > 0 } ?: max
+        val h = intrinsicHeight.takeIf { it > 0 } ?: max
+        val scale = minOf(1f, max.toFloat() / maxOf(w, h))
+        return toBitmap(maxOf(1, (w * scale).toInt()), maxOf(1, (h * scale).toInt()))
+    }
+
+    private companion object {
+        const val ICON_PX = 128
+        const val MAX_PALETTE_PX = 96
+        val THEME_ACTIONS = listOf("org.adw.launcher.THEMES", "com.novalauncher.THEME")
+
+        /** The meta-data on a pack's application that says its drawables are glyphs: Lanternfish Icon Pack's. */
+        const val GLYPHS_MARKER = "io.github.andrianleah.lanternfish.ICON_GLYPHS"
+    }
+}

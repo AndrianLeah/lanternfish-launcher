@@ -1,0 +1,117 @@
+package io.github.andrianleah.lanternfish.designsystem.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import io.github.andrianleah.lanternfish.designsystem.AppColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
+import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.R
+
+private val CardShape = RoundedCornerShape(40.dp)
+
+/**
+ * An app on the home row: a narrow icon at rest that opens into a wide coloured card on focus.
+ * [expanded] keeps it open without focus, as the home does for its current card while focus is in
+ * the toolbar or the card's menu.
+ */
+@Composable
+fun AppCard(
+    name: String,
+    lastUsed: String?,
+    icon: IconSource,
+    colors: AppColors,
+    moving: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    expanded: Boolean = false,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val open = focused || moving || expanded
+
+    val width by animateDpAsState(if (open) 640.dp else 172.dp, LauncherMotion.spring(), label = "width")
+    val shapeSize by animateDpAsState(if (open) 200.dp else 104.dp, LauncherMotion.spring(), label = "shapeSize")
+    val shapeRadius by animateDpAsState(if (open) 64.dp else 52.dp, LauncherMotion.spring(), label = "shapeRadius")
+    val shapeX by animateDpAsState(if (open) 52.dp else 34.dp, LauncherMotion.spring(), label = "shapeX")
+    val shapeY by animateDpAsState(if (open) 80.dp else 128.dp, LauncherMotion.spring(), label = "shapeY")
+    val glyphSize by animateDpAsState(if (open) 104.dp else 56.dp, LauncherMotion.spring(), label = "glyphSize")
+    val glyphX by animateDpAsState(if (open) 100.dp else 58.dp, LauncherMotion.spring(), label = "glyphX")
+    val glyphY by animateDpAsState(if (open) 128.dp else 152.dp, LauncherMotion.spring(), label = "glyphY")
+    val fade = tween<androidx.compose.ui.graphics.Color>(LauncherMotion.COLOR_FADE_MS)
+    val shapeColor by animateColorAsState(if (open) colors.shape else LauncherColors.SurfaceShape, fade, label = "shape")
+    val glyphColor by animateColorAsState(if (open) colors.onShape else LauncherColors.ContentIcon, fade, label = "glyph")
+
+    var card = modifier.semantics { contentDescription = name }.width(width).height(360.dp)
+    if (moving) {
+        card = card
+            .dropShadow(CardShape, Shadow(radius = 56.dp, color = colors.brand))
+            .border(3.dp, colors.shape, CardShape)
+    }
+    FlatSurface(
+        onClick = onClick,
+        onLongClick = onLongClick,
+        shape = CardShape,
+        container = if (open) colors.container else LauncherColors.SurfaceContainer,
+        content = colors.text,
+        interactionSource = interaction,
+        modifier = card,
+    ) {
+        Box(
+            Modifier
+                .offset(shapeX, shapeY)
+                .size(shapeSize)
+                .background(shapeColor, RoundedCornerShape(shapeRadius)),
+        )
+        AppIcon(icon, glyphSize, glyphColor, shapeColor, Modifier.offset(glyphX, glyphY))
+        if (open) {
+            Text(
+                text = name,
+                color = colors.text,
+                style = LauncherType.AppName,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.offset(290.dp, 118.dp).width(330.dp),
+            )
+            val secondary = when {
+                moving -> stringResource(R.string.app_card_moving)
+                lastUsed != null -> stringResource(R.string.app_card_last_used, lastUsed)
+                else -> null
+            }
+            if (secondary != null) {
+                Text(
+                    text = secondary,
+                    color = colors.text,
+                    style = LauncherType.Secondary,
+                    maxLines = 1,
+                    modifier = Modifier.offset(290.dp, 212.dp).width(330.dp),
+                )
+            }
+        }
+    }
+}

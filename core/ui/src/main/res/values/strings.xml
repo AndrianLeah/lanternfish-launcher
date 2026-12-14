@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language the interface resolved to, as a language tag: dates and sizes are written in it. -->
+    <string name="ui_language">en</string>
+    <!-- Home · last used: fills "Last used · %1$s" -->
+    <string name="last_used_today">today, %1$s</string>
+    <string name="last_used_yesterday">yesterday, %1$s</string>
+</resources>

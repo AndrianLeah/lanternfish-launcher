@@ -1,0 +1,310 @@
+package io.github.andrianleah.lanternfish.feature.settings
+
+import androidx.annotation.DrawableRes
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import io.github.andrianleah.lanternfish.core.data.AboutInfo
+import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
+import io.github.andrianleah.lanternfish.core.settings.Background
+import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.ui.DpadDirections
+import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.designsystem.components.MenuItem
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
+
+/** What the settings show: the settings, the installed icon packs (package, label), About, the Icons preview. */
+data class SettingsUiState(
+    val settings: LauncherSettings,
+    val iconPacks: List<Pair<String, String>>,
+    val about: AboutInfo?,
+    val iconPreview: List<IconSource>,
+    val homeCount: Int,
+)
+
+/** Test tags of the settings' parts. */
+internal object SettingsTags {
+    const val TITLE = "settings.title"
+    const val DEVICE_SETTINGS = "settings.device_settings"
+    const val LAST_USED = "settings.lastUsed"
+    const val CLOCK = "settings.clock"
+    const val ORDER = "settings.order"
+    const val SYSTEM_APPS = "settings.systemApps"
+    const val INTENSITY = "settings.intensity"
+    const val TINT = "settings.tint"
+    const val OPEN_PACK = "settings.openPack"
+    const val ICON_PACK = "settings.iconPack"
+    const val MISSING_ICON = "settings.missingIcon"
+    const val LICENSES = "settings.licenses"
+    const val FOLDER = "settings.folder"
+    const val START_DELAY = "settings.startDelay"
+    const val PHOTO_SECONDS = "settings.photoSeconds"
+    const val PHOTO_ORDER = "settings.photoOrder"
+    const val PORTRAITS = "settings.portraits"
+    const val CAPTIONS = "settings.captions"
+    const val NIGHT_CLOCK = "settings.nightClock"
+    const val START_NOW = "settings.startNow"
+    fun section(section: SettingsSection) = "settings.section.${section.name}"
+    fun background(background: Background) = "settings.background.${background.name}"
+    fun option(label: String) = "settings.option.$label"
+}
+
+/** A sheet over the whole screen; it calls `close` when it is done. */
+internal typealias SheetContent = @Composable (close: () -> Unit) -> Unit
+
+/** Opens a sheet over the whole screen; focus returns to `origin` when it closes. */
+internal typealias OpenSheet = (origin: FocusRequester, content: SheetContent) -> Unit
+
+/** The extra space between a panel's groups: the header, a preview strip, the rows. */
+internal val PanelGap = 12.dp
+
+/** What a section filled in from outside the screen gets: the target of → and the sheet opener. */
+class SectionScope internal constructor(val firstRow: FocusRequester, internal val openSheet: OpenSheet)
+
+private class OpenedSheet(val origin: FocusRequester, val content: SheetContent)
+
+private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int)
+
+private val SidebarSections = listOf(
+    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home),
+    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background),
+    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons),
+    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver),
+    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about),
+)
+
+/**
+ * Where focus is: in the panel (for Back), and on which section's sidebar item (so that a section
+ * set from outside moves focus there). Plain fields, as nothing draws from them.
+ */
+private class FocusArea {
+    var inPanel = false
+    var sidebarSection: SettingsSection? = null
+}
+
+/**
+ * The launcher's settings: the sections on the left, the open one's rows on the right, pickers in
+ * sheets from the right. Settings open on [section]'s sidebar item, and moving focus there switches
+ * the section; → enters the rows and ← comes back to the open section. Back from a row returns to
+ * the sidebar, and from the sidebar calls [onBack]. A change of [homeSignal] closes any sheet. A [section] set from
+ * outside, as the system's screensaver settings do, closes any sheet and moves focus to its item.
+ *
+ * [screensaver] draws the Screensaver panel; its first focusable row takes [SectionScope.firstRow].
+ */
+@Composable
+fun SettingsScreen(
+    section: SettingsSection,
+    state: SettingsUiState,
+    homeSignal: Int,
+    onSection: (SettingsSection) -> Unit,
+    onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    onDeviceSettings: () -> Unit,
+    onOpenPack: () -> Unit,
+    onBack: () -> Unit,
+    screensaver: @Composable SectionScope.() -> Unit,
+) {
+    val sidebar = remember { SettingsSection.entries.associateWith { FocusRequester() } }
+    // Every section's first focusable row takes it.
+    val firstRow = remember { FocusRequester() }
+    val area = remember { FocusArea() }
+    // Keyed by the section: a section set from outside drops the sheet in the same frame as the rows
+    // it came from, so closing it never sends focus to a row that has left.
+    var sheet by remember(section) { mutableStateOf<OpenedSheet?>(null) }
+    var handledSignal by remember { mutableIntStateOf(homeSignal) }
+
+    fun closeSheet() {
+        val open = sheet ?: return
+        sheet = null
+        open.origin.requestFocus()
+    }
+
+    val openSheet: OpenSheet = { origin, content -> sheet = OpenedSheet(origin, content) }
+
+    // On opening, and when the section comes from outside; moving focus in the sidebar is already there.
+    LaunchedEffect(section) {
+        if (area.sidebarSection != section) sidebar.getValue(section).requestFocus()
+    }
+
+    LaunchedEffect(homeSignal) {
+        if (homeSignal == handledSignal) return@LaunchedEffect
+        handledSignal = homeSignal
+        closeSheet()
+    }
+
+    /**
+     * A focus group of the screen: D-pad focus comes in through [enter] and leaves only towards
+     * [exitsTo]. While a sheet is open it never comes in, so it cannot slip under the sheet.
+     */
+    fun Modifier.screenGroup(enter: () -> Unit, exitsTo: FocusDirection, onFocus: (Boolean) -> Unit = {}) = this
+        .onFocusChanged { onFocus(it.hasFocus) }
+        .focusProperties {
+            onEnter = {
+                when {
+                    requestedFocusDirection !in DpadDirections -> Unit
+                    sheet != null -> cancelFocusChange()
+                    else -> enter()
+                }
+            }
+            onExit = {
+                val direction = requestedFocusDirection
+                if (direction in DpadDirections && direction != exitsTo) cancelFocusChange()
+            }
+        }
+        .focusGroup()
+
+    // An open sheet handles Back itself, as its own handler registered after this one.
+    BackHandler(enabled = sheet == null) {
+        if (area.inPanel) sidebar.getValue(section).requestFocus() else onBack()
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Text(
+            stringResource(R.string.settings_title),
+            style = LauncherType.ScreenTitle,
+            color = LauncherColors.ContentPrimary,
+            modifier = Modifier.padding(start = 120.dp, top = 92.dp),
+        )
+
+        Column(
+            Modifier
+                .padding(start = 104.dp, top = 220.dp)
+                .width(460.dp)
+                .screenGroup(enter = { sidebar.getValue(section).requestFocus() }, exitsTo = FocusDirection.Right),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SidebarSections.forEach { entry ->
+                MenuItem(
+                    icon = ImageVector.vectorResource(entry.icon),
+                    label = stringResource(entry.label),
+                    selected = entry.section == section,
+                    onClick = { firstRow.requestFocus() },
+                    modifier = Modifier
+                        .focusRequester(sidebar.getValue(entry.section))
+                        .onFocusChanged {
+                            if (it.isFocused) {
+                                area.sidebarSection = entry.section
+                                if (entry.section != section) onSection(entry.section)
+                            } else if (area.sidebarSection == entry.section) {
+                                area.sidebarSection = null
+                            }
+                        }
+                        .testTag(SettingsTags.section(entry.section)),
+                )
+            }
+            SidebarDivider()
+            MenuItem(
+                icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
+                label = stringResource(R.string.settings_device_settings),
+                onClick = onDeviceSettings,
+                modifier = Modifier.testTag(SettingsTags.DEVICE_SETTINGS),
+            )
+        }
+
+        Box(
+            Modifier
+                .padding(start = 660.dp, top = 212.dp)
+                .width(1080.dp)
+                .screenGroup(
+                    enter = { firstRow.requestFocus() },
+                    exitsTo = FocusDirection.Left,
+                    onFocus = { area.inPanel = it },
+                ),
+        ) {
+            when (section) {
+                SettingsSection.HOME -> SectionHome(state.settings, state.homeCount, firstRow, onUpdate, openSheet)
+                SettingsSection.BACKGROUND -> SectionBackground(state.settings, firstRow, onUpdate, openSheet)
+                SettingsSection.ICONS ->
+                    SectionIcons(
+                        state.settings, state.iconPacks, state.iconPreview, firstRow, onUpdate, onOpenPack, openSheet,
+                    )
+                SettingsSection.SCREENSAVER -> SectionScope(firstRow, openSheet).screensaver()
+                SettingsSection.ABOUT -> SectionAbout(state.about, firstRow, openSheet)
+            }
+        }
+
+        sheet?.let { open -> key(open) { open.content(::closeSheet) } }
+    }
+}
+
+/** A section's panel: its title and description, then its rows. */
+@Composable
+internal fun SettingsPanel(title: String, description: String, rows: @Composable ColumnScope.() -> Unit) =
+    SettingsPanel(
+        title = title,
+        description = { PanelDescription(description) },
+        rows = rows,
+    )
+
+/** A section's panel whose description is drawn by the section, such as a notice in its place. */
+@Composable
+internal fun SettingsPanel(
+    title: String,
+    description: @Composable () -> Unit,
+    rows: @Composable ColumnScope.() -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            title,
+            style = LauncherType.SectionTitle,
+            color = LauncherColors.ContentPrimary,
+            modifier = Modifier.testTag(SettingsTags.TITLE),
+        )
+        description()
+        Spacer(Modifier.height(PanelGap))
+        rows()
+    }
+}
+
+/** A panel's description line, under its title. */
+@Composable
+internal fun PanelDescription(text: String) {
+    Text(text, style = LauncherType.Secondary, color = LauncherColors.ContentSecondary)
+}
+
+/** The line between the sections and Device settings. */
+@Composable
+private fun SidebarDivider() {
+    Box(Modifier.width(460.dp).height(25.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth()
+                .height(1.5.dp)
+                .background(LauncherColors.SurfaceShape),
+        )
+    }
+}

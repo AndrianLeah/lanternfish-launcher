@@ -1,0 +1,122 @@
+package io.github.andrianleah.lanternfish.feature.screensaver
+
+import android.app.Activity
+import android.os.Looper
+import android.service.dreams.DreamService
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
+import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
+import io.github.andrianleah.lanternfish.core.data.Photos
+import io.github.andrianleah.lanternfish.core.data.di.DataModule
+import io.github.andrianleah.lanternfish.core.screensaver.Photo
+import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.settings.SettingsStore
+import io.github.andrianleah.lanternfish.core.testing.FakePhotos
+import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
+import io.github.andrianleah.lanternfish.core.ui.R
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/** The system dream over Hilt's graph, with the platform replaced by fakes. */
+@HiltAndroidTest
+@UninstallModules(DataModule::class)
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w960dp-h540dp-xhdpi", application = HiltTestApplication::class)
+class PhotoDreamServiceTest {
+    @get:Rule val hilt = HiltAndroidRule(this)
+
+    private fun landscape(id: Long) = Photo(id, "content://media/external/images/media/$id", 1920, 1080, null)
+
+    /** One photo MediaStore lists, and one pushed from the PC that it does not list yet. */
+    private val fakePhotos = FakePhotos(indexed = listOf(landscape(1)), pending = listOf(landscape(2)))
+    private val decoded = mutableListOf<String>()
+
+    @BindValue @JvmField
+    val photos: Photos = fakePhotos
+
+    @BindValue @JvmField
+    val decoder: PhotoDecoder = PhotoDecoder { uri ->
+        decoded += uri
+        ImageBitmap(4, 4)
+    }
+
+    /** No night clock: the slideshow runs at whatever hour the test does. */
+    @BindValue @JvmField
+    val settingsStore: SettingsStore = inMemorySettingsStore(LauncherSettings(nightClockOnly = false))
+
+    private var host: ActivityController<Activity>? = null
+    private var dream: PhotoDreamService? = null
+
+    /**
+     * Starts the dream as the system does, on a window of its own. Robolectric hosts no dreams, so the window is a
+     * bare activity's, set where DreamService keeps it; the dream's own callbacks do the rest.
+     */
+    private fun startDream(): PhotoDreamService {
+        val host = Robolectric.buildActivity(Activity::class.java).setup().also { this.host = it }
+        val dream = Robolectric.buildService(PhotoDreamService::class.java).create().get().also { this.dream = it }
+        DreamService::class.java.getDeclaredField("mWindow").apply { isAccessible = true }.set(dream, host.get().window)
+        dream.onAttachedToWindow()
+        dream.onDreamingStarted()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        return dream
+    }
+
+    /** Ends the dream as the system does, and its window with it, so that no slideshow work outlives the test. */
+    @After fun stopDream() {
+        dream?.run {
+            onDreamingStopped()
+            onDetachedFromWindow()
+        }
+        host?.pause()?.stop()?.destroy()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun dreamGetsInjectedDependencies() {
+        val dream = startDream()
+        assertSame(photos, dream.photos)
+        assertSame(decoder, dream.decoder)
+        assertSame(settingsStore, dream.settingsStore)
+        // The slideshow draws from them: both photos decoded, the one on screen and the next.
+        assertEquals(setOf(landscape(1).uri, landscape(2).uri), decoded.toSet())
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w960dp-h540dp-xhdpi")
+    fun dreamFollowsTheDeviceLanguage() {
+        val dream = startDream()
+        assertEquals("it", dream.baseContext.getString(R.string.ui_language))
+    }
+
+    @Test
+    fun dreamSurvivesTheWindowDetachingBeforeItStops() {
+        val dream = startDream()
+        // API 30's order: the window detaches first, then the dream reports it stopped. stopDream() repeats both.
+        dream.onDetachedFromWindow()
+        dream.onDreamingStopped()
+    }
+
+    @Test
+    fun freshPhotosUsedAtStart() {
+        startDream()
+        assertEquals(1, fakePhotos.freshPhotosCalls)
+        // The pushed photo was scanned, once.
+        assertEquals(1, fakePhotos.rescans)
+    }
+}

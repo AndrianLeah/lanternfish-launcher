@@ -1,0 +1,122 @@
+package io.github.andrianleah.lanternfish.feature.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.andrianleah.lanternfish.core.color.AppPalette
+import io.github.andrianleah.lanternfish.core.color.Argb
+import io.github.andrianleah.lanternfish.core.data.AppActions
+import io.github.andrianleah.lanternfish.core.data.BrandColors
+import io.github.andrianleah.lanternfish.core.data.CurrentSettings
+import io.github.andrianleah.lanternfish.core.data.HomeApps
+import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
+import io.github.andrianleah.lanternfish.core.data.UsageStatsSource
+import io.github.andrianleah.lanternfish.core.navigation.LauncherLifecycle
+import io.github.andrianleah.lanternfish.core.settings.ClockFormat
+import io.github.andrianleah.lanternfish.core.text.LastUsed
+import io.github.andrianleah.lanternfish.core.ui.dayTicker
+import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
+import io.github.andrianleah.lanternfish.designsystem.toColors
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZonedDateTime
+import javax.inject.Inject
+
+/**
+ * The home: its cards, built from the home list, the brand colours and the last-used times, and what the cards do.
+ * Every resume of the launcher, whatever screen shows, reads the last-used times and the clock again. [now] reads
+ * the clock.
+ */
+@HiltViewModel
+class HomeViewModel internal constructor(
+    private val homeAppsStore: HomeAppsStore,
+    brandColors: BrandColors,
+    private val usage: UsageStatsSource,
+    private val appActions: AppActions,
+    currentSettings: CurrentSettings,
+    launcherLifecycle: LauncherLifecycle,
+    private val now: () -> ZonedDateTime,
+) : ViewModel() {
+    @Inject constructor(
+        homeAppsStore: HomeAppsStore,
+        brandColors: BrandColors,
+        usage: UsageStatsSource,
+        appActions: AppActions,
+        currentSettings: CurrentSettings,
+        launcherLifecycle: LauncherLifecycle,
+    ) : this(homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, ZonedDateTime::now)
+
+    private val lastUsed = MutableStateFlow<Map<String, Long>>(emptyMap())
+
+    private val _cards = MutableStateFlow<List<HomeCard>>(emptyList())
+    val cards: StateFlow<List<HomeCard>> = _cards.asStateFlow()
+
+    private val _ready = MutableStateFlow(false)
+
+    /** False until settings and apps have loaded, so the home never shows itself empty at start. */
+    val ready: StateFlow<Boolean> = _ready.asStateFlow()
+
+    /** The clock's format, for the time above the toolbar: the stored one from the first frame. */
+    val clock: StateFlow<ClockFormat> = currentSettings.settings
+        .map { it.clock }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, currentSettings.settings.value.clock)
+
+    init {
+        viewModelScope.launch {
+            // The day ticks too: "today" becomes "yesterday" at midnight, or on the first resume after it, as the day
+            // ticker waits out deep sleep, even when nothing else changes.
+            combine(
+                homeAppsStore.homeApps.filterNotNull(),
+                lastUsed,
+                brandColors.brands,
+                dayTicker(now),
+                launcherLifecycle.resumes,
+            ) { home, used, brands, _, _ ->
+                cards(home, used, brands)
+            }.collect {
+                // Cards first: a home shown as ready must never see the empty list.
+                _cards.value = it
+                _ready.value = true
+            }
+        }
+        // The last-used times now, then again after each resume: an app used meanwhile shows it.
+        viewModelScope.launch { launcherLifecycle.resumes.collect { lastUsed.value = usage.lastUsed() } }
+    }
+
+    fun launch(pkg: String) {
+        appActions.launch(pkg)
+    }
+
+    /** [from] and [to] are indices in the row as shown, as the home store's moveShown takes them. */
+    fun move(from: Int, to: Int) = homeAppsStore.moveShown(from, to)
+
+    fun remove(pkg: String) = homeAppsStore.remove(pkg)
+
+    fun openAppInfo(pkg: String) = appActions.openAppInfo(pkg)
+
+    private fun cards(home: HomeApps, used: Map<String, Long>, brands: Map<String, Argb?>): List<HomeCard> {
+        val now = now()
+        val s = home.settings
+        return home.apps.map { app ->
+            val brand = brands[app.packageName]
+            HomeCard(
+                packageName = app.packageName,
+                label = app.label,
+                icon = home.icons.getValue(app.packageName),
+                colors = brand?.let { AppPalette.from(it).toColors() } ?: NeutralAppColors,
+                brand = brand,
+                lastUsed = used[app.packageName]
+                    ?.takeIf { s.showLastUsed }
+                    ?.let { LastUsed.of(Instant.ofEpochMilli(it), now) },
+            )
+        }
+    }
+}

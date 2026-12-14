@@ -1,0 +1,216 @@
+package io.github.andrianleah.lanternfish.core.settings
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.IOException
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsStoreTest {
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    @Test
+    fun defaultsWhenEmpty() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        assertEquals(LauncherSettings(), SettingsStore(ds).settings.first())
+    }
+
+    @Test
+    fun roundTripsEveryField() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        val store = SettingsStore(ds)
+        val all = LauncherSettings(
+            homeApps = listOf("b.app", "a.app"),
+            showLastUsed = false,
+            clock = ClockFormat.H12,
+            allAppsOrder = AllAppsOrder.RECENT,
+            showSystemApps = true,
+            background = Background.MATRIX,
+            intensity = Intensity.ALTA,
+            tintFromApp = false,
+            iconPack = "pack.x",
+            missingIcon = MissingIcon.APP_ICON,
+            photoSeconds = 60,
+            photoOrder = PhotoOrder.OLDEST,
+            portraits = PortraitMode.SINGLE,
+            captions = false,
+            nightClockOnly = false,
+        )
+        store.update { all }
+        assertEquals(all, store.settings.first())
+    }
+
+    @Test
+    fun missingClockMeansAutomatic() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[booleanPreferencesKey("show_last_used")] = false }
+        assertEquals(ClockFormat.AUTO, SettingsStore(ds).settings.first().clock)
+    }
+
+    @Test
+    fun storedH24StaysH24() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[stringPreferencesKey("clock")] = "H24" }
+        assertEquals(ClockFormat.H24, SettingsStore(ds).settings.first().clock)
+    }
+
+    @Test
+    fun absentPackKeyMeansDefaultPack() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[stringPreferencesKey("missing_icon")] = "APP_ICON" }
+        val read = SettingsStore(ds).settings.first()
+        assertEquals(LauncherSettings.DEFAULT_ICON_PACK, read.iconPack)
+        assertEquals(LauncherSettings.DEFAULT_ICON_PACK, read.chosenIconPack)
+    }
+
+    @Test
+    fun noneIsStoredAsEmpty() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        val store = SettingsStore(ds)
+        store.update { it.copy(iconPack = LauncherSettings.NO_ICON_PACK) }
+        assertEquals("", ds.data.first()[stringPreferencesKey("icon_pack")])
+        val read = store.settings.first()
+        assertEquals(LauncherSettings.NO_ICON_PACK, read.iconPack)
+        assertNull(read.chosenIconPack)
+    }
+
+    @Test
+    fun legacyAppIconsStyleReadsAsNoPack() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit {
+            it[stringPreferencesKey("icon_style")] = "APP_ICONS"
+            it[stringPreferencesKey("icon_pack")] = "pack.x"
+            it[stringPreferencesKey("missing_icon")] = "MONOGRAM"
+        }
+        val read = SettingsStore(ds).settings.first()
+        assertEquals(LauncherSettings.NO_ICON_PACK, read.iconPack)
+        assertEquals(MissingIcon.APP_ICON, read.missingIcon)
+    }
+
+    @Test
+    fun writeDropsLegacyStyleKey() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[stringPreferencesKey("icon_style")] = "APP_ICONS" }
+        val store = SettingsStore(ds)
+        store.update { it.copy(showLastUsed = false) }
+        val stored = ds.data.first()
+        assertNull(stored[stringPreferencesKey("icon_style")])
+        // What the legacy style meant is now stored as the pack and the fallback, so it outlives the key.
+        assertEquals("", stored[stringPreferencesKey("icon_pack")])
+        assertEquals("APP_ICON", stored[stringPreferencesKey("missing_icon")])
+        assertEquals(
+            LauncherSettings(
+                showLastUsed = false,
+                iconPack = LauncherSettings.NO_ICON_PACK,
+                missingIcon = MissingIcon.APP_ICON,
+            ),
+            store.settings.first(),
+        )
+    }
+
+    @Test
+    fun unknownEnumFallsBack() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[stringPreferencesKey("background")] = "PLASMA" }
+        assertEquals(Background.BLACK, SettingsStore(ds).settings.first().background)
+    }
+
+    @Test
+    fun badPhotoSecondsFallsBack() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[intPreferencesKey("photo_seconds")] = 7 }
+        assertEquals(20, SettingsStore(ds).settings.first().photoSeconds)
+    }
+
+    @Test
+    fun homeAppsKeepOrder() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        val store = SettingsStore(ds)
+        store.update { it.copy(homeApps = listOf("c", "a", "b")) }
+        assertEquals(listOf("c", "a", "b"), store.settings.first().homeApps)
+    }
+
+    @Test
+    fun readErrorGivesDefaults() = runTest {
+        assertEquals(LauncherSettings(), SettingsStore(BrokenDisk()).settings.first())
+    }
+
+    @Test
+    fun writeErrorIsNotThrown() = runTest {
+        SettingsStore(BrokenDisk()).update { it.copy(showLastUsed = false) }
+    }
+
+    @Test
+    fun ioErrorsAreReported() = runTest {
+        val errors = mutableListOf<String?>()
+        val store = SettingsStore(BrokenDisk()) { errors += it.message }
+        store.settings.first()
+        store.update { it.copy(showLastUsed = false) }
+        assertEquals(listOf("read failed", "write failed"), errors)
+    }
+
+    @Test
+    fun recoversAfterTransientReadError() = runTest {
+        val errors = mutableListOf<String?>()
+        val disk = FlakyDisk(failures = 2, stored = preferencesOf(booleanPreferencesKey("show_last_used") to false))
+        val store = SettingsStore(disk) { errors += it.message }
+        // The defaults at once, so the launcher never waits; the stored settings once a read works, 1 + 2 s later.
+        val seen = store.settings.take(2).map { it to currentTime }.toList()
+        assertEquals(listOf(LauncherSettings() to 0L, LauncherSettings(showLastUsed = false) to 3_000L), seen)
+        assertEquals(listOf("read failed", "read failed"), errors)
+    }
+
+    @Test
+    fun readRetriesBackOffUpToThirtySeconds() = runTest {
+        SettingsStore(FlakyDisk(failures = 7)).settings.take(2).toList()
+        assertEquals((1L + 2 + 4 + 8 + 16 + 30 + 30) * 1_000, currentTime)
+    }
+
+    /** Only storage errors are caught: a bug still shows. */
+    @Test(expected = IllegalStateException::class)
+    fun otherErrorsStillThrow() = runTest {
+        SettingsStore(BrokenDisk { IllegalStateException(it) }).settings.first()
+    }
+}
+
+/** A store whose file can be neither read nor written: every access throws [error]. */
+private class BrokenDisk(private val error: (String) -> Exception = ::IOException) : DataStore<Preferences> {
+    override val data: Flow<Preferences> = flow { throw error("read failed") }
+
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+        throw error("write failed")
+}
+
+/** A store whose first [failures] reads throw an [IOException]; the reads after that give [stored]. */
+private class FlakyDisk(private val failures: Int, private val stored: Preferences = preferencesOf()) :
+    DataStore<Preferences> {
+    private var reads = 0
+
+    override val data: Flow<Preferences> = flow {
+        if (reads++ < failures) throw IOException("read failed")
+        emit(stored)
+    }
+
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+        throw UnsupportedOperationException()
+}

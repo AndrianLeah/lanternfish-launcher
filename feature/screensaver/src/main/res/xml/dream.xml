@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ScreensaverSettingsLink opens the launcher's Screensaver settings from the system's screensaver list. -->
+<dream xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="io.github.andrianleah.lanternfish/.feature.screensaver.ScreensaverSettingsLink" />

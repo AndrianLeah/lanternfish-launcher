@@ -1,0 +1,16 @@
+plugins {
+    id("launcher.android.library")
+    id("launcher.android.compose")
+}
+
+android {
+    // Kept explicit: the path-derived namespace would be ...core.designsystem and change R.
+    namespace = "io.github.andrianleah.lanternfish.designsystem"
+}
+
+dependencies {
+    api(project(":core:domain"))
+    implementation(libs.tv.material)
+    implementation(libs.activity.compose)
+    testImplementation(libs.coroutines.test)
+}

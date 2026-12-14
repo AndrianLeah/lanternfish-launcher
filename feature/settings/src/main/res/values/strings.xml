@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_home">Home</string>
+    <string name="settings_section_background">Background</string>
+    <string name="settings_section_icons">Icons</string>
+    <string name="settings_section_screensaver">Screensaver</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_device_settings">Device settings</string>
+
+    <!-- Settings · home -->
+    <string name="settings_home_description">Add, remove and move apps on the home screen: hold OK on an app.</string>
+    <string name="settings_home_count">Apps on home</string>
+    <string name="settings_last_used">Show “Last used”</string>
+    <string name="settings_clock">Clock format</string>
+    <string name="settings_clock_description">How the time appears on home and in the screensaver.</string>
+    <string name="settings_clock_auto">Automatic</string>
+    <string name="settings_clock_24">24-hour</string>
+    <string name="settings_clock_12">12-hour</string>
+    <string name="settings_order">All apps order</string>
+    <string name="settings_order_description">How apps are sorted in All apps.</string>
+    <string name="settings_order_alphabetical">Alphabetical</string>
+    <string name="settings_order_recent">Recently used</string>
+    <string name="settings_system_apps">Show system apps</string>
+
+    <!-- Settings · background -->
+    <string name="settings_background_description">Moves behind the home screen and takes the colour of the focused app. It stops when you open an app.</string>
+    <string name="settings_background_black">Black</string>
+    <string name="settings_background_aurora">Aurora</string>
+    <string name="settings_background_nebula">Nebula</string>
+    <string name="settings_background_matrix">Matrix</string>
+    <string name="settings_intensity">Intensity</string>
+    <string name="settings_intensity_description">How bright the background is.</string>
+    <string name="settings_intensity_low">Low</string>
+    <string name="settings_intensity_medium">Medium</string>
+    <string name="settings_intensity_high">High</string>
+    <string name="settings_tint">Colour from the focused app</string>
+
+    <!-- Settings · icons -->
+    <string name="settings_icons_description">The chosen icon pack first, then the initial of the name or the app’s icon.</string>
+    <string name="settings_open_pack">Open Lanternfish Icon Pack</string>
+    <string name="settings_open_pack_description">The icons, the ones still to draw and the requests.</string>
+    <string name="settings_icon_pack">Icon pack</string>
+    <string name="settings_icon_pack_title">Icon pack</string>
+    <string name="settings_icon_pack_description">Packs installed on this device, in the Nova and ADW format. Lanternfish Icon Pack is the launcher’s own.</string>
+    <string name="settings_icon_pack_description_none">No pack installed: install Lanternfish Icon Pack to get the launcher’s icons.</string>
+    <string name="settings_icon_pack_none">None</string>
+    <string name="settings_missing_icon">If an icon is missing</string>
+    <string name="settings_missing_icon_description">What to show for an app the pack doesn’t have.</string>
+    <string name="settings_missing_icon_monogram">Initial of the name</string>
+    <string name="settings_missing_icon_app">App icon</string>
+
+    <!-- Settings · screensaver -->
+    <string name="settings_screensaver_description">Photos come from the Pictures/Lanternfish folder on this device.</string>
+    <string name="settings_screensaver_empty">The Pictures/Lanternfish folder on this device is empty: until you add photos, the screensaver shows only the clock. From the PC: adb push &lt;folder&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder">Folder</string>
+    <plurals name="settings_folder_ready">
+        <item quantity="one">Pictures/Lanternfish · %d photo</item>
+        <item quantity="other">Pictures/Lanternfish · %d photos</item>
+    </plurals>
+    <string name="settings_folder_empty">Empty</string>
+    <string name="settings_folder_no_permission">Permission needed</string>
+    <string name="settings_folder_description">Add photos from the PC: adb push &lt;folder&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_folder_rescan">Scan for photos again</string>
+    <string name="settings_delay">Start after</string>
+    <string name="settings_delay_description">How long without using the remote.</string>
+    <string name="settings_delay_permission">Changing this needs a permission: from the PC, adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <plurals name="settings_delay_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="settings_delay_hour">1 hour</string>
+    <string name="settings_delay_never">Never</string>
+    <string name="settings_photo_seconds">Each photo stays</string>
+    <string name="settings_photo_seconds_description">How long each photo stays before the next one.</string>
+    <plurals name="settings_photo_seconds_value">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="settings_photo_order">Order</string>
+    <string name="settings_photo_order_description">The order the photos appear in.</string>
+    <string name="settings_photo_order_random">Random</string>
+    <string name="settings_photo_order_newest">Newest first</string>
+    <string name="settings_photo_order_oldest">Oldest first</string>
+    <string name="settings_portraits">Portrait photos</string>
+    <string name="settings_portraits_description">A portrait photo on its own leaves a lot of black at the sides: side by side, two fit.</string>
+    <string name="settings_portraits_pair">Two side by side</string>
+    <string name="settings_portraits_single">One at a time</string>
+    <string name="settings_captions">Time and caption</string>
+    <string name="settings_night_clock">Clock only at night</string>
+    <string name="settings_night_clock_value">%1$s – %2$s</string>
+    <string name="settings_start_now">Start now</string>
+
+    <!-- Settings · about -->
+    <string name="settings_about_description">The launcher and this device.</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_device">Device</string>
+    <string name="settings_storage">Free space</string>
+    <string name="settings_about_version_value">%1$s · %2$s</string>
+    <string name="settings_about_device_value">%1$s · Android %2$s</string>
+    <string name="settings_about_storage_value">%1$s of %2$s</string>
+    <string name="settings_installed_apps">Installed apps</string>
+    <string name="settings_licenses">Licences</string>
+    <string name="settings_licenses_value">Icons, fonts, code</string>
+
+    <!-- Licences -->
+    <string name="licenses_title">Licences</string>
+    <string name="licenses_launcher">Lanternfish Launcher: free software under the GNU GPL 3.0.</string>
+    <string name="licenses_system_icons">System icons: drawn on Material Symbols, Apache 2.0.</string>
+    <string name="licenses_fonts">Fonts: Bricolage Grotesque and Rethink Sans, SIL Open Font License 1.1.</string>
+    <string name="licenses_code">Code: AndroidX and Kotlin, Apache 2.0.</string>
+</resources>

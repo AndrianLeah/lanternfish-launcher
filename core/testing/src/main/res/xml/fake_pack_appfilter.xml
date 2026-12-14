@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A fake icon pack's appfilter.xml, in the format of Lanternfish Icon Pack: one package-level item per app. -->
+<resources>
+    <item component="ComponentInfo{app.glyph/}" drawable="glyph"/>
+    <item component="ComponentInfo{app.broken/}" drawable="not_a_vector"/>
+    <item component="ComponentInfo{app.lost/}" drawable="missing"/>
+</resources>

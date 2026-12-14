@@ -1,0 +1,25 @@
+# Gradle and build output
+.gradle/
+.kotlin/
+build/
+/captures/
+*.apk
+*.aab
+
+# Local configuration and secrets
+local.properties
+*.keystore
+*.jks
+signing.properties
+
+# IDE and local tooling
+.idea/
+*.iml
+.DS_Store
+.claude/
+
+# Plan execution scratch
+.superpowers/
+
+# Python
+__pycache__/

@@ -1,0 +1,19 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "lanternfish-launcher"
+include(":app", ":core:domain", ":core:designsystem", ":core:ui", ":core:data", ":core:navigation", ":core:testing")
+include(":feature:home", ":feature:apps", ":feature:settings", ":feature:screensaver", ":feature:background")

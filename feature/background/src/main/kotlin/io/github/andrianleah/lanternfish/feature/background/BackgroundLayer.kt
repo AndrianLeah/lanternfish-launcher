@@ -1,0 +1,54 @@
+package io.github.andrianleah.lanternfish.feature.background
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.viewinterop.AndroidView
+import io.github.andrianleah.lanternfish.core.color.BackgroundTint
+import io.github.andrianleah.lanternfish.core.settings.Background
+import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+
+/** Test tags of the background layer. */
+internal object BackgroundTags {
+    const val VIEW = "background.view"
+}
+
+/**
+ * The animated background: nothing at all for [Background.BLACK], otherwise a [BackgroundView]
+ * tinted by [tint], its glow at [focus] (shader space), its colours scaled by [gain]. While not
+ * [running] (off the home, or the activity not resumed) the view is paused and hidden and the
+ * layer is black. A new non-null [focusKey], the focused app, restarts Matrix's ripple; a new
+ * [focus] with the same key only moves the glow.
+ */
+@Composable
+fun BackgroundLayer(
+    kind: Background,
+    tint: BackgroundTint,
+    focus: Pair<Float, Float>?,
+    gain: Float,
+    running: Boolean,
+    modifier: Modifier = Modifier,
+    focusKey: Any? = null,
+) {
+    if (kind == Background.BLACK) return
+    // Each background is its own view and GL context.
+    key(kind) {
+        AndroidView(
+            factory = { BackgroundView(it, kind) },
+            modifier = modifier
+                .fillMaxSize()
+                .then(if (running) Modifier else Modifier.background(LauncherColors.Background))
+                .testTag(BackgroundTags.VIEW),
+            update = { view ->
+                view.renderer.setTint(tint)
+                view.renderer.setGain(gain)
+                focus?.let { (x, y) -> view.renderer.setFocus(x, y) }
+                view.setFocusKey(focusKey)
+                view.setRunning(running)
+            },
+        )
+    }
+}

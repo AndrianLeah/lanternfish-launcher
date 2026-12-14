@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">Tutte le app</string>
+    <string name="home_settings">Impostazioni</string>
+    <string name="home_add_card">Aggiungi un’app</string>
+    <string name="home_empty_hint">Aggiungi le app che usi di più: le trovi qui, nell’ordine che preferisci.</string>
+    <string name="home_menu_move">Sposta</string>
+    <string name="home_menu_remove">Rimuovi dalla home</string>
+    <string name="home_menu_info">Info app</string>
+    <!-- Quoted so that the runs of spaces around the dots are kept. -->
+    <string name="home_move_hint">"← → sposta   ·   OK conferma   ·   Indietro annulla"</string>
+</resources>

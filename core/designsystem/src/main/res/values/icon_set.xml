@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="icon_set_names">
+        <item>launcher</item>
+        <item>ui_apps</item>
+        <item>ui_chevron</item>
+        <item>ui_home</item>
+        <item>ui_image</item>
+        <item>ui_info</item>
+        <item>ui_move</item>
+        <item>ui_plus</item>
+        <item>ui_remove</item>
+        <item>ui_settings</item>
+        <item>ui_sparkle</item>
+        <item>ui_star</item>
+        <item>ui_trash</item>
+    </string-array>
+    <array name="icon_set_drawables">
+        <item>@drawable/ic_set_launcher</item>
+        <item>@drawable/ic_set_ui_apps</item>
+        <item>@drawable/ic_set_ui_chevron</item>
+        <item>@drawable/ic_set_ui_home</item>
+        <item>@drawable/ic_set_ui_image</item>
+        <item>@drawable/ic_set_ui_info</item>
+        <item>@drawable/ic_set_ui_move</item>
+        <item>@drawable/ic_set_ui_plus</item>
+        <item>@drawable/ic_set_ui_remove</item>
+        <item>@drawable/ic_set_ui_settings</item>
+        <item>@drawable/ic_set_ui_sparkle</item>
+        <item>@drawable/ic_set_ui_star</item>
+        <item>@drawable/ic_set_ui_trash</item>
+    </array>
+</resources>

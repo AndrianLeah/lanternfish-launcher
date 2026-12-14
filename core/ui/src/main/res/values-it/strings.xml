@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La lingua risolta dell'interfaccia, come tag di lingua: date e dimensioni sono scritte in essa. -->
+    <string name="ui_language">it</string>
+    <!-- Home · ultimo uso: riempie «Ultimo uso · %1$s» -->
+    <string name="last_used_today">oggi, %1$s</string>
+    <string name="last_used_yesterday">ieri, %1$s</string>
+</resources>
