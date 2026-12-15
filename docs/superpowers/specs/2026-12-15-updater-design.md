@@ -2,7 +2,7 @@
 
 Date: 2026-12-15. Status: approved by Andrian on 2026-12-15 and built the same day.
 
-Mockups: `design/lanternfish-launcher.figcraft`, page Screens, the frames "Home · update available", "Settings · about" and "Settings · icons · pack update".
+Mockups: `design/lanternfish-launcher.figcraft`, page Screens, the frames "Home · Stage · update available" (and the same in Blocks and Board), "Settings · About", "Settings · Icons · pack update" and "Sheet · Updates · …"; page States, "Sheet · Updates · checking", "· couldn’t reach GitHub" and "· install failed".
 
 ## Intent
 
