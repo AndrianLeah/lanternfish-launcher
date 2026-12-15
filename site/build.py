@@ -26,7 +26,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "build/site")
     output = parser.parse_args().out.resolve()
 
-    for name in ("index.html", "credits.html", "style-v3.css", "app-v3.js", "screens-v1.js"):
+    for name in ("index.html", "credits.html", "style-v3.css", "app-v3.js", "screens-v2.js"):
         copy(SITE / name, output / name)
     for asset in sorted((SITE / "assets").glob("*.svg")):
         copy(asset, output / "assets" / asset.name)
