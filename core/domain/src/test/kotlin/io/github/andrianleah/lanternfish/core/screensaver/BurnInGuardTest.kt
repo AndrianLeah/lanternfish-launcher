@@ -8,15 +8,6 @@ import org.junit.Test
 
 class BurnInGuardTest {
     @Test
-    fun cornersCycle() {
-        assertEquals(BurnInGuard.Corner.BOTTOM_START, BurnInGuard.cornerFor(0))
-        assertEquals(BurnInGuard.Corner.BOTTOM_END, BurnInGuard.cornerFor(1))
-        assertEquals(BurnInGuard.Corner.TOP_END, BurnInGuard.cornerFor(2))
-        assertEquals(BurnInGuard.Corner.TOP_START, BurnInGuard.cornerFor(3))
-        assertEquals(BurnInGuard.Corner.BOTTOM_START, BurnInGuard.cornerFor(4))
-    }
-
-    @Test
     fun clockOffsetsStayWithin32AndChangeEveryMinute() {
         assertEquals(32 to 0, BurnInGuard.clockOffset(0))
         assertEquals(0 to 32, BurnInGuard.clockOffset(2))

@@ -25,7 +25,7 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
     }
 
     override fun uninstall(pkg: String) {
-        start(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))
+        start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)))
     }
 
     override fun openSystemSettings() {

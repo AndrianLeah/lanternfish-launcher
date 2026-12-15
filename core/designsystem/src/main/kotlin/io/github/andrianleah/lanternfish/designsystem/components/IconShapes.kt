@@ -2,13 +2,8 @@ package io.github.andrianleah.lanternfish.designsystem.components
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 
@@ -18,8 +13,6 @@ import androidx.graphics.shapes.RoundedPolygon
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal object IconShapes {
-    val rest: RoundedPolygon = MaterialShapes.Circle
-
     val focus: List<RoundedPolygon> = listOf(
         MaterialShapes.Cookie4Sided,
         MaterialShapes.Cookie6Sided,
@@ -50,18 +43,6 @@ internal object IconShapes {
 
     /** The index in [focus] of the shape for [key]. */
     fun indexFor(key: String): Int = Math.floorMod(key.hashCode(), focus.size)
-
-    /** The morph from the resting circle to [key]'s shape. */
-    fun morphFor(key: String): Morph = Morph(rest, focus[indexFor(key)])
-}
-
-/** [morph] at [progress] (0 the circle, 1 the app's shape), scaled from the unit square to the layout's size. */
-internal class MorphShape(private val morph: Morph, private val progress: Float) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val path = Path()
-        path.add(morph, progress, Matrix().apply { scale(size.width, size.height) })
-        return Outline.Generic(path)
-    }
 }
 
 /** Adds [morph] at [progress] (0 its first shape, 1 its second), taken from the unit square through [matrix]. */

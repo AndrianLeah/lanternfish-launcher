@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.core.graphics.scale
 import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
@@ -149,7 +150,7 @@ internal enum class AlbumFrame(val portrait: Boolean?) { WIDE(false), TALL(true)
 internal suspend fun hueOf(bitmap: ImageBitmap): Hue = withContext(Dispatchers.Default) {
     try {
         val photo = bitmap.asAndroidBitmap()
-        val small = if (photo.config == Bitmap.Config.HARDWARE) photo.smallOnGpu() else Bitmap.createScaledBitmap(photo, HUE_WIDTH, HUE_HEIGHT, true)
+        val small = if (photo.config == Bitmap.Config.HARDWARE) photo.smallOnGpu() else photo.scale(HUE_WIDTH, HUE_HEIGHT)
         val readable = if (small.config == Bitmap.Config.HARDWARE) small.copy(Bitmap.Config.ARGB_8888, false) else small
         val pixels = IntArray(HUE_WIDTH * HUE_HEIGHT)
         readable.getPixels(pixels, 0, HUE_WIDTH, 0, 0, HUE_WIDTH, HUE_HEIGHT)

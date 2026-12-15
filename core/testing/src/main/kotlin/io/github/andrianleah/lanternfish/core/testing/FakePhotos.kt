@@ -3,6 +3,7 @@ package io.github.andrianleah.lanternfish.core.testing
 import io.github.andrianleah.lanternfish.core.data.Photos
 import io.github.andrianleah.lanternfish.core.data.PictureFolder
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
+import java.util.Collections
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -19,10 +20,11 @@ class FakePhotos(indexed: List<Photo> = emptyList(), pending: List<Photo> = empt
     /** The other folders' photos, by path. */
     val elsewhere = MutableStateFlow<Map<String, List<Photo>>>(emptyMap())
 
-    /** Every folder read, in order. */
-    val reads = mutableListOf<String>()
+    /** Every folder read, in order. Written on the reader's thread and read on the test's. */
+    val reads: MutableList<String> = Collections.synchronizedList(mutableListOf())
 
     /** How many times pending photos were indexed. */
+    @Volatile
     var scans = 0
         private set
 

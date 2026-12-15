@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lint findings that are right for most apps and wrong for this one, each with its reason. -->
+<lint>
+    <!-- The TV banner is 320 × 180 dp, the size Android TV asks for; the file is generated from design/icons. -->
+    <issue id="VectorRaster">
+        <ignore path="**/res/drawable/banner.xml" />
+    </issue>
+    <!-- The launcher reads the whole folder the user chooses, never a hand-picked set of photos. -->
+    <issue id="SelectedPhotoAccess" severity="ignore" />
+</lint>

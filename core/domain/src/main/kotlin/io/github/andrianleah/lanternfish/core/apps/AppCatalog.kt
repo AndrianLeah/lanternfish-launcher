@@ -33,9 +33,4 @@ object AppCatalog {
         val (used, unused) = apps.partition { (lastUsed[it.packageName] ?: 0L) > 0L }
         return used.sortedByDescending { lastUsed.getValue(it.packageName) } + sortedByLabel(unused, locale)
     }
-
-    fun notOnHome(apps: List<AppEntry>, home: List<String>): List<AppEntry> {
-        val onHome = home.toSet()
-        return apps.filter { it.packageName !in onHome }
-    }
 }

@@ -1,13 +1,8 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import io.github.andrianleah.lanternfish.designsystem.R
-import androidx.tv.material3.Icon
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
@@ -18,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,13 +38,18 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Canvas
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.R
 import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
 import io.github.andrianleah.lanternfish.designsystem.stateToolbarItem
 
@@ -87,7 +88,7 @@ fun PickerSheet(
         Column(
             Modifier
                 .align(Alignment.CenterEnd)
-                .offset(x = slide)
+                .offset { IntOffset(slide.roundToPx(), 0) }
                 .width(620.dp)
                 .fillMaxHeight()
                 .dropShadow(SheetShape, Shadow(radius = 80.dp, color = Color.Black.copy(alpha = 0.8f), offset = DpOffset((-24).dp, 0.dp)))

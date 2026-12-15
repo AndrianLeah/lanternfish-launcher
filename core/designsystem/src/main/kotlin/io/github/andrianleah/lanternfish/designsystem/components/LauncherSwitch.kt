@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.designsystem.AppTones
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
@@ -56,7 +57,7 @@ fun LauncherSwitch(checked: Boolean, focused: Boolean, modifier: Modifier = Modi
     ) {
         Box(
             Modifier
-                .offset(thumbX, (62.dp - thumbSize) / 2)
+                .offset { IntOffset(thumbX.roundToPx(), ((62.dp - thumbSize) / 2).roundToPx()) }
                 .size(thumbSize)
                 .background(thumb, CircleShape),
         )

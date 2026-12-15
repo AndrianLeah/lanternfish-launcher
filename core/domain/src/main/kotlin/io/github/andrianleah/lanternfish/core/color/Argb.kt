@@ -21,20 +21,6 @@ value class Argb(val value: Int) {
         mix(blue, base.blue, amount),
     )
 
-    /** this + f × (255 − this), per channel. */
-    fun lighten(f: Float): Argb = rgb(
-        (red + f * (255 - red)).roundToInt(),
-        (green + f * (255 - green)).roundToInt(),
-        (blue + f * (255 - blue)).roundToInt(),
-    )
-
-    /** this × (1 − f), per channel. */
-    fun darken(f: Float): Argb = rgb(
-        (red * (1 - f)).roundToInt(),
-        (green * (1 - f)).roundToInt(),
-        (blue * (1 - f)).roundToInt(),
-    )
-
     /** Returns [hue in degrees 0–360, saturation 0–1, lightness 0–1]. */
     fun toHsl(): FloatArray {
         val r = red / 255f

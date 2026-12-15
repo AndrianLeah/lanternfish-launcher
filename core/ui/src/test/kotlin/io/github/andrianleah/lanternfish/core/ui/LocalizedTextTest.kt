@@ -33,8 +33,7 @@ class LocalizedTextTest {
         assertEquals("yesterday, 15:04", t.lastUsed(LastUsed.Yesterday(LocalTime.of(15, 4)), h24 = true))
         assertEquals("March 2", t.lastUsed(LastUsed.ThisYear(LocalDate.of(2026, 3, 2)), h24 = true))
         assertEquals("December 14, 2025", t.lastUsed(LastUsed.Older(LocalDate.of(2025, 12, 14)), h24 = true))
-        assertEquals("Monday, December 14 · August 2025", t.caption(monday, taken))
-        assertEquals("Monday, December 14", t.caption(monday, null))
+        assertEquals("August 2025", t.monthYear(taken))
         assertEquals("1.5 GB", t.bytes(1_610_612_736))
     }
 
@@ -47,7 +46,7 @@ class LocalizedTextTest {
         assertEquals("ieri, 15:04", t.lastUsed(LastUsed.Yesterday(LocalTime.of(15, 4)), h24 = true))
         assertEquals("2 marzo", t.lastUsed(LastUsed.ThisYear(LocalDate.of(2026, 3, 2)), h24 = true))
         assertEquals("14 dicembre 2025", t.lastUsed(LastUsed.Older(LocalDate.of(2025, 12, 14)), h24 = true))
-        assertEquals("Lunedì 14 dicembre · agosto 2025", t.caption(monday, taken))
+        assertEquals("agosto 2025", t.monthYear(taken))
         assertEquals("1,5 GB", t.bytes(1_610_612_736))
     }
 

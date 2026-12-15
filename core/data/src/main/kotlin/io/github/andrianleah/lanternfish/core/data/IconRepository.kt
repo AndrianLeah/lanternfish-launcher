@@ -50,7 +50,10 @@ class IconRepository(
         IconResolver(IconSet.systemIcons(context.assets)),
     )
 
-    /** What is read once from an icon pack: its index, null when the pack is missing, and whether it draws glyphs. */
+    /**
+     * What is read once from an icon pack: its index, null when the pack is missing, and whether its drawables are
+     * single-colour glyphs for the launcher to tint (its application carries [GLYPHS_MARKER] set to true).
+     */
     private class PackInfo(val index: IconPackIndex?, val glyphs: Boolean)
 
     /** Each pack as read, also when the pack is missing; guarded by itself. */
@@ -73,12 +76,6 @@ class IconRepository(
 
     /** The pack's index, read once and kept, also when the pack is missing, until [forget]. */
     fun pack(pkg: String?): IconPackIndex? = pkg?.let { packInfo(it).index }
-
-    /**
-     * Whether the pack's drawables are single-colour glyphs for the launcher to tint: its application carries
-     * [GLYPHS_MARKER] set to true. Read and kept with the pack's index; false when the pack is missing.
-     */
-    fun isGlyphPack(pkg: String): Boolean = packInfo(pkg).glyphs
 
     private fun packInfo(pkg: String): PackInfo {
         val forgetsBefore = synchronized(packs) {
@@ -150,6 +147,8 @@ class IconRepository(
         return swatch?.let { Argb(it.rgb) }
     }
 
+    // Icon packs name their drawables and their appfilter.xml: they can only be looked up by name.
+    @Suppress("DiscouragedApi")
     private fun loadPack(pkg: String): IconPackIndex? = try {
         val res = context.packageManager.getResourcesForApplication(pkg)
         val id = res.getIdentifier("appfilter", "xml", pkg)
@@ -177,6 +176,7 @@ class IconRepository(
      * The pack's drawable [name]: from a glyph pack ([glyphs]) its vector, to tint, or its picture when it is not a
      * vector; from any other pack its picture. Null when the pack does not have it or cannot be read.
      */
+    @Suppress("DiscouragedApi") // Looked up by the name the pack gives it, as in loadPack.
     private fun packIcon(pkg: String, name: String, glyphs: Boolean): IconSource? = try {
         val res = context.packageManager.getResourcesForApplication(pkg)
         val id = res.getIdentifier(name, "drawable", pkg)
