@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -33,11 +35,12 @@ import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
 fun SheetButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = stateOnMenu(focused)
+    val ink = if (focused) focusInk else LauncherColors.ContentPrimary
+    val corner by animateDpAsState(if (focused) 37.dp else 20.dp, LauncherMotion.settle(), label = "corner")
     FlatSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        container = if (focused) LauncherColors.FocusSurface else LauncherColors.SurfaceShape,
+        shape = RoundedCornerShape(corner),
+        container = if (focused) focusFill else LauncherColors.TileShape,
         content = ink,
         interactionSource = interaction,
         modifier = modifier.size(540.dp, 74.dp),

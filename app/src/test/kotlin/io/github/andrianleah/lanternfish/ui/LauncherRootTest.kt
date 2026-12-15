@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.ui
 
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
@@ -56,7 +57,7 @@ class LauncherRootTest {
 
     private val entries = setOf(HomeCounter(), GridsCounter())
 
-    private fun show(settings: LauncherSettings = LauncherSettings()) {
+    private fun show(settings: LauncherSettings = LauncherSettings(background = Background.BLACK)) {
         rule.setContent { LauncherRoot(entries, navigator, MutableStateFlow(settings)) }
         rule.waitForIdle()
     }
@@ -94,7 +95,7 @@ class LauncherRootTest {
         // No frame after the first composition: what it composed is all there is.
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            LauncherRoot(entries, navigator, MutableStateFlow(LauncherSettings(background = Background.AURORA)))
+            LauncherRoot(entries, navigator, MutableStateFlow(LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.AURORA)))
         }
         // The stored Aurora, not the defaults' Black: a recreated activity never flashes black.
         assertEquals(1, backgroundViews().size)

@@ -1,9 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.core.settings.TileSize
+import io.github.andrianleah.lanternfish.core.color.Hue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.andrianleah.lanternfish.core.color.AppPalette
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.AppActions
 import io.github.andrianleah.lanternfish.core.data.BrandColors
@@ -13,12 +15,9 @@ import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.data.UsageStatsSource
 import io.github.andrianleah.lanternfish.core.navigation.LauncherLifecycle
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
-import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.core.text.LastUsed
 import io.github.andrianleah.lanternfish.core.ui.dayTicker
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
-import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
-import io.github.andrianleah.lanternfish.designsystem.toColors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -75,10 +74,10 @@ class HomeViewModel internal constructor(
         .map { it.clock }
         .stateIn(viewModelScope, SharingStarted.Eagerly, currentSettings.settings.value.clock)
 
-    /** How the home lays out its apps, and the grid's columns: the stored ones from the first frame. */
-    val layout: StateFlow<Pair<HomeLayout, Int>> = currentSettings.settings
-        .map { it.homeLayout to it.gridColumns }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, currentSettings.settings.value.let { it.homeLayout to it.gridColumns })
+    private val _look = MutableStateFlow(HomeLook())
+
+    /** The style of the home and the board's tile sizes: they come with the cards, so a ready home never shows another. */
+    val look: StateFlow<HomeLook> = _look.asStateFlow()
 
     /** Whether a newer launcher is out: the Settings button then has a dot. */
     val updateAvailable: StateFlow<Boolean> = updates.state
@@ -96,10 +95,11 @@ class HomeViewModel internal constructor(
                 dayTicker(now),
                 launcherLifecycle.resumes,
             ) { home, used, brands, _, _ ->
-                cards(home, used, brands)
-            }.collect {
-                // Cards first: a home shown as ready must never see the empty list.
-                _cards.value = it
+                HomeLook(home.settings.homeStyle, home.settings.tileSizes) to cards(home, used, brands)
+            }.collect { (look, cards) ->
+                // These first: a home shown as ready must never see the empty list.
+                _look.value = look
+                _cards.value = cards
                 _ready.value = true
             }
         }
@@ -116,6 +116,9 @@ class HomeViewModel internal constructor(
 
     fun remove(pkg: String) = homeAppsStore.remove(pkg)
 
+    /** Gives [pkg]'s tile on the board the [size]. */
+    fun resize(pkg: String, size: TileSize) = homeAppsStore.resize(pkg, size)
+
     fun openAppInfo(pkg: String) = appActions.openAppInfo(pkg)
 
     private fun cards(home: HomeApps, used: Map<String, Long>, brands: Map<String, Argb?>): List<HomeCard> {
@@ -127,7 +130,7 @@ class HomeViewModel internal constructor(
                 packageName = app.packageName,
                 label = app.label,
                 icon = home.icons.getValue(app.packageName),
-                colors = brand?.let { AppPalette.from(it).toColors() } ?: NeutralAppColors,
+                tones = brand?.let { AppTones(Hue.of(it)) } ?: AppTones.Grey,
                 brand = brand,
                 lastUsed = used[app.packageName]
                     ?.takeIf { s.showLastUsed }

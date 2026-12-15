@@ -13,9 +13,9 @@ import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 @Composable
 fun IconPreview(icon: IconSource, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(88.dp).background(LauncherColors.SurfaceShape, CircleShape),
+        modifier.size(92.dp).background(LauncherColors.TileShape, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        AppIcon(icon, 44.dp, LauncherColors.ContentIcon, LauncherColors.SurfaceShape)
+        AppIcon(icon, 46.dp, LauncherColors.ContentIcon, LauncherColors.TileShape)
     }
 }

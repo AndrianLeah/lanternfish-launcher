@@ -5,9 +5,12 @@
     <string name="home_add_card">App hinzufügen</string>
     <string name="home_empty_hint">Füge die Apps hinzu, die du am meisten nutzt: Du findest sie hier, in der Reihenfolge, die dir gefällt.</string>
     <string name="home_menu_move">Verschieben</string>
+    <string name="home_menu_size">Größe: %1$s</string>
+    <string name="home_size_large">Groß</string>
+    <string name="home_size_wide">Breit</string>
+    <string name="home_size_small">Klein</string>
     <string name="home_menu_remove">Vom Startbildschirm entfernen</string>
     <string name="home_menu_info">App-Info</string>
     <!-- In Anführungszeichen, damit die Leerzeichen um die Punkte erhalten bleiben. -->
     <string name="home_move_hint">"← → verschieben   ·   OK bestätigen   ·   Zurück abbrechen"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ verschieben   ·   OK bestätigen   ·   Zurück abbrechen"</string>
 </resources>

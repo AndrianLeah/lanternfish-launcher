@@ -12,6 +12,7 @@
 
     <!-- 添加到主屏幕 -->
     <string name="apps_add_title">添加到主屏幕</string>
+    <string name="apps_add_none">所有应用都已在主屏幕上。</string>
     <plurals name="apps_add_subtitle">
         <item quantity="other">%d 个应用尚未在主屏幕上 · OK 添加</item>
     </plurals>

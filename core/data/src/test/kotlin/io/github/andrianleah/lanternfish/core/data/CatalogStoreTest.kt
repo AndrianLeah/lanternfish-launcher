@@ -107,6 +107,8 @@ class CatalogStoreTest {
         val settingsStore = inMemorySettingsStore()
         // A usage query that takes its time, as the real one does: the switch's first, stale emission can land.
         val slowUsage = object : UsageStatsSource {
+            override fun hasAccess() = true
+
             override suspend fun lastUsed(): Map<String, Long> {
                 delay(300)
                 return mapOf("app.zeta" to 200L)

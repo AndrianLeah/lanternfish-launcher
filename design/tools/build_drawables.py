@@ -48,6 +48,9 @@ def svg_to_vector(svg_text: str) -> str:
 FISH = "#FFEDEDF0"
 LIGHT = "#FFFFD27A"
 LURE = (19.4, 9.0, 2.6)
+# The start screen's logo, in dp: the size Android 12's own splash screen gives ic_launcher_foreground (288 dp for the
+# 108 dp layer, so 102.4 for the 24-unit glyph), so that nothing jumps from one to the other.
+START = 102.4
 
 
 def _circle(cx, cy, r):
@@ -77,7 +80,7 @@ def _group(scale, x, y, paths):
 
 def app_icon(svg_text):
     """The adaptive icon's foreground and monochrome layers (108 dp, the glyph 32 dp across: 44 % of the
-    72 dp visible tile, as in the design) and the 320 x 180 TV banner, from launcher.svg."""
+    72 dp visible tile, as in the design), the start screen's logo and the 320 x 180 TV banner, from launcher.svg."""
     glyph = _glyph(svg_text)
     if f"{LURE[0]:g} {LURE[1] + LURE[2]:g}" not in glyph:
         raise ValueError("launcher.svg has no lure light at LURE: update LURE to match the drawing")
@@ -86,20 +89,25 @@ def app_icon(svg_text):
     return {
         "ic_launcher_foreground": _vector(108, 108, _group(1.6, 34.8, 34.8, colored)),
         "ic_launcher_monochrome": _vector(108, 108, _group(1.6, 34.8, 34.8, [("#FFFFFFFF", glyph)])),
+        "ic_start": _vector(START, START, _group(f"{START / 24:g}", 0, 0, colored)),
         "banner": _vector(320, 180, '    <path android:fillColor="#FF000000" android:pathData="M0 0 H320 V180 H0 Z"/>\n'
                           + _group(4.6667, 104, 34, colored)),
     }
 
 
-def main_app(svg, res_dir):
+def main_app(svg, res_dir, start_res_dir):
     drawable_dir = Path(res_dir) / "drawable"
-    drawable_dir.mkdir(parents=True, exist_ok=True)
+    start_dir = Path(start_res_dir) / "drawable"
+    for d in (drawable_dir, start_dir):
+        d.mkdir(parents=True, exist_ok=True)
     try:
         layers = app_icon(Path(svg).read_text(encoding="utf-8"))
     except ValueError as e:
         raise SystemExit(f"{svg}: {e}")
     for name, xml in layers.items():
-        (drawable_dir / f"{name}.xml").write_text(xml, encoding="utf-8", newline="\n")
+        # The start screen's logo is drawn by the window's theme and by Compose, both in the design system.
+        out = start_dir if name == "ic_start" else drawable_dir
+        (out / f"{name}.xml").write_text(xml, encoding="utf-8", newline="\n")
 
 
 def main(svg_dir, res_dir):
@@ -118,4 +126,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 1:
         raise SystemExit("usage: python -I design/tools/build_drawables.py (from the repository root)")
     main(ROOT / "design/icons", ROOT / "core/designsystem/src/main/res")
-    main_app(ROOT / "design/icons/launcher.svg", ROOT / "app/src/main/res")
+    main_app(ROOT / "design/icons/launcher.svg", ROOT / "app/src/main/res", ROOT / "core/designsystem/src/main/res")

@@ -13,6 +13,7 @@
 
     <!-- Add to home -->
     <string name="apps_add_title">Add to home</string>
+    <string name="apps_add_none">Every app is already on your home screen.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="one">%d app not on home yet · OK to add</item>
         <item quantity="other">%d apps not on home yet · OK to add</item>

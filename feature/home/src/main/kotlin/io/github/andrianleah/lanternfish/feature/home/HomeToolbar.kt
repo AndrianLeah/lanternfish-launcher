@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import io.github.andrianleah.lanternfish.designsystem.components.ToolbarEnd
 import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ internal fun HomeToolbar(
             icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_apps),
             label = stringResource(R.string.home_all_apps),
             onClick = onAllApps,
+            end = ToolbarEnd.START,
             modifier = Modifier
                 .focusRequester(state.allApps)
                 .onFocusChanged { if (it.isFocused) state.lastToolbar = state.allApps }
@@ -53,6 +55,7 @@ internal fun HomeToolbar(
             icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
             label = stringResource(R.string.home_settings),
             onClick = onSettings,
+            end = ToolbarEnd.END,
             modifier = Modifier
                 .focusRequester(state.settings)
                 .onFocusChanged { if (it.isFocused) state.lastToolbar = state.settings }

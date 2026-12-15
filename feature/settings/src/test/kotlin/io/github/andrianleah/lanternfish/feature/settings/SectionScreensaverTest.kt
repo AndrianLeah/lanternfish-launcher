@@ -1,5 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import org.junit.Assert.assertFalse
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
+import androidx.compose.ui.test.onAllNodesWithText
+import io.github.andrianleah.lanternfish.core.data.PictureFolder
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +40,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-private const val DESCRIPTION = "Photos come from the Pictures/Lanternfish folder on this device."
+private const val DESCRIPTION = "Shows the photos of a folder you choose."
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -43,14 +49,15 @@ class SectionScreensaverTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private var settings by mutableStateOf(LauncherSettings())
+    private var settings by mutableStateOf(LauncherSettings(photoFolder = "Pictures/Trips/"))
     private var folder by mutableStateOf<PhotoFolder>(PhotoFolder.Ready(3))
+    private var folders by mutableStateOf(listOf(PictureFolder("DCIM/Camera/", 8), PictureFolder("Pictures/Trips/", 3)))
     private var delay by mutableStateOf<Long?>(10 * 60_000L)
     private var canWrite by mutableStateOf(true)
     private var permissionRequests = 0
-    private var rescans = 0
     private val delays = mutableListOf<Long>()
     private var startNows = 0
+    private var systemScreensavers = 0
 
     /** Screensaver open in the settings, with fake state that follows the callbacks like the view model. */
     private fun show() {
@@ -68,11 +75,11 @@ class SectionScreensaverTest {
                     onBack = {},
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, folder, delay, canWrite),
+                            state = ScreensaverSectionState(settings, folder, folders, delay, canWrite),
                             onUpdate = { settings = it(settings) },
                             onRequestPermission = { permissionRequests++ },
-                            onRescan = { rescans++ },
                             onSetDelay = { delays += it },
+                            onSystemScreensaver = { systemScreensavers++ },
                             onStartNow = { startNows++ },
                         )
                     },
@@ -97,9 +104,11 @@ class SectionScreensaverTest {
     private fun switchState(tag: String, state: String) =
         row(tag).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state))
 
-    /** From the sidebar, → onto Folder and down [rows] rows. */
+    /** From the sidebar, → onto the styles, ↓ to Folder and down [rows] rows. */
     private fun focusRow(rows: Int) {
         press(Key.DirectionRight)
+        focused(SettingsTags.saverStyle(settings.screensaverStyle))
+        press(Key.DirectionDown)
         focused(SettingsTags.FOLDER)
         repeat(rows) { press(Key.DirectionDown) }
     }
@@ -119,22 +128,19 @@ class SectionScreensaverTest {
     fun emptyFolderShowsInfoAndHidesRows() {
         folder = PhotoFolder.Empty
         show()
-        rule.onNodeWithText(
-            "The Pictures/Lanternfish folder on this device is empty: until you add photos, the screensaver " +
-                "shows only the clock. From the PC: adb push <folder> /sdcard/Pictures/Lanternfish",
-        ).assertIsDisplayed()
+        folders = emptyList()
+        rule.waitForIdle()
+        rule.onNodeWithText("until then, the screensaver shows only the clock", substring = true).assertIsDisplayed()
         rule.onNodeWithText(DESCRIPTION).assertDoesNotExist()
-        row(SettingsTags.FOLDER).assertTextContains("Empty")
-        row(SettingsTags.PORTRAITS).assertDoesNotExist()
+        row(SettingsTags.FOLDER).assertTextContains("Pictures/Trips")
         row(SettingsTags.START_NOW).assertDoesNotExist()
         row(SettingsTags.START_DELAY).assertIsDisplayed()
-        row(SettingsTags.NIGHT_CLOCK).assertIsDisplayed()
+        row(SettingsTags.NIGHT_CLOCK).assertExists()
         // Photos arrive: the description and the rows come back.
         folder = PhotoFolder.Ready(1)
         rule.waitForIdle()
         rule.onNodeWithText(DESCRIPTION).assertIsDisplayed()
-        row(SettingsTags.PORTRAITS).assertIsDisplayed()
-        row(SettingsTags.START_NOW).assertIsDisplayed()
+        row(SettingsTags.START_NOW).assertExists()
     }
 
     @Test
@@ -149,52 +155,74 @@ class SectionScreensaverTest {
     fun okOnFolderWithoutPermissionRequestsIt() {
         folder = PhotoFolder.NoPermission
         show()
-        // → from the sidebar lands on the first row, Folder.
         focusRow(0)
         press(Key.DirectionCenter)
         assertEquals(1, permissionRequests)
-        option("Scan for photos again").assertDoesNotExist()
+        option("Pictures").assertDoesNotExist()
         focused(SettingsTags.FOLDER)
-        assertEquals(0, rescans)
     }
 
     @Test
-    fun folderSheetRescansAndCloses() {
+    fun theFolderIsChosenWithTheRemote() {
+        settings = settings.copy(photoFolder = "")
+        folder = PhotoFolder.NotChosen
         show()
-        row(SettingsTags.FOLDER).assertTextContains("Pictures/Lanternfish · 3 photos")
+        row(SettingsTags.FOLDER).assertTextContains("Choose a folder")
+        row(SettingsTags.START_NOW).assertDoesNotExist()
         focusRow(0)
         press(Key.DirectionCenter)
-        rule.onNodeWithText("Add photos from the PC: adb push <folder> /sdcard/Pictures/Lanternfish")
-            .assertIsDisplayed()
-        focused(SettingsTags.option("Scan for photos again"))
-        // D-pad focus stays on the action.
-        press(Key.DirectionUp)
-        press(Key.DirectionLeft)
+        focused(SettingsTags.option("DCIM"))
         press(Key.DirectionDown)
-        focused(SettingsTags.option("Scan for photos again"))
         press(Key.DirectionCenter)
-        assertEquals(1, rescans)
-        option("Scan for photos again").assertDoesNotExist()
+        focused(SettingsTags.option("Trips (3)"))
+        press(Key.DirectionCenter)
+        assertEquals("Pictures/Trips/", settings.photoFolder)
+        row(SettingsTags.FOLDER).assertTextContains("Pictures/Trips (3)")
         focused(SettingsTags.FOLDER)
         assertEquals(0, permissionRequests)
     }
 
     @Test
-    fun delayPickerWithoutWriteShowsAdbHint() {
+    fun withoutPicturesTheSheetSaysSo() {
+        settings = settings.copy(photoFolder = "")
+        folder = PhotoFolder.NotChosen
+        folders = emptyList()
+        show()
+        focusRow(0)
+        press(Key.DirectionCenter)
+        rule.onNodeWithText("No folder on this device has photos yet.").assertIsDisplayed()
+        rule.pressBackKey()
+        focused(SettingsTags.FOLDER)
+    }
+
+    /** Nothing in the settings asks for a PC. */
+    @Test
+    fun noCommandsInTheInterface() {
+        canWrite = false
+        show()
+        for (text in listOf("adb", "sdcard", "PC")) assertEquals(0, rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun delayWithoutWriteOpensAndroidsOwnSettings() {
         canWrite = false
         show()
         focusRow(1)
         focused(SettingsTags.START_DELAY)
         press(Key.DirectionCenter)
-        rule.onNodeWithText(
-            "How long without using the remote. Changing this needs a permission: from the PC, " +
-                "adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow",
-        ).assertIsDisplayed()
+        rule.onNodeWithText("Lanternfish Launcher as the screensaver", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("adb", substring = true).assertDoesNotExist()
         option("5 minutes").assertDoesNotExist()
         option("Never").assertDoesNotExist()
-        press(Key.DirectionDown)
         rule.pressBackKey()
-        rule.onNodeWithText("Changing this needs a permission", substring = true).assertDoesNotExist()
+        focused(SettingsTags.START_DELAY)
+        assertEquals(0, systemScreensavers)
+
+        press(Key.DirectionCenter)
+        focused(SettingsTags.option("Open Android’s settings"))
+        press(Key.DirectionCenter)
+        assertEquals(1, systemScreensavers)
+        option("Open Android’s settings").assertDoesNotExist()
         focused(SettingsTags.START_DELAY)
         assertTrue(delays.isEmpty())
     }
@@ -241,36 +269,21 @@ class SectionScreensaverTest {
     fun slideshowRowsUpdateSettings() {
         settings = settings.copy(clock = ClockFormat.H24)
         show()
-        row(SettingsTags.PHOTO_SECONDS).assertTextContains("20 seconds")
-        row(SettingsTags.PHOTO_ORDER).assertTextContains("Random")
-        row(SettingsTags.PORTRAITS).assertTextContains("Two side by side")
         row(SettingsTags.NIGHT_CLOCK).assertTextContains("00:00 – 07:00")
 
         focusRow(2)
-        press(Key.DirectionCenter)
-        rule.onNodeWithText("How long each photo stays before the next one.").assertIsDisplayed()
-        listOf("10 seconds", "20 seconds", "30 seconds", "60 seconds").forEach { option(it).assertIsDisplayed() }
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        focused(SettingsTags.PHOTO_SECONDS)
+        listOf("10 s", "20 s", "30 s", "60 s").forEach { row(SettingsTags.PHOTO_SECONDS).assertTextContains(it) }
+        press(Key.DirectionRight)
         assertEquals(30, settings.photoSeconds)
 
         press(Key.DirectionDown)
-        press(Key.DirectionCenter)
-        rule.onNodeWithText("The order the photos appear in.").assertIsDisplayed()
-        option("Oldest first").assertIsDisplayed()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        press(Key.DirectionRight)
         assertEquals(PhotoOrder.NEWEST, settings.photoOrder)
-        row(SettingsTags.PHOTO_ORDER).assertTextContains("Newest first")
 
         press(Key.DirectionDown)
-        press(Key.DirectionCenter)
-        rule.onNodeWithText("A portrait photo on its own leaves a lot of black at the sides: side by side, two fit.")
-            .assertIsDisplayed()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
+        press(Key.DirectionRight)
         assertEquals(PortraitMode.SINGLE, settings.portraits)
-        row(SettingsTags.PORTRAITS).assertTextContains("One at a time")
 
         press(Key.DirectionDown)
         focused(SettingsTags.CAPTIONS)
@@ -289,6 +302,26 @@ class SectionScreensaverTest {
         switchState(SettingsTags.NIGHT_CLOCK, "Off")
     }
 
+    /** Portraits side by side and the clock over the photo are only for the photo that fills the screen. */
+    @Test
+    fun theStyleIsChosenAndHasItsOwnRows() {
+        show()
+        row(SettingsTags.PORTRAITS).assertExists()
+        row(SettingsTags.CAPTIONS).assertExists()
+        press(Key.DirectionRight)
+        focused(SettingsTags.saverStyle(ScreensaverStyle.OPENING))
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        assertEquals(ScreensaverStyle.ALBUM, settings.screensaverStyle)
+        row(SettingsTags.PORTRAITS).assertDoesNotExist()
+        row(SettingsTags.CAPTIONS).assertDoesNotExist()
+        // Back up from the rows, onto the chosen one.
+        press(Key.DirectionDown)
+        focused(SettingsTags.FOLDER)
+        press(Key.DirectionUp)
+        focused(SettingsTags.saverStyle(ScreensaverStyle.ALBUM))
+    }
+
     @Test
     fun startNowRowCallsStartNow() {
         show()
@@ -297,5 +330,34 @@ class SectionScreensaverTest {
         row(SettingsTags.START_NOW).assertTextContains("Start now")
         press(Key.DirectionCenter)
         assertEquals(1, startNows)
+    }
+
+    /** The small drawings have a clock: it reads as the real one, in 12 or 24 hours. */
+    @Test
+    fun thePreviewsShowTheTimeInTheChosenFormat() {
+        settings = settings.copy(clock = ClockFormat.H24)
+        show()
+        fun pictures() = ScreensaverStyle.entries.map { row(SettingsTags.saverStyle(it)).captureToImage().asAndroidBitmap() }
+        val in24 = pictures()
+        settings = settings.copy(clock = ClockFormat.H12)
+        rule.waitForIdle()
+        val in12 = pictures()
+        in24.zip(in12).forEachIndexed { i, (a, b) -> assertFalse("${ScreensaverStyle.entries[i]}", a.sameAs(b)) }
+        settings = settings.copy(clock = ClockFormat.H24)
+        rule.waitForIdle()
+        in24.zip(pictures()).forEachIndexed { i, (a, b) -> assertTrue("${ScreensaverStyle.entries[i]}", a.sameAs(b)) }
+    }
+
+    /** With the note about a missing folder the first row is lower: the way back to it still goes all the way up. */
+    @Test
+    fun goingAroundTheListComesBackToItsTop() {
+        settings = settings.copy(photoFolder = "")
+        show()
+        press(Key.DirectionRight)
+        val top = rule.onNodeWithTag(SettingsTags.saverStyle(settings.screensaverStyle)).fetchSemanticsNode().boundsInRoot
+        press(Key.DirectionUp)
+        press(Key.DirectionDown)
+        focused(SettingsTags.saverStyle(settings.screensaverStyle))
+        assertEquals(top, rule.onNodeWithTag(SettingsTags.saverStyle(settings.screensaverStyle)).fetchSemanticsNode().boundsInRoot)
     }
 }

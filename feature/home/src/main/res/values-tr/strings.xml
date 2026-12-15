@@ -5,9 +5,12 @@
     <string name="home_add_card">Uygulama ekle</string>
     <string name="home_empty_hint">En çok kullandığın uygulamaları ekle: burada, istediğin sırayla bulursun.</string>
     <string name="home_menu_move">Taşı</string>
+    <string name="home_menu_size">Boyut: %1$s</string>
+    <string name="home_size_large">Büyük</string>
+    <string name="home_size_wide">Geniş</string>
+    <string name="home_size_small">Küçük</string>
     <string name="home_menu_remove">Ana ekrandan kaldır</string>
     <string name="home_menu_info">Uygulama bilgisi</string>
     <!-- Quoted so that the runs of spaces around the dots are kept. -->
     <string name="home_move_hint">"← → taşı   ·   OK onayla   ·   Geri iptal"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ taşı   ·   OK onayla   ·   Geri iptal"</string>
 </resources>

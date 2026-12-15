@@ -1,5 +1,17 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.designsystem.components.SheetButton
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import io.github.andrianleah.lanternfish.core.ui.WrapFocus
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,11 +30,11 @@ import io.github.andrianleah.lanternfish.designsystem.components.PickerSheet
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
-import io.github.andrianleah.lanternfish.core.ui.rememberWrapFocus
 
 /**
- * A sheet of choices from the right. The selected option has focus first, and D-pad focus stays
- * among the options, wrapping from one end to the other; OK selects and closes, Back closes.
+ * A sheet of choices from the right. The selected option has focus first, and D-pad focus stays among the options,
+ * wrapping from one end to the other; a long list scrolls. OK selects and closes, Back closes. With [onOk], OK does that
+ * instead, on the selected option too.
  */
 @Composable
 fun <T> Picker(
@@ -32,28 +44,70 @@ fun <T> Picker(
     selected: T,
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
+    onOk: (T) -> Unit = {
+        if (it != selected) onSelect(it)
+        onDismiss()
+    },
 ) {
-    val focus = rememberWrapFocus(options.size)
-    LaunchedEffect(Unit) { focus.requestFocus(options.indexOfFirst { it.first == selected }.coerceAtLeast(0)) }
     PickerSheet(title, description, onDismiss) {
-        SheetRows {
-            options.forEachIndexed { index, (value, label) ->
-                ChoiceRow(
-                    label = label,
-                    checked = value == selected,
-                    onClick = {
-                        if (value != selected) onSelect(value)
-                        onDismiss()
-                    },
-                    modifier = focus.item(index).testTag(SettingsTags.option(label)),
-                )
-            }
+        ScrollingRows(options.size, first = options.indexOfFirst { it.first == selected }) { index, modifier ->
+            val (value, label) = options[index]
+            ChoiceRow(
+                label = label,
+                checked = value == selected,
+                onClick = { onOk(value) },
+                modifier = modifier.testTag(SettingsTags.option(label)),
+            )
         }
     }
 }
 
 /**
- * A sheet with one action drawn as a choice, unchecked. The action has focus first and keeps it;
+ * A sheet's [count] rows, in a list that scrolls when they do not all fit. The [first] one has focus when they come,
+ * which may be after the sheet has opened, and again when they become another [list]. Each takes its modifier.
+ */
+@Composable
+internal fun ColumnScope.ScrollingRows(
+    count: Int,
+    first: Int,
+    list: Any = Unit,
+    key: ((index: Int) -> Any)? = null,
+    row: @Composable (index: Int, modifier: Modifier) -> Unit,
+) {
+    val state = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val focus = remember(list, count) {
+        WrapFocus(count) { index, focus ->
+            fun onScreen() = state.layoutInfo.visibleItemsInfo.any { it.index == index }
+            scope.launch {
+                if (!onScreen()) {
+                    state.scrollToItem(index)
+                    snapshotFlow { onScreen() }.first { it }
+                }
+                focus()
+            }
+        }
+    }
+    LaunchedEffect(list, count == 0) {
+        // The rows of this list are placed after this frame: until then the old ones are.
+        withFrameNanos { }
+        focus.requestFocus(first.coerceAtLeast(0))
+    }
+    LazyColumn(
+        state = state,
+        modifier = Modifier.weight(1f, fill = false).staysInside(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items(count, key) { index -> row(index, focus.item(index)) }
+    }
+}
+
+/** D-pad focus stays among a sheet's rows. */
+private fun Modifier.staysInside() =
+    focusProperties { onExit = { if (requestedFocusDirection in DpadDirections) cancelFocusChange() } }.focusGroup()
+
+/**
+ * A sheet with one action, a button. The action has focus first and keeps it;
  * OK runs it and closes, Back closes.
  */
 @Composable
@@ -68,9 +122,8 @@ internal fun ActionSheet(
     LaunchedEffect(Unit) { requester.requestFocus() }
     PickerSheet(title, description, onDismiss) {
         SheetRows {
-            ChoiceRow(
+            SheetButton(
                 label = action,
-                checked = false,
                 onClick = {
                     onAction()
                     onDismiss()
@@ -85,9 +138,7 @@ internal fun ActionSheet(
 @Composable
 internal fun SheetRows(rows: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier
-            .focusProperties { onExit = { if (requestedFocusDirection in DpadDirections) cancelFocusChange() } }
-            .focusGroup(),
+        Modifier.staysInside(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         content = rows,
     )
@@ -105,6 +156,7 @@ internal fun <T> PickerRow(
     selected: T,
     onSelect: (T) -> Unit,
     openSheet: OpenSheet,
+    @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     title: String = label,
 ) {
@@ -113,6 +165,7 @@ internal fun <T> PickerRow(
         label = label,
         value = options.firstOrNull { it.first == selected }?.second,
         kind = RowKind.VALUE,
+        icon = ImageVector.vectorResource(icon),
         onClick = { openSheet(row) { close -> Picker(title, description, options, selected, onSelect, close) } },
         modifier = modifier.focusRequester(row),
     )

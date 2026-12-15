@@ -12,32 +12,37 @@
     <!-- 设置 · 主屏幕 -->
     <string name="settings_home_description">在主屏幕上添加、移除和移动应用：在应用上长按 OK。</string>
     <string name="settings_home_count">主屏幕上的应用</string>
-    <string name="settings_layout">布局</string>
-    <string name="settings_layout_description">主屏幕如何显示应用。</string>
-    <string name="settings_layout_row">单行</string>
-    <string name="settings_layout_grid">网格</string>
-    <string name="settings_columns">列数</string>
-    <string name="settings_columns_description">网格每行的应用数。同时显示两行，其余可滚动查看。</string>
+    <string name="settings_home_blocks">色块</string>
+    <string name="settings_home_stage">舞台</string>
+    <string name="settings_home_board">看板</string>
     <string name="settings_last_used">显示“最近使用”</string>
+    <string name="settings_usage_permission">Android 需要您先允许：在打开的列表中开启 Lanternfish Launcher。</string>
     <string name="settings_clock">时间格式</string>
-    <string name="settings_clock_description">时间在主屏幕和屏幕保护程序中的显示方式。</string>
     <string name="settings_clock_auto">自动</string>
     <string name="settings_clock_24">24 小时制</string>
     <string name="settings_clock_12">12 小时制</string>
     <string name="settings_order">“所有应用”排序</string>
-    <string name="settings_order_description">“所有应用”中的排序方式。</string>
     <string name="settings_order_alphabetical">按名称</string>
     <string name="settings_order_recent">最近使用</string>
     <string name="settings_system_apps">显示系统应用</string>
 
     <!-- 设置 · 背景 -->
-    <string name="settings_background_description">在主屏幕后方缓慢移动，并采用当前焦点应用的颜色。打开应用时停止。</string>
+    <string name="settings_background_description">在主屏幕后方缓慢移动，并采用当前焦点应用的颜色。</string>
     <string name="settings_background_black">纯黑</string>
     <string name="settings_background_aurora">极光</string>
     <string name="settings_background_nebula">星云</string>
     <string name="settings_background_matrix">矩阵</string>
+    <string name="settings_background_mosaic">马赛克</string>
+    <string name="settings_background_badges">徽章</string>
+    <string name="settings_background_rings">圆环</string>
+    <string name="settings_background_shape">形状</string>
+    <string name="settings_background_photo">照片</string>
+    <string name="settings_background_photo_description">在主屏幕后方显示您的照片，并调暗以突出应用。</string>
+    <string name="settings_background_photo_time_description">每张照片的停留时间，或固定一张照片。</string>
+    <string name="settings_background_photo_day">1 天</string>
+    <string name="settings_background_photo_one">始终同一张照片</string>
+    <string name="settings_background_photo_choose">选择要固定的照片。</string>
     <string name="settings_intensity">强度</string>
-    <string name="settings_intensity_description">背景的明亮程度。</string>
     <string name="settings_intensity_low">低</string>
     <string name="settings_intensity_medium">中</string>
     <string name="settings_intensity_high">高</string>
@@ -53,41 +58,39 @@
     <string name="settings_icon_pack_description_none">未安装图标包：请安装 Lanternfish Icon Pack 以获得启动器的图标。</string>
     <string name="settings_icon_pack_none">无</string>
     <string name="settings_missing_icon">缺少图标时</string>
-    <string name="settings_missing_icon_description">图标包中没有的应用显示什么。</string>
     <string name="settings_missing_icon_monogram">名称首字</string>
     <string name="settings_missing_icon_app">应用图标</string>
 
     <!-- 设置 · 屏幕保护程序 -->
-    <string name="settings_screensaver_description">照片来自本设备上的 Pictures/Lanternfish 文件夹。</string>
-    <string name="settings_screensaver_empty">本设备上的 Pictures/Lanternfish 文件夹是空的：在添加照片之前，屏幕保护程序只显示时钟。在电脑上执行：adb push &lt;文件夹&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_screensaver_description">显示您所选文件夹中的照片。</string>
+    <string name="settings_screensaver_empty">请选择一个有照片的文件夹：在此之前，屏幕保护程序只显示时钟。</string>
+    <string name="settings_saver_window">窗口</string>
+    <string name="settings_saver_opening">展开</string>
+    <string name="settings_saver_album">相册</string>
     <string name="settings_folder">文件夹</string>
-    <plurals name="settings_folder_ready">
-        <item quantity="other">Pictures/Lanternfish · %d 张照片</item>
-    </plurals>
-    <string name="settings_folder_empty">空</string>
-    <string name="settings_folder_no_permission">需要权限</string>
-    <string name="settings_folder_description">从电脑添加照片：adb push &lt;文件夹&gt; /sdcard/Pictures/Lanternfish</string>
-    <string name="settings_folder_rescan">重新搜索照片</string>
+    <string name="settings_permission_needed">需要权限</string>
+    <string name="settings_folder_description">选择照片所在的文件夹。这里只显示有照片的文件夹。</string>
+    <string name="settings_folder_use">使用此文件夹</string>
+    <string name="settings_folder_usb">USB 驱动器</string>
+    <string name="settings_folder_choose">选择文件夹</string>
+    <string name="settings_folder_none">此设备上还没有包含照片的文件夹。</string>
+    <string name="settings_folder_looking">正在查找有照片的文件夹…</string>
     <string name="settings_delay">开始时间</string>
     <string name="settings_delay_description">遥控器无操作多久后开始。</string>
-    <string name="settings_delay_permission">更改此项需要权限：在电脑上执行 adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <string name="settings_delay_android">此项由 Android 的设置决定：请在其中将屏幕保护程序选为 Lanternfish Launcher，并选择开始时间。</string>
+    <string name="settings_android_open">打开 Android 设置</string>
     <plurals name="settings_delay_minutes">
         <item quantity="other">%d 分钟</item>
     </plurals>
     <string name="settings_delay_hour">1 小时</string>
     <string name="settings_delay_never">从不</string>
     <string name="settings_photo_seconds">每张照片停留</string>
-    <string name="settings_photo_seconds_description">每张照片显示多久后切换到下一张。</string>
-    <plurals name="settings_photo_seconds_value">
-        <item quantity="other">%d 秒</item>
-    </plurals>
+    <string name="settings_photo_seconds_short">%d 秒</string>
     <string name="settings_photo_order">顺序</string>
-    <string name="settings_photo_order_description">照片的显示顺序。</string>
     <string name="settings_photo_order_random">随机</string>
     <string name="settings_photo_order_newest">最新优先</string>
     <string name="settings_photo_order_oldest">最早优先</string>
     <string name="settings_portraits">竖版照片</string>
-    <string name="settings_portraits_description">单独显示竖版照片时，两侧会留下大片黑边：并排显示则能放下两张。</string>
     <string name="settings_portraits_pair">并排两张</string>
     <string name="settings_portraits_single">逐张显示</string>
     <string name="settings_captions">时间和说明</string>

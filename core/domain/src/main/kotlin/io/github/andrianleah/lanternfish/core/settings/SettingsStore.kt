@@ -68,16 +68,21 @@ class SettingsStore(
     private object Keys {
         val homeApps = stringPreferencesKey("home_apps")
         val showLastUsed = booleanPreferencesKey("show_last_used")
-        val homeLayout = stringPreferencesKey("home_layout")
-        val gridColumns = intPreferencesKey("grid_columns")
+        val homeStyle = stringPreferencesKey("home_style")
+        val tileSizes = stringPreferencesKey("tile_sizes")
         val clock = stringPreferencesKey("clock")
         val allAppsOrder = stringPreferencesKey("all_apps_order")
         val showSystemApps = booleanPreferencesKey("show_system_apps")
         val background = stringPreferencesKey("background")
         val intensity = stringPreferencesKey("intensity")
         val tintFromApp = booleanPreferencesKey("tint_from_app")
+        val backgroundFolder = stringPreferencesKey("background_folder")
+        val backgroundPhotoMinutes = intPreferencesKey("background_photo_minutes")
+        val backgroundPhoto = stringPreferencesKey("background_photo")
         val iconPack = stringPreferencesKey("icon_pack")
         val missingIcon = stringPreferencesKey("missing_icon")
+        val photoFolder = stringPreferencesKey("photo_folder")
+        val screensaverStyle = stringPreferencesKey("screensaver_style")
         val photoSeconds = intPreferencesKey("photo_seconds")
         val photoOrder = stringPreferencesKey("photo_order")
         val portraits = stringPreferencesKey("portraits")
@@ -87,6 +92,10 @@ class SettingsStore(
 
         /** The removed "Stile" choice: still read, and dropped on the next write. */
         val legacyIconStyle = stringPreferencesKey("icon_style")
+
+        /** The row and the grid the home had up to 0.2.0: dropped on the next write. */
+        val legacyHomeLayout = stringPreferencesKey("home_layout")
+        val legacyGridColumns = intPreferencesKey("grid_columns")
     }
 
     private fun Preferences.toSettings(): LauncherSettings {
@@ -96,16 +105,22 @@ class SettingsStore(
         return LauncherSettings(
             homeApps = HomeList.decode(this[Keys.homeApps]),
             showLastUsed = this[Keys.showLastUsed] ?: d.showLastUsed,
-            homeLayout = enumOr(this[Keys.homeLayout], d.homeLayout),
-            gridColumns = this[Keys.gridColumns]?.takeIf { it in GRID_COLUMNS } ?: d.gridColumns,
+            homeStyle = enumOr(this[Keys.homeStyle], d.homeStyle),
+            tileSizes = decodeSizes(this[Keys.tileSizes]),
             clock = enumOr(this[Keys.clock], d.clock),
             allAppsOrder = enumOr(this[Keys.allAppsOrder], d.allAppsOrder),
             showSystemApps = this[Keys.showSystemApps] ?: d.showSystemApps,
             background = enumOr(this[Keys.background], d.background),
             intensity = enumOr(this[Keys.intensity], d.intensity),
             tintFromApp = this[Keys.tintFromApp] ?: d.tintFromApp,
+            backgroundFolder = this[Keys.backgroundFolder] ?: d.backgroundFolder,
+            backgroundPhotoMinutes = this[Keys.backgroundPhotoMinutes]
+                ?.takeIf { it == ONE_PHOTO || it in BACKGROUND_PHOTO_MINUTES } ?: d.backgroundPhotoMinutes,
+            backgroundPhoto = this[Keys.backgroundPhoto] ?: d.backgroundPhoto,
             iconPack = if (legacyAppIcons) LauncherSettings.NO_ICON_PACK else this[Keys.iconPack] ?: d.iconPack,
             missingIcon = if (legacyAppIcons) MissingIcon.APP_ICON else enumOr(this[Keys.missingIcon], d.missingIcon),
+            photoFolder = this[Keys.photoFolder] ?: d.photoFolder,
+            screensaverStyle = enumOr(this[Keys.screensaverStyle], d.screensaverStyle),
             photoSeconds = this[Keys.photoSeconds]?.takeIf { it in PHOTO_SECONDS } ?: d.photoSeconds,
             photoOrder = enumOr(this[Keys.photoOrder], d.photoOrder),
             portraits = enumOr(this[Keys.portraits], d.portraits),
@@ -118,17 +133,24 @@ class SettingsStore(
     private fun androidx.datastore.preferences.core.MutablePreferences.write(s: LauncherSettings) {
         this[Keys.homeApps] = HomeList.encode(s.homeApps)
         this[Keys.showLastUsed] = s.showLastUsed
-        this[Keys.homeLayout] = s.homeLayout.name
-        this[Keys.gridColumns] = s.gridColumns.coerceIn(GRID_COLUMNS)
+        this[Keys.homeStyle] = s.homeStyle.name
+        this[Keys.tileSizes] = s.tileSizes.entries.joinToString("\n") { (app, size) -> "$app=${size.name}" }
+        remove(Keys.legacyHomeLayout)
+        remove(Keys.legacyGridColumns)
         this[Keys.clock] = s.clock.name
         this[Keys.allAppsOrder] = s.allAppsOrder.name
         this[Keys.showSystemApps] = s.showSystemApps
         this[Keys.background] = s.background.name
         this[Keys.intensity] = s.intensity.name
         this[Keys.tintFromApp] = s.tintFromApp
+        this[Keys.backgroundFolder] = s.backgroundFolder
+        this[Keys.backgroundPhotoMinutes] = s.backgroundPhotoMinutes
+        this[Keys.backgroundPhoto] = s.backgroundPhoto
         this[Keys.iconPack] = s.iconPack
         remove(Keys.legacyIconStyle)
         this[Keys.missingIcon] = s.missingIcon.name
+        this[Keys.photoFolder] = s.photoFolder
+        this[Keys.screensaverStyle] = s.screensaverStyle.name
         this[Keys.photoSeconds] = s.photoSeconds
         this[Keys.photoOrder] = s.photoOrder.name
         this[Keys.portraits] = s.portraits.name
@@ -136,6 +158,11 @@ class SettingsStore(
         this[Keys.nightClockOnly] = s.nightClockOnly
         this[Keys.checkUpdates] = s.checkUpdates
     }
+
+    private fun decodeSizes(stored: String?): Map<String, TileSize> = stored.orEmpty().lines().mapNotNull { line ->
+        val size = TileSize.entries.firstOrNull { it.name == line.substringAfter('=', "") } ?: return@mapNotNull null
+        line.substringBefore('=') to size
+    }.toMap()
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
         enumValues<E>().firstOrNull { it.name == name } ?: default

@@ -14,7 +14,8 @@ private class AddState {
 }
 
 /**
- * Add to home: [items] are the apps not yet on the home. OK calls [onAdd]; the caller then
+ * Add to home: [items] are the apps not yet on the home; when there are none because they are [allOnHome], not because
+ * the apps are still being read, it says so. OK calls [onAdd]; the caller then
  * drops the app from [items]. Back, or the grid running empty after apps were shown, calls
  * [onBack] with the app added last, or null when none was.
  */
@@ -23,6 +24,7 @@ fun AddToHomeScreen(
     items: List<CatalogApp>,
     onAdd: (String) -> Unit,
     onBack: (lastAdded: String?) -> Unit,
+    allOnHome: Boolean = false,
 ) {
     val state = remember { AddState() }
     val empty = items.isEmpty()
@@ -31,7 +33,11 @@ fun AddToHomeScreen(
     }
     AppGrid(
         title = stringResource(R.string.apps_add_title),
-        subtitle = pluralStringResource(R.plurals.apps_add_subtitle, items.size, items.size),
+        subtitle = when {
+            !empty -> pluralStringResource(R.plurals.apps_add_subtitle, items.size, items.size)
+            allOnHome -> stringResource(R.string.apps_add_none)
+            else -> ""
+        },
         items = items,
         onClick = {
             state.lastAdded = it.packageName

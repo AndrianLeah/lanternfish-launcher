@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.navigation.EXTRA_SETTINGS_SECTION
@@ -68,6 +69,8 @@ class MainActivityTest {
         shadowOf(context as Application)
             .grantPermissions("${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
         hilt.inject()
+        // On black: an animated background draws forever, and the looper would never be idle.
+        runBlocking { settingsStore.update { it.copy(background = Background.BLACK) } }
     }
 
     @Test

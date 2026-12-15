@@ -10,6 +10,9 @@ object LauncherMotion {
     /** The same pace with no overshoot: for a shape's morph, which must never pass its target. */
     fun <T> settle(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 380f)
 
+    /** A shape that swells as its tile takes the focus: it goes a little past, and comes back. */
+    fun <T> swell(): SpringSpec<T> = spring(dampingRatio = 0.62f, stiffness = 210f)
+
     const val COLOR_FADE_MS = 250
     const val BACKGROUND_FADE_MS = 600
 }

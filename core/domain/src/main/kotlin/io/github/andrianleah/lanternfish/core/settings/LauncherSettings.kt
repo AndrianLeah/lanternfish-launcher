@@ -3,18 +3,27 @@ package io.github.andrianleah.lanternfish.core.settings
 data class LauncherSettings(
     val homeApps: List<String> = emptyList(),
     val showLastUsed: Boolean = true,
-    val homeLayout: HomeLayout = HomeLayout.ROW,
-    /** Columns of the grid layout, within [GRID_COLUMNS]. */
-    val gridColumns: Int = 6,
+    val homeStyle: HomeStyle = HomeStyle.STAGE,
+    /** The tiles of the board whose size the user chose, by package; the others have a size by their place. */
+    val tileSizes: Map<String, TileSize> = emptyMap(),
     val clock: ClockFormat = ClockFormat.AUTO,
     val allAppsOrder: AllAppsOrder = AllAppsOrder.ALPHABETICAL,
     val showSystemApps: Boolean = false,
-    val background: Background = Background.BLACK,
+    val background: Background = Background.MOSAIC,
     val intensity: Intensity = Intensity.LOW,
     val tintFromApp: Boolean = true,
+    /** The folder of the PHOTO background, as MediaStore writes it: a path that ends in a slash. Empty until one is chosen. */
+    val backgroundFolder: String = "",
+    /** How long each photo stays behind the home: one of [BACKGROUND_PHOTO_MINUTES], or [ONE_PHOTO]. */
+    val backgroundPhotoMinutes: Int = 60,
+    /** The file name of the photo to keep with [ONE_PHOTO]; the folder's first when it isn't there. */
+    val backgroundPhoto: String = "",
     /** The icon pack's package; [NO_ICON_PACK] for none. */
     val iconPack: String = DEFAULT_ICON_PACK,
     val missingIcon: MissingIcon = MissingIcon.MONOGRAM,
+    /** The screensaver's folder, written like [backgroundFolder]. */
+    val photoFolder: String = "",
+    val screensaverStyle: ScreensaverStyle = ScreensaverStyle.OPENING,
     val photoSeconds: Int = 20,
     val photoOrder: PhotoOrder = PhotoOrder.RANDOM,
     val portraits: PortraitMode = PortraitMode.PAIR,
@@ -25,6 +34,9 @@ data class LauncherSettings(
 ) {
     /** The icon pack to use, or null for none. */
     val chosenIconPack: String? get() = iconPack.ifEmpty { null }
+
+    /** What is behind the home: the chosen [background] with BLOCKS, and nothing with the styles that fill the screen. */
+    val homeBackground: Background get() = if (homeStyle == HomeStyle.BLOCKS) background else Background.BLACK
 
     companion object {
         /** Lanternfish Icon Pack: the launcher's own icons, in their own app. */

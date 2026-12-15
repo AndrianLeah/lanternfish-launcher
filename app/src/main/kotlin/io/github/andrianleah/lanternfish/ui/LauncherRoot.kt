@@ -15,7 +15,6 @@ import androidx.lifecycle.compose.currentStateAsState
 import io.github.andrianleah.lanternfish.core.navigation.FeatureEntry
 import io.github.andrianleah.lanternfish.core.navigation.LauncherNavigator
 import io.github.andrianleah.lanternfish.core.navigation.Screen
-import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.feature.background.LauncherBackground
@@ -42,14 +41,14 @@ fun LauncherRoot(entries: Set<FeatureEntry>, navigator: LauncherNavigator, setti
             .fillMaxSize()
             // The background's surface lies under the window: nothing may paint over it while it runs.
             .then(
-                if (backgroundRuns && current.background != Background.BLACK) {
+                if (backgroundRuns && current.homeBackground.isAnimated) {
                     Modifier
                 } else {
                     Modifier.background(LauncherColors.Background)
                 },
             ),
     ) {
-        LauncherBackground(current, backgroundRuns)
+        LauncherBackground(current.copy(background = current.homeBackground), visible = screen == Screen.Home, running = backgroundRuns)
         val entry = entries.firstOrNull { it.handles(screen) } ?: return@Box
         if (screen == Screen.Home) {
             homeState.SaveableStateProvider(HOME_STATE) { entry.Content(screen) }

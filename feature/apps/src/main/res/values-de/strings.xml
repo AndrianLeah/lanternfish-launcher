@@ -13,6 +13,7 @@
 
     <!-- Zum Startbildschirm hinzufügen -->
     <string name="apps_add_title">Zum Startbildschirm hinzufügen</string>
+    <string name="apps_add_none">Alle Apps sind schon auf dem Startbildschirm.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="one">%d App fehlt noch · OK zum Hinzufügen</item>
         <item quantity="other">%d Apps fehlen noch · OK zum Hinzufügen</item>

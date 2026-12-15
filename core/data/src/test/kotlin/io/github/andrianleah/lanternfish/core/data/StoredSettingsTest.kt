@@ -39,7 +39,7 @@ class StoredSettingsTest {
     }
 
     @Test
-    fun keepsTheDefaultsUntilTheStoreHasEmitted() = runTest {
+    fun keepsTheDefaultsOnBlackUntilTheStoreHasEmitted() = runTest {
         val data = MutableSharedFlow<Preferences>()
         val never = object : DataStore<Preferences> {
             override val data: Flow<Preferences> = data
@@ -47,7 +47,7 @@ class StoredSettingsTest {
         }
         val stored = StoredSettings(SettingsStore(never), backgroundScope)
         runCurrent()
-        assertEquals(LauncherSettings(), stored.settings.value)
+        assertEquals(LauncherSettings(background = Background.BLACK), stored.settings.value)
         val prefs = InMemoryPreferences()
         SettingsStore(prefs).update { it.copy(background = Background.NEBULA) }
         data.emit(prefs.data.value)

@@ -5,9 +5,12 @@
     <string name="home_add_card">Añadir una app</string>
     <string name="home_empty_hint">Añade las apps que más usas: las encontrarás aquí, en el orden que prefieras.</string>
     <string name="home_menu_move">Mover</string>
+    <string name="home_menu_size">Tamaño: %1$s</string>
+    <string name="home_size_large">Grande</string>
+    <string name="home_size_wide">Ancho</string>
+    <string name="home_size_small">Pequeño</string>
     <string name="home_menu_remove">Quitar del inicio</string>
     <string name="home_menu_info">Info de la app</string>
     <!-- Entre comillas para que se conserven los espacios alrededor de los puntos. -->
     <string name="home_move_hint">"← → mover   ·   OK confirmar   ·   Atrás cancelar"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ mover   ·   OK confirmar   ·   Atrás cancelar"</string>
 </resources>

@@ -12,32 +12,37 @@
     <!-- 設定 · ホーム -->
     <string name="settings_home_description">ホームのアプリを追加・削除・移動します。アプリで OK を長押ししてください。</string>
     <string name="settings_home_count">ホームのアプリ</string>
-    <string name="settings_layout">レイアウト</string>
-    <string name="settings_layout_description">ホームにアプリを表示する方法。</string>
-    <string name="settings_layout_row">横一列</string>
-    <string name="settings_layout_grid">グリッド</string>
-    <string name="settings_columns">列</string>
-    <string name="settings_columns_description">グリッドの各行のアプリ数。一度に2行表示され、残りはスクロールします。</string>
+    <string name="settings_home_blocks">ブロック</string>
+    <string name="settings_home_stage">ステージ</string>
+    <string name="settings_home_board">ボード</string>
     <string name="settings_last_used">「最終使用」を表示</string>
+    <string name="settings_usage_permission">まず Android で許可が必要です。開いたリストで Lanternfish Launcher をオンにしてください。</string>
     <string name="settings_clock">時計の形式</string>
-    <string name="settings_clock_description">ホームとスクリーンセーバーに時刻を表示する方法。</string>
     <string name="settings_clock_auto">自動</string>
     <string name="settings_clock_24">24時間</string>
     <string name="settings_clock_12">12時間</string>
     <string name="settings_order">すべてのアプリの順序</string>
-    <string name="settings_order_description">すべてのアプリでの並び順。</string>
     <string name="settings_order_alphabetical">名前順</string>
     <string name="settings_order_recent">最近使った順</string>
     <string name="settings_system_apps">システムアプリを表示</string>
 
     <!-- 設定 · 背景 -->
-    <string name="settings_background_description">ホームの後ろで動き、フォーカスされたアプリの色になります。アプリを開くと止まります。</string>
+    <string name="settings_background_description">ホームの後ろで動き、フォーカスされたアプリの色になります。</string>
     <string name="settings_background_black">黒</string>
     <string name="settings_background_aurora">オーロラ</string>
     <string name="settings_background_nebula">星雲</string>
     <string name="settings_background_matrix">マトリックス</string>
+    <string name="settings_background_mosaic">モザイク</string>
+    <string name="settings_background_badges">バッジ</string>
+    <string name="settings_background_rings">リング</string>
+    <string name="settings_background_shape">シェイプ</string>
+    <string name="settings_background_photo">写真</string>
+    <string name="settings_background_photo_description">ホームの後ろに写真を表示します。アプリが目立つように暗くします。</string>
+    <string name="settings_background_photo_time_description">各写真の表示時間。1枚に固定もできます。</string>
+    <string name="settings_background_photo_day">1日</string>
+    <string name="settings_background_photo_one">いつも同じ写真</string>
+    <string name="settings_background_photo_choose">固定する写真を選んでください。</string>
     <string name="settings_intensity">強さ</string>
-    <string name="settings_intensity_description">背景の明るさ。</string>
     <string name="settings_intensity_low">弱</string>
     <string name="settings_intensity_medium">中</string>
     <string name="settings_intensity_high">強</string>
@@ -53,41 +58,39 @@
     <string name="settings_icon_pack_description_none">パックがインストールされていません。ランチャーのアイコンを使うには Lanternfish Icon Pack をインストールしてください。</string>
     <string name="settings_icon_pack_none">なし</string>
     <string name="settings_missing_icon">アイコンがないとき</string>
-    <string name="settings_missing_icon_description">パックにないアプリに表示するもの。</string>
     <string name="settings_missing_icon_monogram">名前の頭文字</string>
     <string name="settings_missing_icon_app">アプリのアイコン</string>
 
     <!-- 設定 · スクリーンセーバー -->
-    <string name="settings_screensaver_description">写真は、このデバイスの Pictures/Lanternfish フォルダから取得されます。</string>
-    <string name="settings_screensaver_empty">このデバイスの Pictures/Lanternfish フォルダは空です。写真を追加するまで、スクリーンセーバーには時計だけが表示されます。PC から: adb push &lt;フォルダ&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_screensaver_description">選んだフォルダの写真を表示します。</string>
+    <string name="settings_screensaver_empty">写真のあるフォルダを選んでください。それまでは時計だけが表示されます。</string>
+    <string name="settings_saver_window">ウィンドウ</string>
+    <string name="settings_saver_opening">オープニング</string>
+    <string name="settings_saver_album">アルバム</string>
     <string name="settings_folder">フォルダ</string>
-    <plurals name="settings_folder_ready">
-        <item quantity="other">Pictures/Lanternfish · 写真 %d 枚</item>
-    </plurals>
-    <string name="settings_folder_empty">空</string>
-    <string name="settings_folder_no_permission">権限が必要</string>
-    <string name="settings_folder_description">PC から写真を追加: adb push &lt;フォルダ&gt; /sdcard/Pictures/Lanternfish</string>
-    <string name="settings_folder_rescan">写真を再検索</string>
+    <string name="settings_permission_needed">権限が必要</string>
+    <string name="settings_folder_description">写真を読み込むフォルダを選んでください。写真のあるフォルダだけが表示されます。</string>
+    <string name="settings_folder_use">このフォルダを使う</string>
+    <string name="settings_folder_usb">USBドライブ</string>
+    <string name="settings_folder_choose">フォルダを選ぶ</string>
+    <string name="settings_folder_none">このデバイスには、写真のあるフォルダがまだありません。</string>
+    <string name="settings_folder_looking">写真のあるフォルダを探しています…</string>
     <string name="settings_delay">開始までの時間</string>
     <string name="settings_delay_description">リモコンを操作しない時間。</string>
-    <string name="settings_delay_permission">変更には権限が必要です。PC から: adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <string name="settings_delay_android">これは Android の設定で決まります。そこでスクリーンセーバーに Lanternfish Launcher を選び、開始までの時間も選んでください。</string>
+    <string name="settings_android_open">Android の設定を開く</string>
     <plurals name="settings_delay_minutes">
         <item quantity="other">%d 分</item>
     </plurals>
     <string name="settings_delay_hour">1時間</string>
     <string name="settings_delay_never">しない</string>
     <string name="settings_photo_seconds">各写真の表示時間</string>
-    <string name="settings_photo_seconds_description">各写真を次の写真に切り替えるまでの時間。</string>
-    <plurals name="settings_photo_seconds_value">
-        <item quantity="other">%d 秒</item>
-    </plurals>
+    <string name="settings_photo_seconds_short">%d秒</string>
     <string name="settings_photo_order">順序</string>
-    <string name="settings_photo_order_description">写真を表示する順番。</string>
     <string name="settings_photo_order_random">ランダム</string>
     <string name="settings_photo_order_newest">新しい順</string>
     <string name="settings_photo_order_oldest">古い順</string>
     <string name="settings_portraits">縦向きの写真</string>
-    <string name="settings_portraits_description">縦向きの写真を1枚だけ表示すると左右に大きな黒い余白ができます。並べると2枚入ります。</string>
     <string name="settings_portraits_pair">2枚並べて</string>
     <string name="settings_portraits_single">1枚ずつ</string>
     <string name="settings_captions">時刻とキャプション</string>

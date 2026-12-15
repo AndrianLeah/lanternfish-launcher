@@ -14,6 +14,7 @@
 
     <!-- Adicionar ao início -->
     <string name="apps_add_title">Adicionar ao início</string>
+    <string name="apps_add_none">Todos os apps já estão no início.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="one">%d app ainda fora do início · OK para adicionar</item>
         <item quantity="many">%d de apps ainda fora do início · OK para adicionar</item>

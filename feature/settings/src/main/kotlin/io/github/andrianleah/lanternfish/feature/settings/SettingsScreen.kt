@@ -1,5 +1,22 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Row
+import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
+import io.github.andrianleah.lanternfish.designsystem.components.NavItem
+import io.github.andrianleah.lanternfish.designsystem.components.LocalTones
+import io.github.andrianleah.lanternfish.designsystem.color
+import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import io.github.andrianleah.lanternfish.core.color.Hue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.annotation.DrawableRes
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -47,7 +64,6 @@ import io.github.andrianleah.lanternfish.core.update.UpdateState
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
-import io.github.andrianleah.lanternfish.designsystem.components.MenuItem
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
 /**
@@ -62,20 +78,22 @@ data class SettingsUiState(
     val homeCount: Int,
     val update: UpdateState = UpdateState.NotChecked,
     val packUpdate: String? = null,
+    val photos: BackgroundPhotos = BackgroundPhotos(),
+    val usageAccess: Boolean = true,
 )
 
 /** Test tags of the settings' parts. */
 internal object SettingsTags {
     const val TITLE = "settings.title"
     const val DEVICE_SETTINGS = "settings.device_settings"
-    const val LAYOUT = "settings.layout"
-    const val COLUMNS = "settings.columns"
     const val LAST_USED = "settings.lastUsed"
     const val CLOCK = "settings.clock"
     const val ORDER = "settings.order"
     const val SYSTEM_APPS = "settings.systemApps"
     const val INTENSITY = "settings.intensity"
     const val TINT = "settings.tint"
+    const val PHOTO_FOLDER = "settings.photoFolder"
+    const val PHOTO_TIME = "settings.photoTime"
     const val OPEN_PACK = "settings.openPack"
     const val ICON_PACK = "settings.iconPack"
     const val MISSING_ICON = "settings.missingIcon"
@@ -93,7 +111,10 @@ internal object SettingsTags {
     const val NIGHT_CLOCK = "settings.nightClock"
     const val START_NOW = "settings.startNow"
     fun section(section: SettingsSection) = "settings.section.${section.name}"
+    fun homeStyle(style: HomeStyle) = "settings.home.${style.name}"
+    fun saverStyle(style: ScreensaverStyle) = "settings.screensaver.${style.name}"
     fun background(background: Background) = "settings.background.${background.name}"
+    fun photo(name: String) = "settings.photo.$name"
     fun option(label: String) = "settings.option.$label"
 }
 
@@ -103,8 +124,16 @@ internal typealias SheetContent = @Composable (close: () -> Unit) -> Unit
 /** Opens a sheet over the whole screen; focus returns to `origin` when it closes. */
 internal typealias OpenSheet = (origin: FocusRequester, content: SheetContent) -> Unit
 
-/** The extra space between a panel's groups: the header, a preview strip, the rows. */
-internal val PanelGap = 12.dp
+/** The space between a panel's groups of rows. */
+internal val PanelGap = 18.dp
+
+/**
+ * Where the rows begin, and what stays free above and under the focused one as a long section scrolls: above, as much as
+ * the first row has at the top, with the section's name and description, so that the way back to it goes all the way.
+ */
+private val PanelTop = 84.dp
+private val RoomAbove = 340.dp
+private val RoomUnder = 110.dp
 
 /**
  * What a section filled in from outside the screen gets: the target of →, the last row, for ↑ from the first, and the
@@ -118,15 +147,17 @@ class SectionScope internal constructor(
 
 private class OpenedSheet(val origin: FocusRequester, val content: SheetContent)
 
-private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int)
+private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int, val tones: AppTones)
 
 private val SidebarSections = listOf(
-    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home),
-    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background),
-    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons),
-    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver),
-    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about),
+    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home, AppTones.Own),
+    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, AppTones(Hue(-0.1126f, 0.065f))),
+    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, AppTones(Hue(0.0181f, 0.1287f))),
+    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, AppTones(Hue(-0.0727f, -0.1078f))),
+    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, AppTones(Hue(0.1158f, 0.059f))),
 )
+
+internal val SettingsSection.tones: AppTones get() = SidebarSections.first { it.section == this }.tones
 
 /**
  * Where focus is: in the panel (for Back), and on which section's sidebar item (so that a section
@@ -151,6 +182,8 @@ private class FocusArea {
  * of [homeSignal] closes any sheet. A [section] set from
  * outside, as the system's screensaver settings do, closes any sheet and moves focus to its item.
  *
+ * Background is there only with the home's blocks: the other styles fill the screen themselves.
+ *
  * [screensaver] draws the Screensaver panel; its first focusable row takes [SectionScope.firstRow].
  */
 @Composable
@@ -164,8 +197,15 @@ fun SettingsScreen(
     onOpenPack: () -> Unit,
     updateActions: UpdateActions,
     onBack: () -> Unit,
+    photoActions: BackgroundPhotoActions = BackgroundPhotoActions(),
+    onAllowUsage: () -> Unit = {},
     screensaver: @Composable SectionScope.() -> Unit,
 ) {
+    val entries = SidebarSections.filter { it.section != SettingsSection.BACKGROUND || state.settings.homeStyle == HomeStyle.BLOCKS }
+    if (entries.none { it.section == section }) {
+        LaunchedEffect(Unit) { onSection(SettingsSection.HOME) }
+        return
+    }
     val sidebar = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val deviceSettings = remember { FocusRequester() }
     // Every section's first focusable row takes the one, and its last the other.
@@ -236,32 +276,34 @@ fun SettingsScreen(
         if (area.inPanel) sidebar.getValue(section).requestFocus() else onBack()
     }
 
+    CompositionLocalProvider(LocalTones provides section.tones) {
     Box(Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.settings_title),
-            style = LauncherType.ScreenTitle,
+            style = LauncherType.SettingsTitle,
             color = LauncherColors.ContentPrimary,
-            modifier = Modifier.padding(start = 120.dp, top = 92.dp),
+            modifier = Modifier.padding(start = 96.dp, top = PanelTop),
         )
 
         Column(
             Modifier
-                .padding(start = 104.dp, top = 220.dp)
-                .width(460.dp)
+                .padding(start = 96.dp, top = 214.dp)
+                .width(430.dp)
                 .screenGroup(
                     enter = { sidebar.getValue(section).requestFocus() },
                     exitsTo = FocusDirection.Right,
                     wrap = {
                         if (it == FocusDirection.Up) deviceSettings.requestFocus()
-                        else sidebar.getValue(SidebarSections.first().section).requestFocus()
+                        else sidebar.getValue(entries.first().section).requestFocus()
                     },
                 ),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            SidebarSections.forEach { entry ->
-                MenuItem(
+            entries.forEach { entry ->
+                NavItem(
                     icon = ImageVector.vectorResource(entry.icon),
                     label = stringResource(entry.label),
+                    tones = entry.tones,
                     selected = entry.section == section,
                     dot = entry.section == SettingsSection.ABOUT && state.update.release != null,
                     onClick = { firstRow.requestFocus() },
@@ -281,23 +323,29 @@ fun SettingsScreen(
                 )
             }
             SidebarDivider()
-            MenuItem(
+            NavItem(
                 icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
                 label = stringResource(R.string.settings_device_settings),
+                tones = AppTones.Grey,
                 onClick = onDeviceSettings,
                 modifier = Modifier.focusRequester(deviceSettings).testTag(SettingsTags.DEVICE_SETTINGS),
             )
         }
 
+        val scroll = remember(section) { ScrollState(0) }
+        val density = LocalDensity.current
+        val room = remember(density) { with(density) { Room(RoomAbove.toPx(), RoomUnder.toPx()) } }
+        CompositionLocalProvider(LocalBringIntoViewSpec provides room) {
         Box(
             Modifier
-                .padding(start = 660.dp, top = 212.dp)
-                .width(1080.dp)
+                .padding(start = 610.dp)
+                .width(SettingRowWidth)
+                .fillMaxHeight()
                 .screenGroup(
                     enter = { firstRow.requestFocus() },
                     exitsTo = FocusDirection.Left,
                     wrap = {
-                        // With Black, the backgrounds are the only row: there is no other end.
+                        // With Black there are no rows under the backgrounds: there is no other end.
                         val oneRow = section == SettingsSection.BACKGROUND && state.settings.background == Background.BLACK
                         if (!oneRow) (if (it == FocusDirection.Up) lastRow else firstRow).requestFocus()
                     },
@@ -309,11 +357,19 @@ fun SettingsScreen(
                         area.leavingPanel = false
                         area.inPanel = it
                     },
-                ),
+                )
+                .verticalScroll(scroll)
+                .padding(top = PanelTop, bottom = 84.dp),
         ) {
             when (section) {
-                SettingsSection.HOME -> SectionHome(state.settings, state.homeCount, firstRow, lastRow, onUpdate, openSheet)
-                SettingsSection.BACKGROUND -> SectionBackground(state.settings, firstRow, lastRow, onUpdate, openSheet)
+                SettingsSection.HOME ->
+                    SectionHome(
+                        state.settings, state.homeCount, firstRow, lastRow, onUpdate, openSheet, state.usageAccess, onAllowUsage,
+                    )
+                SettingsSection.BACKGROUND ->
+                    SectionBackground(
+                        state.settings, firstRow, lastRow, onUpdate, openSheet, state.photos, photoActions,
+                    )
                 SettingsSection.ICONS ->
                     SectionIcons(
                         state.settings, state.iconPacks, state.iconPreview, state.packUpdate, firstRow, lastRow,
@@ -326,10 +382,32 @@ fun SettingsScreen(
                     )
             }
         }
+        }
 
         sheet?.let { open -> key(open) { open.content(::closeSheet) } }
     }
+    }
 }
+
+/** Scrolls by the least that leaves the focused row this much room [above] and [under] it. */
+private class Room(private val above: Float, private val under: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = when {
+        offset < above -> offset - above
+        offset + size > containerSize - under -> offset + size - (containerSize - under)
+        else -> 0f
+    }
+}
+
+/** A row of previews: ↑ and ↓ come in on the [selected] one, not on the nearest. */
+@Composable
+internal fun PreviewRow(selected: FocusRequester, content: @Composable RowScope.() -> Unit) = Row(
+    Modifier
+        .focusProperties {
+            onEnter = { if (requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down) selected.requestFocus() }
+        }
+        .focusGroup(),
+    content = content,
+)
 
 /** A section's panel: its title and description, then its rows. */
 @Composable
@@ -347,15 +425,15 @@ internal fun SettingsPanel(
     description: @Composable () -> Unit,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(PanelGap)) {
         Text(
             title,
-            style = LauncherType.SectionTitle,
-            color = LauncherColors.ContentPrimary,
+            style = LauncherType.SettingsTitle,
+            color = (LocalTones.current ?: AppTones.Own).hue.color(0.9f, 0.5f),
             modifier = Modifier.testTag(SettingsTags.TITLE),
         )
         description()
-        Spacer(Modifier.height(PanelGap))
+        Spacer(Modifier.height(2.dp))
         rows()
     }
 }
@@ -369,7 +447,7 @@ internal fun PanelDescription(text: String) {
 /** The line between the sections and Device settings. */
 @Composable
 private fun SidebarDivider() {
-    Box(Modifier.width(460.dp).height(25.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.width(430.dp).height(21.dp), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .padding(horizontal = 24.dp)

@@ -2,6 +2,7 @@ package io.github.andrianleah.lanternfish.feature.home
 
 import android.content.Context
 import android.provider.Settings
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -22,6 +23,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.andrianleah.lanternfish.designsystem.components.START_SCREEN_TAG
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.BrandColors
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
@@ -165,6 +167,40 @@ class HomeEntryTest {
         ticker.value = at(15, 5)
         rule.waitForIdle()
         rule.onNodeWithText("15:05").assertExists()
+    }
+
+    /** Until the apps are read the home has nothing to show: the start screen says it is coming, never a black screen. */
+    @Test
+    fun theStartScreenShowsUntilTheAppsAreRead() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.onNodeWithTag(START_SCREEN_TAG).assertIsDisplayed()
+        rule.onNodeWithTag(HomeTags.ALL_APPS).assertDoesNotExist()
+
+        // The home has the focus while the light is still opening it: the first key press is never lost.
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        repeat(12) { rule.mainClock.advanceTimeByFrame() }
+        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
+        focused(HomeTags.card(A))
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        focused(HomeTags.card(A))
+    }
+
+    /** Back from another screen the home is there at once: the start screen is only for the start. */
+    @Test
+    fun noStartScreenOnTheWayBack() {
+        show(listOf(A, B), asTheShell = true)
+        navigator.navigate(Screen.AllApps, HomeFocus.Card(A))
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        navigator.navigate(Screen.Home, HomeFocus.AllAppsButton)
+        rule.mainClock.advanceTimeByFrame()
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        rule.onNodeWithTag(HomeTags.ALL_APPS).assertExists()
     }
 
     @Test

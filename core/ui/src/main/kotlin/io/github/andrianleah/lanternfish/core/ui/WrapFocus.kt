@@ -19,14 +19,17 @@ import androidx.compose.ui.input.key.type
  * Focus over a short vertical list of [count] items, as in the app menus and the pickers, that wraps around:
  * D-pad Up on the first item moves focus to the last, and Down on the last to the first. Each item takes
  * [item] with its index. A held key stops at the end: only a new press goes around. The home row and the grids, which
- * scroll, stop at their edges.
+ * scroll, stop at their edges. A list that scrolls passes [reach], which brings an item on screen before it takes focus.
  */
 @Stable
-class WrapFocus(private val count: Int) {
+class WrapFocus(
+    private val count: Int,
+    private val reach: (index: Int, focus: () -> Unit) -> Unit = { _, focus -> focus() },
+) {
     private val requesters = List(count) { FocusRequester() }
 
     fun requestFocus(index: Int) {
-        requesters.getOrNull(index)?.requestFocus()
+        requesters.getOrNull(index)?.let { reach(index) { it.requestFocus() } }
     }
 
     fun item(index: Int): Modifier = Modifier
@@ -37,7 +40,7 @@ class WrapFocus(private val count: Int) {
                 event.key == Key.DirectionDown && index == count - 1 -> 0
                 else -> null
             }
-            target?.let { requesters[it].requestFocus() } != null
+            target?.let(::requestFocus) != null
         }
         .focusRequester(requesters[index])
 }

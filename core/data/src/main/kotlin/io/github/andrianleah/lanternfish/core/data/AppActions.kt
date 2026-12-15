@@ -17,6 +17,12 @@ interface AppActions {
 
     fun openSystemSettings()
 
+    /** Android's list of the apps that may see when others were used. */
+    fun openUsageAccess()
+
+    /** Android's own screensaver settings: which screensaver runs, and after how long. */
+    fun openScreensaverSettings()
+
     /** Start now: the screensaver in the launcher's own activity, not the system dream. */
     fun startScreensaver()
 }

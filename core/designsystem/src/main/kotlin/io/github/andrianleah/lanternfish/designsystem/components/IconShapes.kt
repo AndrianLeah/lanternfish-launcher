@@ -35,6 +35,19 @@ internal object IconShapes {
         MaterialShapes.Puffy,
     )
 
+    /** What the start screen's light turns into while the home loads: round first, then one after the other, and again. */
+    val loading: List<RoundedPolygon> = listOf(
+        MaterialShapes.Circle,
+        MaterialShapes.Cookie9Sided,
+        MaterialShapes.Cookie4Sided,
+        MaterialShapes.Cookie12Sided,
+        MaterialShapes.Pentagon,
+        MaterialShapes.Sunny,
+    )
+
+    /** The shape the start screen's light opens the home with. */
+    val opening: RoundedPolygon = MaterialShapes.Cookie12Sided
+
     /** The index in [focus] of the shape for [key]. */
     fun indexFor(key: String): Int = Math.floorMod(key.hashCode(), focus.size)
 
@@ -46,11 +59,18 @@ internal object IconShapes {
 internal class MorphShape(private val morph: Morph, private val progress: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val path = Path()
-        val cubics = morph.asCubics(progress.coerceIn(0f, 1f))
-        cubics.firstOrNull()?.let { path.moveTo(it.anchor0X, it.anchor0Y) }
-        for (c in cubics) path.cubicTo(c.control0X, c.control0Y, c.control1X, c.control1Y, c.anchor1X, c.anchor1Y)
-        path.close()
-        path.transform(Matrix().apply { scale(size.width, size.height) })
+        path.add(morph, progress, Matrix().apply { scale(size.width, size.height) })
         return Outline.Generic(path)
     }
+}
+
+/** Adds [morph] at [progress] (0 its first shape, 1 its second), taken from the unit square through [matrix]. */
+internal fun Path.add(morph: Morph, progress: Float, matrix: Matrix) {
+    val shape = Path()
+    val cubics = morph.asCubics(progress.coerceIn(0f, 1f))
+    cubics.firstOrNull()?.let { shape.moveTo(it.anchor0X, it.anchor0Y) }
+    for (c in cubics) shape.cubicTo(c.control0X, c.control0Y, c.control1X, c.control1Y, c.anchor1X, c.anchor1Y)
+    shape.close()
+    shape.transform(matrix)
+    addPath(shape)
 }

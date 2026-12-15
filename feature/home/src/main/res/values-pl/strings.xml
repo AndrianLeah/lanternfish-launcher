@@ -5,9 +5,12 @@
     <string name="home_add_card">Dodaj aplikację</string>
     <string name="home_empty_hint">Dodaj aplikacje, których używasz najczęściej: znajdziesz je tutaj, w wybranej przez siebie kolejności.</string>
     <string name="home_menu_move">Przenieś</string>
+    <string name="home_menu_size">Rozmiar: %1$s</string>
+    <string name="home_size_large">Duży</string>
+    <string name="home_size_wide">Szeroki</string>
+    <string name="home_size_small">Mały</string>
     <string name="home_menu_remove">Usuń z ekranu głównego</string>
     <string name="home_menu_info">Informacje o aplikacji</string>
     <!-- Quoted so that the runs of spaces around the dots are kept. -->
     <string name="home_move_hint">"← → przenieś   ·   OK zatwierdź   ·   Wstecz anuluj"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ przenieś   ·   OK zatwierdź   ·   Wstecz anuluj"</string>
 </resources>

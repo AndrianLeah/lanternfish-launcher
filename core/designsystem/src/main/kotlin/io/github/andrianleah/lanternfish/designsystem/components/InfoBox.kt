@@ -21,9 +21,9 @@ import io.github.andrianleah.lanternfish.designsystem.LauncherType
 fun InfoBox(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .width(1080.dp)
-            .background(LauncherColors.SurfaceContainer, RoundedCornerShape(24.dp))
-            .padding(horizontal = 28.dp, vertical = 22.dp),
+            .width(SettingRowWidth)
+            .background(LauncherColors.Tile, RoundedCornerShape(44.dp))
+            .padding(horizontal = 36.dp, vertical = 26.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

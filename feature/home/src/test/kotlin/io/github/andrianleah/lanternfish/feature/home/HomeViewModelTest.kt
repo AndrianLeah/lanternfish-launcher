@@ -1,10 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import io.github.andrianleah.lanternfish.core.color.Hue
+import io.github.andrianleah.lanternfish.designsystem.AppTones
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import io.github.andrianleah.lanternfish.core.color.AppPalette
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.BrandColors
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
@@ -23,8 +24,6 @@ import io.github.andrianleah.lanternfish.core.testing.testApp
 import io.github.andrianleah.lanternfish.core.update.Release
 import io.github.andrianleah.lanternfish.core.update.UpdateState
 import io.github.andrianleah.lanternfish.core.update.Version
-import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
-import io.github.andrianleah.lanternfish.designsystem.toColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -154,10 +153,10 @@ class HomeViewModelTest {
         val vm = start(listOf(A, B, C))
 
         assertEquals(red, vm.card(A).brand)
-        assertEquals(AppPalette.from(red).toColors(), vm.card(A).colors)
+        assertEquals(AppTones(Hue.of(red)), vm.card(A).tones)
         for (pkg in listOf(B, C)) {
             assertNull(vm.card(pkg).brand)
-            assertEquals(NeutralAppColors, vm.card(pkg).colors)
+            assertEquals(AppTones.Grey, vm.card(pkg).tones)
         }
     }
 

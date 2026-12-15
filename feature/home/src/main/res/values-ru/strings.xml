@@ -5,9 +5,12 @@
     <string name="home_add_card">Добавить приложение</string>
     <string name="home_empty_hint">Добавьте приложения, которыми пользуетесь чаще всего: они будут здесь, в удобном вам порядке.</string>
     <string name="home_menu_move">Переместить</string>
+    <string name="home_menu_size">Размер: %1$s</string>
+    <string name="home_size_large">Большой</string>
+    <string name="home_size_wide">Широкий</string>
+    <string name="home_size_small">Маленький</string>
     <string name="home_menu_remove">Убрать с главного экрана</string>
     <string name="home_menu_info">Сведения о приложении</string>
     <!-- Quoted so that the runs of spaces around the dots are kept. -->
     <string name="home_move_hint">"← → переместить   ·   OK подтвердить   ·   Назад отменить"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ переместить   ·   OK подтвердить   ·   Назад отменить"</string>
 </resources>

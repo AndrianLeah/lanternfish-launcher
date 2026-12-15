@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import org.junit.Before
+import io.github.andrianleah.lanternfish.core.testing.stillAnimations
 import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
@@ -26,6 +28,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(qualifiers = "w960dp-h540dp-xhdpi", application = HiltTestApplication::class)
 class ScreensaverActivityTest {
     @get:Rule val hilt = HiltAndroidRule(this)
+
+    @Before fun still() = ApplicationProvider.getApplicationContext<Context>().stillAnimations()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 

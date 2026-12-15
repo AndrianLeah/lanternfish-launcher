@@ -11,6 +11,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
+import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.data.AppActions
 import io.github.andrianleah.lanternfish.core.data.AppIcons
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
@@ -19,6 +20,7 @@ import io.github.andrianleah.lanternfish.core.data.DeviceInfo
 import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.data.InstalledApps
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
+import io.github.andrianleah.lanternfish.core.data.PhotoThumbnails
 import io.github.andrianleah.lanternfish.core.data.Photos
 import io.github.andrianleah.lanternfish.core.data.StoredSettings
 import io.github.andrianleah.lanternfish.core.data.SystemScreensaver
@@ -95,11 +97,14 @@ class MainActivityResumeTest {
     @BindValue @JvmField val appIcons: AppIcons = FakeAppIcons()
     @BindValue @JvmField val photos: Photos = FakePhotos()
     @BindValue @JvmField val decoder: PhotoDecoder = PhotoDecoder { null }
+    @BindValue @JvmField val thumbnails: PhotoThumbnails = PhotoThumbnails { null }
     @BindValue @JvmField val screensaver: SystemScreensaver = FakeSystemScreensaver()
     @BindValue @JvmField val deviceInfo: DeviceInfo = FakeDeviceInfo()
 
     @BindValue @JvmField
-    val settingsStore: SettingsStore = inMemorySettingsStore(LauncherSettings(allAppsOrder = AllAppsOrder.RECENT))
+    val settingsStore: SettingsStore =
+        // On black: an animated background draws forever, and the looper would never be idle.
+        inMemorySettingsStore(LauncherSettings(allAppsOrder = AllAppsOrder.RECENT, background = Background.BLACK))
 
     @Inject lateinit var homeAppsStore: HomeAppsStore
     @Inject lateinit var catalogStore: CatalogStore

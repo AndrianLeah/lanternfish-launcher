@@ -9,8 +9,9 @@ import javax.inject.Inject
 /**
  * The system's "start the screensaver after" delay. Android TV's Screen saver → When to start
  * writes [Settings.System.SCREEN_OFF_TIMEOUT] in ms and nothing else (checked on the Android 11 TV
- * emulator). Writing needs WRITE_SETTINGS, granted from the PC with `adb shell appops`. Every call
- * goes through Binder: call them off the main thread.
+ * emulator). Writing needs WRITE_SETTINGS, which Android TV has no screen for, so without it the settings open Android's own: only `adb shell appops set
+ * io.github.andrianleah.lanternfish WRITE_SETTINGS allow` grants it. Every call goes through Binder: call them off the
+ * main thread.
  */
 class ScreensaverSystemSettings @Inject constructor(@ApplicationContext context: Context) : SystemScreensaver {
     private val context = context.applicationContext

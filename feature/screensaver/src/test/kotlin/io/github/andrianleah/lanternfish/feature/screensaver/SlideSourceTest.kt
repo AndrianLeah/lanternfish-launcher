@@ -97,4 +97,56 @@ class SlideSourceTest {
         assertNull(source.next())
         assertEquals(3, decoded.size)
     }
+
+    private fun portrait(id: Long) = Photo(id, "content://media/external/images/media/$id", 1080, 1920, null)
+
+    private fun album(photos: List<Photo>, seed: Int = 1) = AlbumSource(photos, PhotoOrder.RANDOM, decoder, Random(seed))
+
+    private suspend fun AlbumSource.nextPhotos() = next()!!.photos.map { it.photo }
+
+    /** The wide frame has a landscape photo and the tall one a portrait, while there are some that have not been seen. */
+    @Test
+    fun theAlbumPutsEachPhotoWhereItFits() = runTest {
+        val album = album((1L..6L).map(::landscape) + (7L..10L).map(::portrait))
+        repeat(3) {
+            val now = album.nextPhotos()
+            assertFalse(now[AlbumFrame.WIDE.ordinal].isPortrait)
+            assertTrue(now[AlbumFrame.TALL.ordinal].isPortrait)
+        }
+    }
+
+    /** No photo stays from one screen to the next, nor is twice on one, whatever the folder has in it. */
+    @Test
+    fun theAlbumNeverShowsAPhotoTwiceInARow() = runTest {
+        for (seed in 1..20) for (landscapes in 0..9) for (portraits in 0..9) {
+            if (landscapes + portraits < 6) continue
+            val album = album((1L..landscapes).map(::landscape) + (101L..100L + portraits).map(::portrait), seed)
+            var before = emptyList<Photo>()
+            repeat(12) {
+                val now = album.nextPhotos()
+                assertEquals("$landscapes and $portraits", 3, now.toSet().size)
+                assertTrue("$landscapes and $portraits", now.none { it in before })
+                before = now
+            }
+        }
+    }
+
+    /** All of a folder's photos show before one comes back. */
+    @Test
+    fun theAlbumGoesThroughTheWholeFolder() = runTest {
+        val photos = (1L..7L).map(::landscape) + (8L..12L).map(::portrait)
+        val album = album(photos)
+        repeat(3) { assertEquals(photos.toSet(), List(4) { album.nextPhotos() }.flatten().toSet()) }
+    }
+
+    /** Photos of one kind only, or a single one: every frame has something all the same. */
+    @Test
+    fun theAlbumFillsItsFramesWithWhatThereIs() = runTest {
+        for (few in listOf(listOf(landscape(1)), listOf(portrait(1), portrait(2)))) {
+            val album = album(few)
+            repeat(5) { assertEquals(3, album.next()!!.photos.size) }
+        }
+        broken += landscape(1).uri
+        assertNull(album(listOf(landscape(1))).next())
+    }
 }

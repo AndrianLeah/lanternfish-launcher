@@ -12,40 +12,51 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.R
-import io.github.andrianleah.lanternfish.designsystem.SwitchColors
 
 /** A display-only switch: the row around it handles the click. */
 @Composable
 fun LauncherSwitch(checked: Boolean, focused: Boolean, modifier: Modifier = Modifier) {
-    val fade = tween<androidx.compose.ui.graphics.Color>(LauncherMotion.COLOR_FADE_MS)
+    val tones = LocalTones.current ?: AppTones.Own
+    val fade = tween<Color>(LauncherMotion.COLOR_FADE_MS)
     val track by animateColorAsState(
-        if (checked) SwitchColors.onTrack(focused) else SwitchColors.offTrack(focused),
+        when {
+            checked -> if (focused) tones.ink else tones.solid
+            focused -> tones.solidShape
+            else -> LauncherColors.TileShape
+        },
         fade,
         label = "track",
     )
     val thumb by animateColorAsState(
-        if (checked) SwitchColors.onThumb(focused) else SwitchColors.offThumb(focused),
+        when {
+            checked -> if (focused) tones.onLabel else tones.ink
+            focused -> tones.label
+            else -> LauncherColors.ContentSecondary
+        },
         fade,
         label = "thumb",
     )
-    val thumbSize by animateDpAsState(if (checked) 28.dp else 20.dp, LauncherMotion.spring(), label = "thumbSize")
-    val thumbX by animateDpAsState(if (checked) 28.dp else 8.dp, LauncherMotion.spring(), label = "thumbX")
+    val thumbSize by animateDpAsState(if (checked) 48.dp else 36.dp, LauncherMotion.swell(), label = "thumbSize")
+    val thumbX by animateDpAsState(if (checked) 50.dp else 13.dp, LauncherMotion.spring(), label = "thumbX")
     val state = stringResource(if (checked) R.string.switch_on else R.string.switch_off)
     Box(
         modifier
             .semantics { stateDescription = state }
-            .size(60.dp, 36.dp)
-            .background(track, RoundedCornerShape(18.dp)),
+            .size(106.dp, 62.dp)
+            .background(track, RoundedCornerShape(31.dp)),
     ) {
         Box(
             Modifier
-                .offset(thumbX, (36.dp - thumbSize) / 2)
+                .offset(thumbX, (62.dp - thumbSize) / 2)
                 .size(thumbSize)
                 .background(thumb, CircleShape),
         )

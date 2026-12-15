@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.background
 
+import io.github.andrianleah.lanternfish.designsystem.components.ShapeTable
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -47,13 +48,15 @@ class BackgroundLayerTest {
         fun read(name: String) = assets.open("shaders/$name").bufferedReader().use { it.readText() }
 
         val frags = assets.list("shaders").orEmpty().filter { it.endsWith(".frag") }
-        val drawn = Background.entries.filter { it != Background.BLACK }
+        val drawn = Background.entries.filter { it.isAnimated }
         assertEquals(drawn.map { BackgroundRenderer.shaderFile(it) }.toSet(), frags.toSet())
         for (name in frags) {
             val text = read(name)
             assertTrue("$name has no main", "void main" in text)
-            assertTrue("$name ignores uGain", "uGain" in text)
+            assertTrue("$name ignores uGain", "uGain" in text || "strength()" in text)
         }
+        // The shaders count the shapes themselves, and their texture has a row for each.
+        assertTrue("const float SHAPES = ${ShapeTable.count}.0;" in read(BackgroundRenderer.SHAPES_FILE))
         assertTrue("common.glsl lacks uGain", "uniform float uGain;" in read(BackgroundRenderer.COMMON_FILE))
     }
 }

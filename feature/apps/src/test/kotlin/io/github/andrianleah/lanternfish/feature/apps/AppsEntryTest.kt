@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.apps
 
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,7 +72,7 @@ class AppsEntryTest {
         scope.cancel()
     }
 
-    private fun show(screen: Screen, home: List<String> = emptyList()) {
+    private fun show(screen: Screen, home: List<String> = emptyList(), tiles: Boolean = true) {
         runBlocking { settingsStore.update { it.copy(homeApps = home) } }
         val catalogStore = CatalogStore(
             settingsStore, installedApps, FakeAppIcons(), FakeUsageStatsSource(), "launcher", scope, Dispatchers.Main.immediate,
@@ -83,7 +85,7 @@ class AppsEntryTest {
         navigator.screen.value = screen
         rule.setContent { LauncherTheme { AppsRoute(screen, vm, navigator) } }
         // The first catalogue: the grid has its first tile.
-        rule.waitUntil(timeoutMillis = 5_000) {
+        if (tiles) rule.waitUntil(timeoutMillis = 5_000) {
             rule.onAllNodesWithTagCount(AppsTags.tile(A)) > 0 || rule.onAllNodesWithTagCount(AppsTags.tile(B)) > 0
         }
         rule.waitForIdle()
@@ -103,6 +105,19 @@ class AppsEntryTest {
         assertTrue(entry.handles(Screen.AllApps))
         assertTrue(entry.handles(Screen.AddToHome))
         for (screen in listOf(Screen.Home, Screen.Settings(SettingsSection.HOME))) assertFalse(entry.handles(screen))
+    }
+
+    /** With every app on the home there is nothing to add: the screen says so, and Back still works with nothing in focus. */
+    @Test
+    fun addToHomeSaysWhenEveryAppIsThere() {
+        show(Screen.AddToHome, home = listOf(A, B), tiles = false)
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodes(hasText("Every app is already on your home screen.")).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onAllNodes(hasText("not on home yet", substring = true)).assertCountEquals(0)
+        rule.pressBackKey()
+        assertEquals(Screen.Home, navigator.screen.value)
+        assertEquals(HomeFocus.AddCard, navigator.homeFocus.value)
     }
 
     /** The top of the tile for [pkg] in the root, or null while it is not composed. */

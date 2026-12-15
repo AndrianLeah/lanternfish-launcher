@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the system shows while the launcher's process starts: StartScreen without its light, in the same place. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/black" />
+    <item
+        android:width="102.4dp"
+        android:height="102.4dp"
+        android:drawable="@drawable/ic_start"
+        android:gravity="center" />
+</layer-list>

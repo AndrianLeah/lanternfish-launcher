@@ -10,7 +10,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-/** [UsageStatsSource] from the system's usage stats, which need usage access granted from the PC. */
+/** [UsageStatsSource] from the system's usage stats, which need usage access: the user gives it in Android's settings. */
 class UsageRepository @Inject constructor(@ApplicationContext private val context: Context) : UsageStatsSource {
     override suspend fun lastUsed(): Map<String, Long> = withContext(Dispatchers.IO) {
         if (!hasAccess()) return@withContext emptyMap()
@@ -25,7 +25,7 @@ class UsageRepository @Inject constructor(@ApplicationContext private val contex
         }
     }
 
-    private fun hasAccess(): Boolean = try {
+    override fun hasAccess(): Boolean = try {
         val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         ops.unsafeCheckOpNoThrow(
             AppOpsManager.OPSTR_GET_USAGE_STATS,

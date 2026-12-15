@@ -52,22 +52,4 @@ class LauncherThemeTest {
         rule.waitForIdle()
         assertEquals(IntSize(50, 50), rule.onNodeWithTag("box").fetchSemanticsNode().size)
     }
-
-    // Robolectric's text layout ignores line-height spans (a 200sp line height still measures
-    // as the font's natural 125 px), so the resolved line height is read from the layout input.
-    @Test
-    fun clockLineHeightIs104() {
-        var lineHeightPx = 0f
-        rule.setContent {
-            LauncherTheme {
-                Text(
-                    "21:47",
-                    style = LauncherType.Clock,
-                    onTextLayout = { lineHeightPx = with(it.layoutInput.density) { it.layoutInput.style.lineHeight.toPx() } },
-                )
-            }
-        }
-        rule.waitForIdle()
-        assertEquals(104f, lineHeightPx, 1f)
-    }
 }

@@ -19,6 +19,8 @@ import io.github.andrianleah.lanternfish.core.data.ImageDecoderPhotoDecoder
 import io.github.andrianleah.lanternfish.core.data.InstalledApps
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.data.PhotoRepository
+import io.github.andrianleah.lanternfish.core.data.PhotoThumbnails
+import io.github.andrianleah.lanternfish.core.data.SystemPhotoThumbnails
 import io.github.andrianleah.lanternfish.core.data.Photos
 import io.github.andrianleah.lanternfish.core.data.ScreensaverSystemSettings
 import io.github.andrianleah.lanternfish.core.data.StoredSettings
@@ -49,6 +51,8 @@ abstract class DataModule {
     @Binds abstract fun photos(impl: PhotoRepository): Photos
 
     @Binds abstract fun photoDecoder(impl: ImageDecoderPhotoDecoder): PhotoDecoder
+
+    @Binds abstract fun photoThumbnails(impl: SystemPhotoThumbnails): PhotoThumbnails
 
     @Binds abstract fun systemScreensaver(impl: ScreensaverSystemSettings): SystemScreensaver
 

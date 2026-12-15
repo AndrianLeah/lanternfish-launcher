@@ -42,16 +42,21 @@ class SettingsStoreTest {
         val all = LauncherSettings(
             homeApps = listOf("b.app", "a.app"),
             showLastUsed = false,
-            homeLayout = HomeLayout.GRID,
-            gridColumns = 8,
+            homeStyle = HomeStyle.BOARD,
+            tileSizes = mapOf("a.app" to TileSize.WIDE, "b.app" to TileSize.SMALL),
             clock = ClockFormat.H12,
             allAppsOrder = AllAppsOrder.RECENT,
             showSystemApps = true,
             background = Background.MATRIX,
             intensity = Intensity.HIGH,
             tintFromApp = false,
+            backgroundFolder = "DCIM/Camera/",
+            backgroundPhotoMinutes = ONE_PHOTO,
+            backgroundPhoto = "lago.jpg",
             iconPack = "pack.x",
             missingIcon = MissingIcon.APP_ICON,
+            photoFolder = "Pictures/Trips/",
+            screensaverStyle = ScreensaverStyle.ALBUM,
             photoSeconds = 60,
             photoOrder = PhotoOrder.OLDEST,
             portraits = PortraitMode.SINGLE,
@@ -75,13 +80,33 @@ class SettingsStoreTest {
         assertNull(SettingsStore(broken).read())
     }
 
+    /** A size this version does not know, or a line that is no size at all, is an app the user has not chosen one for. */
     @Test
-    fun columnsOutsideTheRangeFallBack() = runTest {
+    fun unknownTileSizesAreLeftOut() = runTest {
         val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
-        ds.edit { it[intPreferencesKey("grid_columns")] = 12 }
-        assertEquals(6, SettingsStore(ds).settings.first().gridColumns)
-        SettingsStore(ds).update { it.copy(gridColumns = 2) }
-        assertEquals(3, ds.data.first()[intPreferencesKey("grid_columns")])
+        ds.edit { it[stringPreferencesKey("tile_sizes")] = "a.app=LARGE\nb.app=HUGE\nnothing" }
+        assertEquals(mapOf("a.app" to TileSize.LARGE), SettingsStore(ds).settings.first().tileSizes)
+    }
+
+    /** The row and the grid of 0.2.0 are gone: a home that had either has the stage, as a new one. What they stored goes with the next write. */
+    @Test
+    fun theOldLayoutBecomesTheStage() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        val old = stringPreferencesKey("home_layout")
+        ds.edit { it[old] = "GRID" }
+        val store = SettingsStore(ds)
+        assertEquals(HomeStyle.STAGE, store.settings.first().homeStyle)
+        store.update { it.copy(showLastUsed = false) }
+        assertEquals(null, ds.data.first()[old])
+    }
+
+    /** A background is only for the blocks: the other styles fill the screen, and the choice waits for them to go. */
+    @Test
+    fun onlyTheBlocksHaveABackground() {
+        val blocks = LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.AURORA)
+        assertEquals(Background.AURORA, blocks.homeBackground)
+        assertEquals(Background.BLACK, blocks.copy(homeStyle = HomeStyle.STAGE).homeBackground)
+        assertEquals(Background.BLACK, blocks.copy(homeStyle = HomeStyle.BOARD).homeBackground)
     }
 
     @Test
@@ -156,6 +181,16 @@ class SettingsStoreTest {
     fun unknownEnumFallsBack() = runTest {
         val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
         ds.edit { it[stringPreferencesKey("background")] = "PLASMA" }
+        assertEquals(Background.MOSAIC, SettingsStore(ds).settings.first().background)
+    }
+
+    /** The first time the launcher opens it has Mosaic; a background chosen before that was the default stays. */
+    @Test
+    fun theFirstBackgroundIsMosaicAndAChosenBlackStays() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        assertEquals(Background.MOSAIC, SettingsStore(ds).settings.first().background)
+        ds.edit { it[stringPreferencesKey("background")] = "BLACK" }
+        SettingsStore(ds).update { it.copy(homeApps = listOf("a.app")) }
         assertEquals(Background.BLACK, SettingsStore(ds).settings.first().background)
     }
 

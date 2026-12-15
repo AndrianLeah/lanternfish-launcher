@@ -1,5 +1,9 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import org.junit.Before
+import androidx.test.core.app.ApplicationProvider
+import android.content.Context
+import io.github.andrianleah.lanternfish.core.testing.stillAnimations
 import android.app.Activity
 import android.os.Looper
 import android.service.dreams.DreamService
@@ -41,9 +45,11 @@ import java.time.Duration
 class PhotoDreamServiceTest {
     @get:Rule val hilt = HiltAndroidRule(this)
 
+    @Before fun still() = ApplicationProvider.getApplicationContext<Context>().stillAnimations()
+
     private fun landscape(id: Long) = Photo(id, "content://media/external/images/media/$id", 1920, 1080, null)
 
-    /** One photo MediaStore lists, and one pushed from the PC that it does not list yet. */
+    /** One photo MediaStore lists, and one just copied to the device that it does not list yet. */
     private val fakePhotos = FakePhotos(indexed = listOf(landscape(1)), pending = listOf(landscape(2)))
     private val decoded = mutableListOf<String>()
 
@@ -58,7 +64,7 @@ class PhotoDreamServiceTest {
 
     /** No night clock: the slideshow runs at whatever hour the test does. */
     @BindValue @JvmField
-    val settingsStore: SettingsStore = inMemorySettingsStore(LauncherSettings(nightClockOnly = false))
+    val settingsStore: SettingsStore = inMemorySettingsStore(LauncherSettings(photoFolder = FakePhotos.FOLDER, nightClockOnly = false))
 
     private var host: ActivityController<Activity>? = null
     private var dream: PhotoDreamService? = null
@@ -75,6 +81,15 @@ class PhotoDreamServiceTest {
         dream.onDreamingStarted()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         return dream
+    }
+
+    /** Lets the dream go on until [done]: the settings and a photo's colour are read on other threads, in their own time. */
+    private fun until(done: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!done() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
+        }
     }
 
     /** Ends the dream as the system does, and its window with it, so that no slideshow work outlives the test. */
@@ -94,6 +109,7 @@ class PhotoDreamServiceTest {
         assertSame(decoder, dream.decoder)
         assertSame(settingsStore, dream.settingsStore)
         // The slideshow draws from them: both photos decoded, the one on screen and the next.
+        until { decoded.size >= 2 }
         assertEquals(setOf(landscape(1).uri, landscape(2).uri), decoded.toSet())
     }
 
@@ -113,10 +129,11 @@ class PhotoDreamServiceTest {
     }
 
     @Test
-    fun freshPhotosUsedAtStart() {
+    fun theChosenFolderIsReadAtStart() {
         startDream()
-        assertEquals(1, fakePhotos.freshPhotosCalls)
-        // The pushed photo was scanned, once.
-        assertEquals(1, fakePhotos.rescans)
+        until { fakePhotos.reads.isNotEmpty() }
+        assertEquals(listOf(FakePhotos.FOLDER), fakePhotos.reads)
+        // The photo just copied there was scanned, once.
+        assertEquals(1, fakePhotos.scans)
     }
 }

@@ -12,6 +12,7 @@
 
     <!-- 홈에 추가 -->
     <string name="apps_add_title">홈에 추가</string>
+    <string name="apps_add_none">모든 앱이 이미 홈에 있어요.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="other">홈에 아직 없는 앱 %d개 · OK로 추가</item>
     </plurals>

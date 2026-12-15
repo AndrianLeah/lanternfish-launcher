@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,47 +19,60 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
-import io.github.andrianleah.lanternfish.core.settings.HomeLayout
-import io.github.andrianleah.lanternfish.designsystem.Dimens
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import io.github.andrianleah.lanternfish.core.settings.TileSize
+import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.components.BlockAdd
+import io.github.andrianleah.lanternfish.designsystem.components.BlockCard
 import io.github.andrianleah.lanternfish.designsystem.components.Clock
+import io.github.andrianleah.lanternfish.designsystem.overBackground
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 
+/** How the home looks: its [style], and the [sizes] the user gave to the board's tiles. */
+data class HomeLook(val style: HomeStyle = HomeStyle.STAGE, val sizes: Map<String, TileSize> = emptyMap())
+
+/** What the home's apps and buttons do. */
+internal class HomeActions(
+    val launch: (String) -> Unit,
+    val add: () -> Unit,
+    val allApps: () -> Unit,
+    val settings: () -> Unit,
+    val move: (from: Int, to: Int) -> Unit,
+    val remove: (String) -> Unit,
+    val appInfo: (String) -> Unit,
+    val resize: (String, TileSize) -> Unit,
+)
+
 /**
- * The home: clock, toolbar and the home apps closed by the Add card, as a row of cards or, with [layout] GRID, a grid
- * of [columns] tiles two rows tall. The current card stays open while focus is in the toolbar or in the card's menu. [onFocusChanged] reports
- * the current card (null for the Add card) with its centre in root pixels, when it changes and
+ * The home in its [look]: the clock, the launcher's own buttons and the home apps closed by the Add tile. The focused
+ * app is open; with focus on the launcher's buttons every app is at rest. With an [entrance], the home comes in.
+ * [onFocusChanged] reports the current card (null for the Add card) with its centre in root pixels, when it changes and
  * while that centre moves.
  */
 @Composable
-fun HomeScreen(
+internal fun HomeScreen(
     cards: List<HomeCard>,
     time: String,
     date: String,
     h24: Boolean,
     initialFocus: HomeFocus,
     homeSignal: Int,
-    onLaunch: (String) -> Unit,
-    onAdd: () -> Unit,
-    onAllApps: () -> Unit,
-    onSettings: () -> Unit,
-    onMove: (from: Int, to: Int) -> Unit,
-    onRemove: (String) -> Unit,
-    onAppInfo: (String) -> Unit,
+    actions: HomeActions,
     onFocusChanged: (HomeCard?, centre: Offset?) -> Unit,
-    layout: HomeLayout = HomeLayout.ROW,
-    columns: Int = 6,
+    look: HomeLook = HomeLook(),
     updateAvailable: Boolean = false,
+    entrance: Entrance? = null,
 ) {
     val keys = cards.map { it.packageName }
     val state = rememberHomeState(initialFocus, homeSignal, keys)
-    val grid = layout == HomeLayout.GRID
-    state.columns = if (grid) columns else 0
+    state.board = look.style == HomeStyle.BOARD
     val byKey = cards.associateBy { it.packageName }
     val shown = state.order(keys).mapNotNull { byKey[it] }
     val shownKeys by rememberUpdatedState(shown.map { it.packageName })
@@ -95,44 +109,19 @@ fun HomeScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .onPreviewKeyEvent { state.onKey(it, onMove) },
+            .onPreviewKeyEvent { state.onKey(it, actions.move) },
     ) {
-        Clock(time, date, Modifier.padding(start = 116.dp, top = 84.dp))
-
-        HomeToolbar(
-            state = state,
-            onAllApps = onAllApps,
-            onSettings = onSettings,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 96.dp, end = 116.dp),
-            updateAvailable = updateAvailable,
-        )
-
-        if (cards.isEmpty()) {
-            Text(
-                text = stringResource(R.string.home_empty_hint),
-                style = LauncherType.Secondary,
-                color = LauncherColors.ContentSecondary,
-                modifier = Modifier.padding(start = Dimens.Margin, top = if (grid) GridTop - 52.dp else 500.dp),
-            )
-        }
-
-        if (grid) HomeGrid(state, shown, columns, onLaunch, onAdd) else HomeRow(state, shown, h24, onLaunch, onAdd)
-
-        if (state.move != null) {
-            Text(
-                text = stringResource(if (grid) R.string.home_move_hint_grid else R.string.home_move_hint),
-                style = LauncherType.Secondary,
-                color = LauncherColors.ContentSecondary,
-                modifier = Modifier.padding(start = Dimens.Margin, top = 970.dp),
-            )
+        when (look.style) {
+            HomeStyle.BLOCKS -> BlocksHome(state, shown, time, date, h24, actions, updateAvailable, entrance)
+            HomeStyle.STAGE -> StageHome(state, shown, time, date, h24, actions, updateAvailable, entrance)
+            HomeStyle.BOARD -> BoardHome(state, shown, look.sizes, time, date, actions, updateAvailable, entrance)
         }
 
         val menuCard = state.menuFor?.let { byKey[it] }
         val anchor = state.menuFor?.let { state.bounds[it] }
         if (menuCard != null && anchor != null) {
             val key = menuCard.packageName
+            val size = if (look.style == HomeStyle.BOARD) shownKeys.indexOf(key).let { look.plan(shownKeys).sizes.getOrNull(it) } else null
             HomeMenuOverlay(anchor) {
                 HomeMenu(
                     card = menuCard,
@@ -142,13 +131,15 @@ fun HomeScreen(
                     },
                     onRemove = {
                         state.closeMenuToRemove(key, shownKeys)
-                        onRemove(key)
+                        actions.remove(key)
                     },
                     onInfo = {
                         state.closeMenu(key)
-                        onAppInfo(key)
+                        actions.appInfo(key)
                     },
                     onDismiss = { state.closeMenu(key) },
+                    size = size,
+                    onSize = { actions.resize(key, it) },
                     modifier = Modifier
                         .testTag(HomeTags.MENU)
                         .onFocusChanged { if (it.hasFocus) state.area = Area.MENU },
@@ -156,4 +147,58 @@ fun HomeScreen(
             }
         }
     }
+}
+
+/** The blocks: the clock over a row of cards, each in its app's colour, on whatever background the user chose. */
+@Composable
+private fun BlocksHome(
+    state: HomeState,
+    shown: List<HomeCard>,
+    time: String,
+    date: String,
+    h24: Boolean,
+    actions: HomeActions,
+    updateAvailable: Boolean,
+    entrance: Entrance?,
+) {
+    Box(Modifier.fillMaxSize()) {
+        val frame = entrance?.frame() ?: Modifier
+        Clock(time, date, frame.padding(start = HomeMargin, top = 70.dp))
+        HomeToolbar(state, actions.allApps, actions.settings, frame.align(Alignment.TopEnd).padding(top = 84.dp, end = HomeMargin), updateAvailable)
+        if (shown.isEmpty()) HomeHint(R.string.home_empty_hint, top = 500.dp)
+        val text = rememberLocalizedText()
+        HomeRow(
+            state = state,
+            shown = shown,
+            look = RowLook.Blocks,
+            entrance = entrance,
+            add = { BlockAdd(stringResource(R.string.home_add_card), actions.add, it) },
+        ) { card, modifier ->
+            val key = card.packageName
+            BlockCard(
+                name = card.label,
+                lastUsed = card.lastUsed?.let { used -> text.lastUsed(used, h24).replaceFirstChar { it.titlecase(text.locale) } },
+                icon = card.icon,
+                tones = card.tones,
+                open = state.open == key,
+                moving = state.move?.packageName == key,
+                onClick = { actions.launch(key) },
+                onLongClick = { state.openMenu(key) },
+                shapeKey = key,
+                modifier = modifier,
+            )
+        }
+        if (state.move != null) HomeHint(R.string.home_move_hint, top = 1010.dp)
+    }
+}
+
+/** A line of help on the home. */
+@Composable
+internal fun HomeHint(text: Int, top: Dp, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(text),
+        style = LauncherType.Secondary.overBackground(),
+        color = LauncherColors.ContentToolbar,
+        modifier = modifier.padding(start = HomeMargin + 8.dp, top = top).widthIn(max = 1400.dp),
+    )
 }

@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.background
 
+import io.github.andrianleah.lanternfish.designsystem.components.ShapeTable
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -8,8 +9,9 @@ import android.view.Choreographer
 import io.github.andrianleah.lanternfish.core.settings.Background
 
 /**
- * The GL surface of one background, drawn at 960 × 540 and stretched to the screen. It starts
- * paused and hidden; while running it draws a frame on every second vsync (30 fps). Its surface
+ * The GL surface of one background. The scenes are drawn at 960 × 540 and stretched to the screen; the shapes have crisp
+ * edges, and are drawn as large as a TV's interface is. It starts paused and hidden; while running it draws a frame on
+ * every second vsync (30 fps), and on every one while a shape turns into another. Its surface
  * lies under the window, so it shows only where the views above it are transparent.
  */
 @SuppressLint("ViewConstructor")
@@ -27,7 +29,7 @@ class BackgroundView(context: Context, kind: Background) : GLSurfaceView(context
         private var skip = false
 
         override fun doFrame(frameTimeNanos: Long) {
-            if (!skip) requestRender()
+            if (!skip || renderer.changing) requestRender()
             skip = !skip
             choreographer.postFrameCallback(this)
         }
@@ -36,7 +38,8 @@ class BackgroundView(context: Context, kind: Background) : GLSurfaceView(context
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 0, 0, 0)
-        holder.setFixedSize(RENDER_WIDTH, RENDER_HEIGHT)
+        val scale = if (kind.hasShapes) 2 else 1
+        holder.setFixedSize(RENDER_WIDTH * scale, RENDER_HEIGHT * scale)
         // Back on the home, the shaders need no new compile.
         preserveEGLContextOnPause = true
         setRenderer(renderer)
@@ -60,11 +63,13 @@ class BackgroundView(context: Context, kind: Background) : GLSurfaceView(context
         }
     }
 
-    /** What has focus; a change to another non-null key restarts the ripple. */
+    /** What has focus: the app's package. A change to another non-null key restarts the ripple and changes the shape. */
     fun setFocusKey(key: Any?) {
         if (key == focusKey) return
         focusKey = key
-        if (key != null) renderer.restartPulse()
+        if (key == null) return
+        renderer.restartPulse()
+        renderer.setShape(ShapeTable.indexFor(key.toString()))
     }
 
     override fun onAttachedToWindow() {

@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.core.data
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -20,7 +21,7 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
     override fun launchPackage(pkg: String): Boolean = launch(pkg)
 
     override fun openAppInfo(pkg: String) {
-        start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))
+        startAlone(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))
     }
 
     override fun uninstall(pkg: String) {
@@ -31,10 +32,27 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
         start(Intent(Settings.ACTION_SETTINGS))
     }
 
+    override fun openUsageAccess() {
+        startAlone(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) || start(Intent(Settings.ACTION_SETTINGS))
+    }
+
+    /**
+     * Android TV's screen by its name, as the standard action opens nothing there (Android 11), or a stub that only
+     * says no app can do it; then that action, then the settings.
+     */
+    override fun openScreensaverSettings() {
+        startAlone(Intent().setComponent(TV_SCREENSAVER_SETTINGS)) ||
+            startAlone(Intent(Settings.ACTION_DREAM_SETTINGS)) ||
+            start(Intent(Settings.ACTION_SETTINGS))
+    }
+
     /** Sends [ACTION_START_SCREENSAVER] to the launcher itself: the activity that answers it lives elsewhere. */
     override fun startScreensaver() {
         start(Intent(ACTION_START_SCREENSAVER).setPackage(context.packageName))
     }
+
+    /** One of Android's settings screens, with no other of them under it: Back returns to the launcher. */
+    private fun startAlone(intent: Intent): Boolean = start(intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
 
     /** False when nothing handles [intent], or the activity is not exported or needs a permission we lack. */
     private fun start(intent: Intent): Boolean = try {
@@ -49,5 +67,8 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
     companion object {
         /** Start now: answered by the launcher's screensaver activity, and kept inside the launcher by its package. */
         const val ACTION_START_SCREENSAVER = "io.github.andrianleah.lanternfish.action.START_SCREENSAVER"
+
+        private val TV_SCREENSAVER_SETTINGS =
+            ComponentName("com.android.tv.settings", "com.android.tv.settings.device.display.daydream.DaydreamActivity")
     }
 }

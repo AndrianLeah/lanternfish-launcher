@@ -1,5 +1,9 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import androidx.compose.ui.test.assertIsNotDisplayed
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import io.github.andrianleah.lanternfish.core.settings.AllAppsOrder
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -29,7 +33,6 @@ import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
-import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.update.Release
 import io.github.andrianleah.lanternfish.core.update.UpdateState
@@ -63,7 +66,8 @@ class SettingsScreenTest {
     @Before fun noTouch() = InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
 
     private var section by mutableStateOf(SettingsSection.HOME)
-    private var settings by mutableStateOf(LauncherSettings())
+    /** With the style that has every section. */
+    private var settings by mutableStateOf(LauncherSettings(homeStyle = HomeStyle.BLOCKS))
     private var packs by mutableStateOf(emptyList<Pair<String, String>>())
     private var signal by mutableIntStateOf(0)
     private val sections = mutableListOf<SettingsSection>()
@@ -71,6 +75,8 @@ class SettingsScreenTest {
     private var deviceSettingsCalls = 0
     private var packOpens = 0
     private var backs = 0
+    private var usageAccess = true
+    private var usageAsked = 0
     private var update: UpdateState by mutableStateOf(UpdateState.NotChecked)
     private var packUpdate: String? by mutableStateOf(null)
     private val updateCalls = mutableListOf<String>()
@@ -106,6 +112,7 @@ class SettingsScreenTest {
                         homeCount = 5,
                         update = update,
                         packUpdate = packUpdate,
+                        usageAccess = usageAccess,
                     ),
                     homeSignal = signal,
                     onSection = {
@@ -120,13 +127,14 @@ class SettingsScreenTest {
                     onOpenPack = { packOpens++ },
                     updateActions = updateActions,
                     onBack = { backs++ },
+                    onAllowUsage = { usageAsked++ },
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, PhotoFolder.Ready(3), 600_000L, canWriteSystem = true),
+                            state = ScreensaverSectionState(settings, PhotoFolder.Ready(3), emptyList(), 600_000L, canWriteSystem = true),
                             onUpdate = { transform -> settings = transform(settings) },
                             onRequestPermission = {},
-                            onRescan = {},
                             onSetDelay = {},
+                            onSystemScreensaver = {},
                             onStartNow = {},
                         )
                     },
@@ -147,13 +155,12 @@ class SettingsScreenTest {
 
     private fun option(label: String) = rule.onNodeWithTag(SettingsTags.option(label))
 
-    /** From the Home section's sidebar item, opens Clock format. */
-    private fun openClockPicker() {
+    /** Opens the one sheet of choices the sections always have: Icon pack, with three to choose from. */
+    private fun openPicker() {
+        packs = listOf("test.one" to "Pack One", "test.two" to "Pack Two")
+        show(SettingsSection.ICONS)
         press(Key.DirectionRight)
-        // Layout, Last used, then the clock.
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        focused(SettingsTags.CLOCK)
+        focused(SettingsTags.ICON_PACK)
         press(Key.DirectionCenter)
     }
 
@@ -169,7 +176,7 @@ class SettingsScreenTest {
         title("Icons")
         press(Key.DirectionDown)
         title("Screensaver")
-        rule.onNodeWithText("Photos come from the Pictures/Lanternfish folder on this device.").assertIsDisplayed()
+        rule.onNodeWithText("Shows the photos of a folder you choose.").assertIsDisplayed()
         press(Key.DirectionDown)
         title("About")
         // The device settings are an action, not a section.
@@ -195,11 +202,11 @@ class SettingsScreenTest {
 
     @Test
     fun rightEntersRowsLeftReturns() {
-        settings = LauncherSettings(background = Background.MATRIX)
+        settings = LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.MATRIX)
         show()
-        // Apps on home is read-only, so the first row to take focus is the next one: Layout.
+        // On the style the home has.
         press(Key.DirectionRight)
-        focused(SettingsTags.LAYOUT)
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
         press(Key.DirectionDown)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
@@ -209,10 +216,10 @@ class SettingsScreenTest {
         press(Key.DirectionLeft)
         focused(SettingsTags.section(SettingsSection.HOME))
         press(Key.DirectionRight)
-        focused(SettingsTags.LAYOUT)
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
         assertTrue(sections.isEmpty())
         // In Background the first row is the backgrounds, entered on the selected one, not the nearest.
-        press(Key.DirectionLeft)
+        rule.pressBackKey()
         press(Key.DirectionDown)
         press(Key.DirectionRight)
         focused(SettingsTags.background(Background.MATRIX))
@@ -229,104 +236,150 @@ class SettingsScreenTest {
 
     @Test
     fun pickerSelectsAndCloses() {
-        show()
-        openClockPicker()
-        focused(SettingsTags.option("Automatic"))
+        openPicker()
+        focused(SettingsTags.option("None"))
         press(Key.DirectionDown)
         press(Key.DirectionDown)
-        focused(SettingsTags.option("12-hour"))
+        focused(SettingsTags.option("Pack Two"))
         press(Key.DirectionCenter)
-        assertEquals(ClockFormat.H12, settings.clock)
-        option("12-hour").assertDoesNotExist()
+        assertEquals("test.two", settings.iconPack)
+        option("Pack Two").assertDoesNotExist()
+        focused(SettingsTags.ICON_PACK)
+        rule.onNodeWithTag(SettingsTags.ICON_PACK).assertTextContains("Pack Two")
+    }
+
+    /** The styles are chosen by their looks, and only the blocks have a background: the others fill the screen. */
+    @Test
+    fun theBackgroundIsOnlyForTheBlocks() {
+        show()
+        press(Key.DirectionRight)
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
+        press(Key.DirectionLeft)
+        focused(SettingsTags.homeStyle(HomeStyle.STAGE))
+        press(Key.DirectionCenter)
+        assertEquals(HomeStyle.STAGE, settings.homeStyle)
+        focused(SettingsTags.homeStyle(HomeStyle.STAGE))
+        rule.onNodeWithTag(SettingsTags.section(SettingsSection.BACKGROUND)).assertDoesNotExist()
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        rule.onNodeWithTag(SettingsTags.section(SettingsSection.BACKGROUND)).assertIsDisplayed()
+    }
+
+    /** Background asked for from outside, with a style that has none: Home opens, where the style is chosen. */
+    @Test
+    fun aMissingBackgroundSectionOpensHome() {
+        settings = LauncherSettings(homeStyle = HomeStyle.BOARD)
+        show(SettingsSection.BACKGROUND)
+        title("Home")
+        focused(SettingsTags.section(SettingsSection.HOME))
+        assertEquals(listOf(SettingsSection.HOME), sections)
+    }
+
+    /** The values of a row are all there: ← and → go through them, and ← on the first goes back to the sections. */
+    @Test
+    fun aRowsValuesChangeInPlace() {
+        show()
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
         focused(SettingsTags.CLOCK)
-        rule.onNodeWithTag(SettingsTags.CLOCK).assertTextContains("12-hour")
+        press(Key.DirectionRight)
+        assertEquals(ClockFormat.H24, settings.clock)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        assertEquals(ClockFormat.H12, settings.clock)
+        focused(SettingsTags.CLOCK)
+        press(Key.DirectionLeft)
+        press(Key.DirectionLeft)
+        assertEquals(ClockFormat.AUTO, settings.clock)
+        focused(SettingsTags.CLOCK)
+        press(Key.DirectionLeft)
+        focused(SettingsTags.section(SettingsSection.HOME))
+        assertEquals(ClockFormat.AUTO, settings.clock)
     }
 
+    /** A section taller than the screen scrolls to the row in focus, and back to its title. */
     @Test
-    fun columnsShowOnlyInTheGrid() {
-        show()
-        rule.onNodeWithTag(SettingsTags.LAYOUT).assertTextContains("Row")
-        rule.onNodeWithTag(SettingsTags.COLUMNS).assertDoesNotExist()
+    fun aLongSectionScrolls() {
+        show(SettingsSection.SCREENSAVER)
         press(Key.DirectionRight)
-        focused(SettingsTags.LAYOUT)
-        press(Key.DirectionCenter)
+        press(Key.DirectionUp)
+        focused(SettingsTags.START_NOW)
+        rule.onNodeWithTag(SettingsTags.START_NOW).assertIsDisplayed()
+        rule.onNodeWithTag(SettingsTags.TITLE).assertIsNotDisplayed()
         press(Key.DirectionDown)
-        focused(SettingsTags.option("Grid"))
-        press(Key.DirectionCenter)
-        assertEquals(HomeLayout.GRID, settings.homeLayout)
-        rule.onNodeWithTag(SettingsTags.COLUMNS).assertTextContains("6")
-    }
-
-    @Test
-    fun columnsPickerStoresTheCount() {
-        settings = LauncherSettings(homeLayout = HomeLayout.GRID)
-        show()
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
-        focused(SettingsTags.COLUMNS)
-        press(Key.DirectionCenter)
-        focused(SettingsTags.option("6"))
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        focused(SettingsTags.option("8"))
-        press(Key.DirectionCenter)
-        assertEquals(8, settings.gridColumns)
-        rule.onNodeWithTag(SettingsTags.COLUMNS).assertTextContains("8")
+        focused(SettingsTags.saverStyle(ScreensaverStyle.OPENING))
+        rule.onNodeWithTag(SettingsTags.TITLE).assertIsDisplayed()
     }
 
     @Test
     fun pickerKeepsFocusInside() {
-        show()
-        openClockPicker()
+        openPicker()
         // Up and Down wrap at the ends (pickerFocusWrapsAround); Left and Right never leave the sheet.
         press(Key.DirectionLeft)
-        focused(SettingsTags.option("Automatic"))
+        focused(SettingsTags.option("None"))
         press(Key.DirectionDown)
         press(Key.DirectionRight)
-        focused(SettingsTags.option("24-hour"))
+        focused(SettingsTags.option("Pack One"))
         assertTrue(sections.isEmpty())
     }
 
     @Test
     fun pickerFocusWrapsAround() {
-        show()
-        openClockPicker()
-        focused(SettingsTags.option("Automatic"))
+        openPicker()
+        focused(SettingsTags.option("None"))
         press(Key.DirectionUp)
-        focused(SettingsTags.option("12-hour"))
+        focused(SettingsTags.option("Pack Two"))
         press(Key.DirectionDown)
-        focused(SettingsTags.option("Automatic"))
+        focused(SettingsTags.option("None"))
         assertTrue(sections.isEmpty())
     }
 
     @Test
     fun backFromPickerKeepsValue() {
-        show()
-        openClockPicker()
+        openPicker()
         press(Key.DirectionDown)
         rule.pressBackKey()
-        option("12-hour").assertDoesNotExist()
-        assertEquals(ClockFormat.AUTO, settings.clock)
+        option("Pack Two").assertDoesNotExist()
+        assertEquals(LauncherSettings.DEFAULT_ICON_PACK, settings.iconPack)
         assertEquals(0, updates)
-        focused(SettingsTags.CLOCK)
+        focused(SettingsTags.ICON_PACK)
         assertEquals(0, backs)
     }
 
     @Test
     fun backOnTheDispatcherFromPickerKeepsValue() {
-        show()
-        openClockPicker()
+        openPicker()
         press(Key.DirectionDown)
         rule.pressBackOnDispatcher()
-        option("12-hour").assertDoesNotExist()
-        assertEquals(ClockFormat.AUTO, settings.clock)
+        option("Pack Two").assertDoesNotExist()
+        assertEquals(LauncherSettings.DEFAULT_ICON_PACK, settings.iconPack)
         assertEquals(0, updates)
-        focused(SettingsTags.CLOCK)
+        focused(SettingsTags.ICON_PACK)
         assertEquals(0, backs)
+    }
+
+    /** The recent order needs to see when apps were used: without that, choosing it leads to Android's list first. */
+    @Test
+    fun theRecentOrderAsksToSeeWhenAppsWereUsed() {
+        usageAccess = false
+        show()
+        press(Key.DirectionRight)
+        repeat(3) { press(Key.DirectionDown) }
+        focused(SettingsTags.ORDER)
+        press(Key.DirectionRight)
+        assertEquals(AllAppsOrder.ALPHABETICAL, settings.allAppsOrder)
+        assertEquals(0, usageAsked)
+        focused(SettingsTags.option("Open Android’s settings"))
+        press(Key.DirectionCenter)
+        assertEquals(AllAppsOrder.RECENT, settings.allAppsOrder)
+        assertEquals(1, usageAsked)
+        focused(SettingsTags.ORDER)
     }
 
     @Test
     fun backgroundRowsHiddenWhenBlack() {
+        settings = LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.BLACK)
         show(SettingsSection.BACKGROUND)
         rule.onNodeWithTag(SettingsTags.INTENSITY).assertDoesNotExist()
         rule.onNodeWithTag(SettingsTags.TINT).assertDoesNotExist()
@@ -334,9 +387,9 @@ class SettingsScreenTest {
         press(Key.DirectionRight)
         focused(SettingsTags.background(Background.BLACK))
         press(Key.DirectionRight)
-        focused(SettingsTags.background(Background.AURORA))
+        focused(SettingsTags.background(Background.MOSAIC))
         press(Key.DirectionCenter)
-        assertEquals(Background.AURORA, settings.background)
+        assertEquals(Background.MOSAIC, settings.background)
         rule.onNodeWithTag(SettingsTags.INTENSITY).assertIsDisplayed()
         rule.onNodeWithTag(SettingsTags.TINT).assertIsDisplayed()
         press(Key.DirectionLeft)
@@ -493,30 +546,29 @@ class SettingsScreenTest {
 
     @Test
     fun homeSignalClosesPicker() {
-        show()
-        openClockPicker()
-        focused(SettingsTags.option("Automatic"))
+        openPicker()
+        focused(SettingsTags.option("None"))
         signal++
         rule.waitForIdle()
-        option("Automatic").assertDoesNotExist()
-        focused(SettingsTags.CLOCK)
+        option("None").assertDoesNotExist()
+        focused(SettingsTags.ICON_PACK)
         assertEquals(0, updates)
     }
 
     @Test
     fun sectionChangeFromOutsideClosesSheetAndMovesSidebarFocus() {
-        show()
-        openClockPicker()
-        focused(SettingsTags.option("Automatic"))
+        openPicker()
+        focused(SettingsTags.option("None"))
         // What the system's screensaver settings do through MainActivity while the picker is open.
         section = SettingsSection.SCREENSAVER
         rule.waitForIdle()
-        option("Automatic").assertDoesNotExist()
+        option("None").assertDoesNotExist()
         title("Screensaver")
         focused(SettingsTags.section(SettingsSection.SCREENSAVER))
-        // → enters Screensaver on its first row.
+        // → enters Screensaver on the style it has.
         press(Key.DirectionRight)
-        focused(SettingsTags.FOLDER)
+        focused(SettingsTags.saverStyle(ScreensaverStyle.OPENING))
+        press(Key.DirectionLeft)
         press(Key.DirectionLeft)
         focused(SettingsTags.section(SettingsSection.SCREENSAVER))
         assertTrue(sections.isEmpty())
@@ -534,7 +586,7 @@ class SettingsScreenTest {
         press(Key.DirectionUp)
         press(Key.DirectionUp)
         press(Key.DirectionRight)
-        focused(SettingsTags.background(Background.BLACK))
+        focused(SettingsTags.background(settings.background))
         section = SettingsSection.ABOUT
         rule.waitForIdle()
         focused(SettingsTags.section(SettingsSection.ABOUT))
@@ -564,7 +616,7 @@ class SettingsScreenTest {
     fun backFromSidebarCallsOnBack() {
         show()
         press(Key.DirectionRight)
-        focused(SettingsTags.LAYOUT)
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
         // Back from a row goes to the sidebar first.
         rule.pressBackKey()
         focused(SettingsTags.section(SettingsSection.HOME))
@@ -577,7 +629,7 @@ class SettingsScreenTest {
     fun backOnTheDispatcherFromSidebarCallsOnBack() {
         show()
         press(Key.DirectionRight)
-        focused(SettingsTags.LAYOUT)
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
         // Back from a row goes to the sidebar first.
         rule.pressBackOnDispatcher()
         focused(SettingsTags.section(SettingsSection.HOME))
@@ -753,29 +805,35 @@ class SettingsScreenTest {
 
     @Test
     fun aSectionsRowsWrapAround() {
-        settings = LauncherSettings(background = Background.MATRIX)
+        settings = LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.MATRIX)
         show()
         press(Key.DirectionRight)
         press(Key.DirectionUp)
         focused(SettingsTags.SYSTEM_APPS)
         press(Key.DirectionDown)
-        focused(SettingsTags.LAYOUT)
-        press(Key.DirectionLeft)
-        // The backgrounds are one row: up from any of them goes to the last row, and down comes back to the chosen one.
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
+        rule.pressBackKey()
+        // The backgrounds are two rows: up from the top one goes to the last row, and down comes back to the chosen one.
         press(Key.DirectionDown)
         press(Key.DirectionRight)
-        press(Key.DirectionLeft)
+        focused(SettingsTags.background(Background.MATRIX))
+        press(Key.DirectionUp)
+        focused(SettingsTags.background(Background.RINGS))
         press(Key.DirectionUp)
         focused(SettingsTags.TINT)
         press(Key.DirectionDown)
         focused(SettingsTags.background(Background.MATRIX))
-        // With Black they are the only row: nowhere else to go.
-        repeat(3) { press(Key.DirectionLeft) }
-        press(Key.DirectionCenter)
-        press(Key.DirectionRight)
-        press(Key.DirectionDown)
+        // With Black nothing is under them: nowhere else to go.
         press(Key.DirectionUp)
-        focused(SettingsTags.background(Background.AURORA))
+        repeat(3) { press(Key.DirectionLeft) }
+        focused(SettingsTags.background(Background.BLACK))
+        press(Key.DirectionCenter)
+        press(Key.DirectionUp)
+        focused(SettingsTags.background(Background.BLACK))
+        press(Key.DirectionDown)
+        focused(SettingsTags.background(Background.PHOTO))
+        press(Key.DirectionDown)
+        focused(SettingsTags.background(Background.PHOTO))
     }
 
     @Test
@@ -785,8 +843,8 @@ class SettingsScreenTest {
         hold(Key.DirectionDown)
         focused(SettingsTags.SYSTEM_APPS)
         hold(Key.DirectionUp)
-        focused(SettingsTags.LAYOUT)
-        press(Key.DirectionLeft)
+        focused(SettingsTags.homeStyle(HomeStyle.BLOCKS))
+        rule.pressBackKey()
         hold(Key.DirectionDown)
         focused(SettingsTags.DEVICE_SETTINGS)
     }

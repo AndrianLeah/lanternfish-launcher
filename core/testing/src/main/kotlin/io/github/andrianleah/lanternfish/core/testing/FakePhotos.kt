@@ -1,44 +1,57 @@
 package io.github.andrianleah.lanternfish.core.testing
 
 import io.github.andrianleah.lanternfish.core.data.Photos
+import io.github.andrianleah.lanternfish.core.data.PictureFolder
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * [Photos] over two lists: [indexed], what MediaStore lists, and [pending], photos on disk that MediaStore does not
- * list yet (pushed from the PC). A [rescan] moves the pending photos to the indexed ones. Calls are counted.
+ * [Photos] over the folder [FOLDER], with two lists: [indexed], what MediaStore lists, and [pending], photos just copied
+ * there that it does not list yet, and over the folders [elsewhere]. Reading the folder moves the pending photos to the
+ * indexed ones, as a scan does.
  */
 class FakePhotos(indexed: List<Photo> = emptyList(), pending: List<Photo> = emptyList()) : Photos {
     val indexed = MutableStateFlow(indexed)
     val pending = MutableStateFlow(pending)
     val permission = MutableStateFlow(true)
 
-    var photosCalls = 0
+    /** The other folders' photos, by path. */
+    val elsewhere = MutableStateFlow<Map<String, List<Photo>>>(emptyMap())
+
+    /** Every folder read, in order. */
+    val reads = mutableListOf<String>()
+
+    /** How many times pending photos were indexed. */
+    var scans = 0
         private set
-    var freshPhotosCalls = 0
-        private set
-    var rescans = 0
-        private set
+
+    /** Whether the photos can be read at all, as they cannot for a while after the device starts. */
+    val ready = MutableStateFlow(true)
 
     override fun hasPermission(): Boolean = permission.value
 
-    override suspend fun photos(): List<Photo> {
-        photosCalls++
+    override suspend fun photosIn(folder: String): List<Photo>? {
+        reads += folder
+        if (!ready.value) return null
+        if (folder != FOLDER) return elsewhere.value[folder].orEmpty()
+        if (isStale(folder)) {
+            scans++
+            indexed.update { it + pending.value }
+            pending.value = emptyList()
+        }
         return indexed.value
     }
 
-    override suspend fun freshPhotos(): List<Photo> {
-        freshPhotosCalls++
-        return if (isStale()) rescan() else photos()
-    }
+    override suspend fun isStale(folder: String): Boolean = folder == FOLDER && pending.value.isNotEmpty()
 
-    override suspend fun isStale(): Boolean = pending.value.isNotEmpty()
+    override suspend fun folders(): List<PictureFolder> =
+        (elsewhere.value + (FOLDER to indexed.value + pending.value))
+            .filterValues { it.isNotEmpty() }
+            .map { (path, photos) -> PictureFolder(path, photos.size) }
+            .sortedBy { it.path }
 
-    override suspend fun rescan(): List<Photo> {
-        rescans++
-        indexed.update { it + pending.value }
-        pending.value = emptyList()
-        return photos()
+    companion object {
+        const val FOLDER = "Pictures/Trips/"
     }
 }

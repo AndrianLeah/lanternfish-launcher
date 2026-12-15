@@ -7,6 +7,8 @@ data class Photo(
     val width: Int,
     val height: Int,
     val takenAtMillis: Long?,
+    /** The file's name. */
+    val name: String = "",
 ) {
     val isPortrait: Boolean get() = height > width
 }

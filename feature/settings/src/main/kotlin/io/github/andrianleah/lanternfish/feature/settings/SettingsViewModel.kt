@@ -3,6 +3,7 @@ package io.github.andrianleah.lanternfish.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.andrianleah.lanternfish.core.data.UsageStatsSource
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.data.AppActions
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
@@ -15,6 +16,8 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +43,7 @@ class SettingsViewModel @Inject constructor(
     catalogStore: CatalogStore,
     private val appActions: AppActions,
     private val deviceInfo: DeviceInfo,
+    private val usage: UsageStatsSource,
     /** The launcher's updates, which outlive this screen. */
     val updates: LauncherUpdates,
 ) : ViewModel() {
@@ -83,6 +87,20 @@ class SettingsViewModel @Inject constructor(
     fun update(transform: (LauncherSettings) -> LauncherSettings) {
         viewModelScope.launch { settingsStore.update(transform) }
     }
+
+    private val _usageAccess = MutableStateFlow(usage.hasAccess())
+
+    /** Whether the launcher may see when apps were used, for "Last used" and the recent order. */
+    val usageAccess: StateFlow<Boolean> = _usageAccess.asStateFlow()
+
+    /** Asks again, on the way back from Android's settings. */
+    fun readUsageAccess() {
+        _usageAccess.value = usage.hasAccess()
+    }
+
+    fun openUsageAccess() = appActions.openUsageAccess()
+
+    fun openAppInfo(packageName: String) = appActions.openAppInfo(packageName)
 
     fun openSystemSettings() = appActions.openSystemSettings()
 

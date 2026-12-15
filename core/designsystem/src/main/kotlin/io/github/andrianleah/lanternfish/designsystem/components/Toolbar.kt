@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -31,23 +33,20 @@ import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
 import io.github.andrianleah.lanternfish.designsystem.stateOnToolbarItem
 import io.github.andrianleah.lanternfish.designsystem.stateToolbarItem
 
+/** Buttons joined in one bar: each has its own background, round on the outside. */
 @Composable
 fun Toolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Row(
-        modifier
-            .background(LauncherColors.SurfaceContainerHigh, RoundedCornerShape(42.dp))
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = content)
 }
+
+/** Which end of the bar a button is at. */
+enum class ToolbarEnd { START, END }
 
 /** The test tag of the dot on a [ToolbarItem] or a [MenuItem]. */
 const val DOT_TAG = "dot"
 
 /**
- * A round icon button that widens into a pill with its label on focus. A [dot] on the icon's corner says there is
+ * An icon button that widens into a pill with its label on focus, round on the side of its [end] of the bar. A [dot] on the icon's corner says there is
  * something new behind it.
  */
 @Composable
@@ -55,15 +54,20 @@ fun ToolbarItem(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
+    end: ToolbarEnd,
     modifier: Modifier = Modifier,
     dot: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ink = stateOnToolbarItem(focused)
+    // Towards its neighbour it is square, until it is a pill.
+    val inner by animateDpAsState(if (focused) 37.dp else 16.dp, LauncherMotion.settle(), label = "corner")
+    val start = if (end == ToolbarEnd.START) 37.dp else inner
+    val far = if (end == ToolbarEnd.END) 37.dp else inner
     FlatSurface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = far, bottomEnd = far),
         container = stateToolbarItem(focused),
         content = ink,
         interactionSource = interaction,
@@ -71,8 +75,8 @@ fun ToolbarItem(
     ) {
         Row(
             Modifier
-                .defaultMinSize(68.dp, 68.dp)
-                .padding(if (focused) PaddingValues(start = 22.dp, top = 19.dp, end = 26.dp, bottom = 19.dp) else PaddingValues(19.dp)),
+                .defaultMinSize(74.dp, 74.dp)
+                .padding(if (focused) PaddingValues(start = 24.dp, top = 22.dp, end = 28.dp, bottom = 22.dp) else PaddingValues(22.dp)),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

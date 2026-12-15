@@ -44,6 +44,7 @@ internal fun AppsRoute(screen: Screen, vm: AppsViewModel, navigator: LauncherNav
             items = remember(catalog) { catalog.filter { !it.onHome } },
             onAdd = vm::addToHome,
             onBack = { last -> navigator.navigate(Screen.Home, last?.let { HomeFocus.Card(it) } ?: HomeFocus.AddCard) },
+            allOnHome = catalog.isNotEmpty() && catalog.all { it.onHome },
         )
         else -> Unit
     }

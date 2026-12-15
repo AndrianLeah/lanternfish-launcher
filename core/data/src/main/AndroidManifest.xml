@@ -10,7 +10,7 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <!-- The screensaver delay; granted from the PC with adb shell appops. -->
+    <!-- The screensaver delay. Android TV has no screen to allow it: without it, the settings open Android's own. -->
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />

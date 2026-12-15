@@ -44,6 +44,7 @@ class SettingsViewModelTest {
     private val installedApps = FakeInstalledApps(apps(3))
     private val appIcons = FakeAppIcons()
     private val appActions = FakeAppActions()
+    private val usage = FakeUsageStatsSource()
     private val deviceInfo = FakeDeviceInfo(AboutInfo("1.0", LocalDate.of(2026, 12, 1), "Shield", "11", 2_147_483_648, 5_368_709_120, 0))
 
     /** [count] apps named App 00, App 01 and so on, which sort in that order; each has an icon of its own. */
@@ -84,10 +85,22 @@ class SettingsViewModelTest {
         runCurrent()
         val factory = viewModelFactory {
             initializer {
-                SettingsViewModel(settingsStore, storedSettings, homeAppsStore, catalogStore, appActions, deviceInfo, FakeLauncherUpdates())
+                SettingsViewModel(settingsStore, storedSettings, homeAppsStore, catalogStore, appActions, deviceInfo, usage, FakeLauncherUpdates())
             }
         }
         return ViewModelProvider(store, factory)[SettingsViewModel::class.java]
+    }
+
+    @Test
+    fun usageAccessIsAskedAgainOnTheWayBack() = test {
+        usage.access.value = false
+        val vm = create()
+        assertEquals(false, vm.usageAccess.value)
+        vm.openUsageAccess()
+        assertEquals(1, appActions.usageAccessOpened)
+        usage.access.value = true
+        vm.readUsageAccess()
+        assertEquals(true, vm.usageAccess.value)
     }
 
     @Test

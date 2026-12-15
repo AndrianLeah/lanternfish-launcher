@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>ui_portrait</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path fill-rule="evenodd" d="M5 3.4 H8.8 A2.4 2.4 0 0 1 11.2 5.8 V18.2 A2.4 2.4 0 0 1 8.8 20.6 H5 A2.4 2.4 0 0 1 2.6 18.2 V5.8 A2.4 2.4 0 0 1 5 3.4 Z M15.2 3.4 H19 A2.4 2.4 0 0 1 21.4 5.8 V18.2 A2.4 2.4 0 0 1 19 20.6 H15.2 A2.4 2.4 0 0 1 12.8 18.2 V5.8 A2.4 2.4 0 0 1 15.2 3.4 Z" fill="#000000"/>
+  </g>
+</svg>

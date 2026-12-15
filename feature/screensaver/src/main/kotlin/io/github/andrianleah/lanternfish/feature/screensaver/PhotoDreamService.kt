@@ -10,7 +10,7 @@ import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import javax.inject.Inject
 
-/** The system screensaver: the photos of Pictures/Lanternfish, or the clock. Any input ends it. */
+/** The system screensaver: the photos of the chosen folder, or the clock. Any input ends it. */
 @AndroidEntryPoint
 class PhotoDreamService : DreamService() {
     @Inject lateinit var settingsStore: SettingsStore

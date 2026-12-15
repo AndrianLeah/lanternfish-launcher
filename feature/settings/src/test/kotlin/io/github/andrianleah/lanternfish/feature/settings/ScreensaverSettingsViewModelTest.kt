@@ -1,5 +1,10 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import kotlinx.coroutines.test.advanceTimeBy
+import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
+import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.data.StoredSettings
+import io.github.andrianleah.lanternfish.core.data.PictureFolder
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
@@ -31,6 +36,7 @@ class ScreensaverSettingsViewModelTest {
     private val photos = FakePhotos(indexed = listOf(photo(1), photo(2), photo(3)))
     private val system = FakeSystemScreensaver(startDelayMs = 300_000L)
     private val appActions = FakeAppActions()
+    private val settingsStore = inMemorySettingsStore(LauncherSettings(photoFolder = FakePhotos.FOLDER))
 
     private fun photo(id: Long) = Photo(id, "content://photo/$id", 1920, 1080, null)
 
@@ -46,7 +52,7 @@ class ScreensaverSettingsViewModelTest {
         // The folder and the system's settings are read on the test's scheduler too.
         val io = StandardTestDispatcher(testScheduler)
         val factory = viewModelFactory {
-            initializer { ScreensaverSettingsViewModel(photos, system, appActions, io) }
+            initializer { ScreensaverSettingsViewModel(photos, system, appActions, StoredSettings(settingsStore, backgroundScope), io) }
         }
         try {
             body(ViewModelProvider(store, factory)[ScreensaverSettingsViewModel::class.java])
@@ -79,20 +85,38 @@ class ScreensaverSettingsViewModelTest {
         // Two photos pushed from the PC that MediaStore does not list yet: they count when the section opens.
         photos.pending.value = listOf(photo(4), photo(5))
         assertEquals(PhotoFolder.Ready(5), vm.photoFolder.first { it != PhotoFolder.Ready(0) })
-        assertEquals(1, photos.freshPhotosCalls)
-        assertEquals(1, photos.rescans)
+        assertEquals(listOf(FakePhotos.FOLDER), photos.reads)
+        assertEquals(1, photos.scans)
     }
 
     @Test
-    fun rescanReadsTheFolderAgain() = test { vm ->
+    fun theFolderIsTheChosenOne() = test { vm ->
+        photos.elsewhere.value = mapOf("DCIM/Camera/" to listOf(photo(9)))
         vm.photoFolder.launchIn(backgroundScope)
+        vm.folders.launchIn(backgroundScope)
         runCurrent()
+        // Looking for them goes through the whole storage: not for a section that focus only passes over.
+        assertEquals(null, vm.folders.value)
+        advanceTimeBy(PASSING_MS + 1)
         assertEquals(PhotoFolder.Ready(3), vm.photoFolder.value)
-        // Nothing pending, so a read alone never asks the media scanner: only the rescan itself can.
-        vm.rescan()
+        assertEquals(listOf(PictureFolder("DCIM/Camera/", 1), PictureFolder(FakePhotos.FOLDER, 3)), vm.folders.value)
+
+        settingsStore.update { it.copy(photoFolder = "DCIM/Camera/") }
         runCurrent()
-        assertEquals(1, photos.rescans)
-        assertEquals(2, photos.freshPhotosCalls)
+        assertEquals(PhotoFolder.Ready(1), vm.photoFolder.value)
+    }
+
+    @Test
+    fun untilOneIsChosenThereIsNoFolder() = test { vm ->
+        settingsStore.update { it.copy(photoFolder = "") }
+        vm.photoFolder.launchIn(backgroundScope)
+        vm.folders.launchIn(backgroundScope)
+        runCurrent()
+        // Looking for them goes through the whole storage: not for a section that focus only passes over.
+        assertEquals(null, vm.folders.value)
+        advanceTimeBy(PASSING_MS + 1)
+        assertEquals(PhotoFolder.NotChosen, vm.photoFolder.value)
+        assertEquals(listOf(PictureFolder(FakePhotos.FOLDER, 3)), vm.folders.value)
     }
 
     @Test
@@ -100,7 +124,7 @@ class ScreensaverSettingsViewModelTest {
         photos.permission.value = false
         assertEquals(PhotoFolder.NoPermission, vm.photoFolder.first { it != PhotoFolder.Ready(0) })
         photos.permission.value = true
-        vm.onPermissionResult()
+        vm.readPhotosAgain()
         assertEquals(PhotoFolder.Ready(3), vm.photoFolder.first { it == PhotoFolder.Ready(3) })
     }
 

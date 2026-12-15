@@ -14,13 +14,15 @@ import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 /** Test tags of the background layer. */
 internal object BackgroundTags {
     const val VIEW = "background.view"
+    const val PHOTO = "background.photo"
+    fun photo(uri: String) = "background.photo.$uri"
 }
 
 /**
- * The animated background: nothing at all for [Background.BLACK], otherwise a [BackgroundView]
+ * The animated background: nothing at all for one that is not animated, otherwise a [BackgroundView]
  * tinted by [tint], its glow at [focus] (shader space), its colours scaled by [gain]. While not
  * [running] (off the home, or the activity not resumed) the view is paused and hidden and the
- * layer is black. A new non-null [focusKey], the focused app, restarts Matrix's ripple; a new
+ * layer is black. A new non-null [focusKey], the focused app, restarts Matrix's ripple and brings the app's shape; a new
  * [focus] with the same key only moves the glow.
  */
 @Composable
@@ -33,7 +35,7 @@ fun BackgroundLayer(
     modifier: Modifier = Modifier,
     focusKey: Any? = null,
 ) {
-    if (kind == Background.BLACK) return
+    if (!kind.isAnimated) return
     // Each background is its own view and GL context.
     key(kind) {
         AndroidView(

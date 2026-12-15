@@ -111,10 +111,10 @@ class AppsScreensTest {
         focused("app1")
         press(Key.DirectionRight)
         focused("app2")
+        // Eight in a row: the ninth is under the first.
+        press(Key.DirectionLeft)
         press(Key.DirectionDown)
         focused("app9")
-        press(Key.DirectionLeft)
-        focused("app8")
         press(Key.DirectionUp)
         focused("app1")
     }

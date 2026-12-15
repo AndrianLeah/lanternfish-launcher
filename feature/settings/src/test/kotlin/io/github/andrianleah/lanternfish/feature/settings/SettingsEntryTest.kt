@@ -1,5 +1,16 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import androidx.core.app.ActivityOptionsCompat
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.lifecycle.Lifecycle
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
@@ -63,11 +74,16 @@ class SettingsEntryTest {
 
     /** The stores' scope, on the main looper as the app's is; icons resolve there too. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val settingsStore = inMemorySettingsStore()
+    private val settingsStore = inMemorySettingsStore(LauncherSettings(homeStyle = HomeStyle.BLOCKS, photoFolder = FakePhotos.FOLDER))
+    private val usage = FakeUsageStatsSource()
+
+    /** Answers permission requests in place of the system, when a test sets it. */
+    private var registry: ActivityResultRegistry? = null
     private val installedApps = FakeInstalledApps(listOf(testApp("app.a", "Alfa"), testApp("app.b", "Bravo")))
     private val appActions = FakeAppActions()
     private val appIcons = FakeAppIcons()
     private val updates = FakeLauncherUpdates()
+    private val systemScreensaver = FakeSystemScreensaver(startDelayMs = 5 * 60_000L)
 
     /** A folder with a photo: an empty one hides Start now. */
     private val photos = FakePhotos(indexed = listOf(Photo(1, "content://photo/1", 1920, 1080, null)))
@@ -84,23 +100,27 @@ class SettingsEntryTest {
         val homeAppsStore = HomeAppsStore(settingsStore, installedApps, catalogStore, scope)
         val factory = viewModelFactory {
             initializer { SettingsViewModel(
-                    settingsStore, StoredSettings(settingsStore, scope), homeAppsStore, catalogStore, appActions, FakeDeviceInfo(),
+                    settingsStore, StoredSettings(settingsStore, scope), homeAppsStore, catalogStore, appActions, FakeDeviceInfo(), usage,
                     updates,
                 ) }
-            initializer { ScreensaverSettingsViewModel(photos, FakeSystemScreensaver(), appActions, Dispatchers.Main.immediate) }
+            initializer { ScreensaverSettingsViewModel(photos, systemScreensaver, appActions, StoredSettings(settingsStore, scope), Dispatchers.Main.immediate) }
+            initializer { BackgroundPhotosViewModel(photos, { null }, StoredSettings(settingsStore, scope)) }
         }
         val provider = ViewModelProvider(store, factory)
         val screen = Screen.Settings(section)
         navigator.screen.value = screen
         rule.setContent {
-            LauncherTheme {
+            val owner = LocalActivityResultRegistryOwner.current
+            val results = registry?.let { r -> object : ActivityResultRegistryOwner { override val activityResultRegistry = r } } ?: owner
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides results!!) { LauncherTheme {
                 SettingsRoute(
                     screen,
                     provider[SettingsViewModel::class.java],
                     provider[ScreensaverSettingsViewModel::class.java],
+                    provider[BackgroundPhotosViewModel::class.java],
                     navigator,
                 )
-            }
+            } }
         }
         rule.waitForIdle()
     }
@@ -142,6 +162,68 @@ class SettingsEntryTest {
         rule.onNodeWithTag(SettingsTags.DEVICE_SETTINGS).assertIsFocused()
         press(Key.DirectionCenter)
         assertEquals(1, appActions.systemSettingsOpened)
+    }
+
+    /** Android's screensaver settings open over the launcher, which never stops: what they change shows on the way back. */
+    @Test
+    fun theDelayChosenInAndroidsSettingsShowsOnTheWayBack() {
+        systemScreensaver.canWrite.value = false
+        show(SettingsSection.SCREENSAVER)
+        rule.onNodeWithText("5 minutes").assertIsDisplayed()
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        press(Key.DirectionCenter)
+        assertEquals(1, appActions.screensaverSettingsOpened)
+
+        rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        systemScreensaver.startDelay.value = 15 * 60_000L
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        rule.onNodeWithText("15 minutes").assertIsDisplayed()
+    }
+
+    /** "Last used" needs the user's OK in Android's list of apps; the remote goes there and back. */
+    @Test
+    fun lastUsedLeadsToAndroidsListAndComesBackOn() {
+        usage.access.value = false
+        show(SettingsSection.HOME)
+        rule.onNodeWithTag(SettingsTags.LAST_USED).assertTextContains("Permission needed")
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        rule.onNodeWithTag(SettingsTags.LAST_USED).assertIsFocused()
+        press(Key.DirectionCenter)
+        rule.onNodeWithText("turn on Lanternfish Launcher", substring = true).assertIsDisplayed()
+        assertEquals(0, appActions.usageAccessOpened)
+        press(Key.DirectionCenter)
+        assertEquals(1, appActions.usageAccessOpened)
+
+        rule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        usage.access.value = true
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        rule.waitForIdle()
+        rule.onNodeWithText("Permission needed").assertDoesNotExist()
+    }
+
+    /** Android stops asking after two refusals, and answers no by itself: the row then leads to the launcher's own page. */
+    @Test
+    fun aPermissionRefusedForGoodLeadsToTheAppsSettings() {
+        photos.permission.value = false
+        var asked = 0
+        registry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                asked++
+                dispatchResult(requestCode, false)
+            }
+        }
+        show(SettingsSection.SCREENSAVER)
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        rule.onNodeWithTag(SettingsTags.FOLDER).assertTextContains("Permission needed")
+        press(Key.DirectionCenter)
+        assertEquals(1, asked)
+        assertEquals(listOf(rule.activity.packageName), appActions.appInfoOpened)
     }
 
     @Test

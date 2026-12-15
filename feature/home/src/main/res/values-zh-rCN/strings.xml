@@ -5,9 +5,12 @@
     <string name="home_add_card">添加应用</string>
     <string name="home_empty_hint">添加你常用的应用，它们会出现在这里，并按你喜欢的顺序排列。</string>
     <string name="home_menu_move">移动</string>
+    <string name="home_menu_size">大小：%1$s</string>
+    <string name="home_size_large">大</string>
+    <string name="home_size_wide">宽</string>
+    <string name="home_size_small">小</string>
     <string name="home_menu_remove">从主屏幕移除</string>
     <string name="home_menu_info">应用信息</string>
     <!-- 加引号是为了保留圆点两侧的连续空格。 -->
     <string name="home_move_hint">"← → 移动   ·   OK 确认   ·   返回 取消"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ 移动   ·   OK 确认   ·   返回 取消"</string>
 </resources>

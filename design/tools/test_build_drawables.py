@@ -40,7 +40,7 @@ class SvgToVectorTest(unittest.TestCase):
             main(ROOT / "design/icons", res)
             drawables = sorted(p.stem for p in (res / "drawable").glob("ic_set_*.xml"))
             names = sorted(p.stem for p in (ROOT / "design/icons").glob("*.svg"))
-            self.assertEqual(13, len(names))
+            self.assertEqual(27, len(names))
             self.assertEqual([f"ic_set_{n}" for n in names], drawables)
             self.assertTrue(all(n == "launcher" or n.startswith("ui_") for n in names))
             self.assertFalse((res / "values").exists())
@@ -57,9 +57,10 @@ class SvgToVectorTest(unittest.TestCase):
 class AppIconTest(unittest.TestCase):
     def test_layersAndBannerCarryTheGlyphAndItsLight(self):
         layers = app_icon((ROOT / "design/icons/launcher.svg").read_text("utf-8"))
-        self.assertEqual({"ic_launcher_foreground", "ic_launcher_monochrome", "banner"}, set(layers))
+        self.assertEqual({"ic_launcher_foreground", "ic_launcher_monochrome", "ic_start", "banner"}, set(layers))
         self.assertIn(LIGHT, layers["ic_launcher_foreground"])
         self.assertIn(LIGHT, layers["banner"])
+        self.assertIn(LIGHT, layers["ic_start"])
         self.assertNotIn(LIGHT, layers["ic_launcher_monochrome"])
         self.assertEqual(1, layers["ic_launcher_monochrome"].count("<path"))
 
@@ -69,10 +70,14 @@ class AppIconTest(unittest.TestCase):
 
     def test_matchesTheCheckedInAppIcon(self):
         with tempfile.TemporaryDirectory() as tmp:
-            main_app(ROOT / "design/icons/launcher.svg", tmp)
-            checked_in = ROOT / "app/src/main/res/drawable"
-            for out in (Path(tmp) / "drawable").glob("*.xml"):
-                self.assertEqual((checked_in / out.name).read_text("utf-8"), out.read_text("utf-8"), out.name)
+            app, start = Path(tmp) / "app", Path(tmp) / "start"
+            main_app(ROOT / "design/icons/launcher.svg", app, start)
+            for res, module in ((app, "app"), (start, "core/designsystem")):
+                checked_in = ROOT / module / "src/main/res/drawable"
+                outs = list((res / "drawable").glob("*.xml"))
+                self.assertTrue(outs)
+                for out in outs:
+                    self.assertEqual((checked_in / out.name).read_text("utf-8"), out.read_text("utf-8"), out.name)
 
 
 if __name__ == "__main__":

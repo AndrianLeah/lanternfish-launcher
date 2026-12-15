@@ -15,6 +15,7 @@
 
     <!-- Dodaj na ekran główny -->
     <string name="apps_add_title">Dodaj na ekran główny</string>
+    <string name="apps_add_none">Wszystkie aplikacje są już na ekranie głównym.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="one">%d aplikacja poza ekranem głównym · OK, aby dodać</item>
         <item quantity="few">%d aplikacje poza ekranem głównym · OK, aby dodać</item>

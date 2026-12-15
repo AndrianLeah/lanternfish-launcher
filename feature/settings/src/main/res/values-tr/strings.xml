@@ -12,32 +12,37 @@
     <!-- Ayarlar · ana ekran -->
     <string name="settings_home_description">Ana ekrandaki uygulamaları ekle, kaldır ve taşı: bir uygulamada OK tuşunu basılı tut.</string>
     <string name="settings_home_count">Ana ekrandaki uygulamalar</string>
-    <string name="settings_layout">Düzen</string>
-    <string name="settings_layout_description">Ana ekran uygulamaları nasıl gösterir.</string>
-    <string name="settings_layout_row">Tek sıra</string>
-    <string name="settings_layout_grid">Izgara</string>
-    <string name="settings_columns">Sütun</string>
-    <string name="settings_columns_description">Izgaranın her satırındaki uygulama sayısı. Aynı anda iki satır görünür, diğerleri kaydırılır.</string>
+    <string name="settings_home_blocks">Bloklar</string>
+    <string name="settings_home_stage">Sahne</string>
+    <string name="settings_home_board">Pano</string>
     <string name="settings_last_used">“Son kullanım”ı göster</string>
+    <string name="settings_usage_permission">Android önce onayını ister: açılan listede Lanternfish Launcher’ı aç.</string>
     <string name="settings_clock">Saat biçimi</string>
-    <string name="settings_clock_description">Saatin ana ekranda ve ekran koruyucuda nasıl görüneceği.</string>
     <string name="settings_clock_auto">Otomatik</string>
     <string name="settings_clock_24">24 saatlik</string>
     <string name="settings_clock_12">12 saatlik</string>
     <string name="settings_order">Tüm uygulamalar sırası</string>
-    <string name="settings_order_description">Tüm uygulamalar ekranında uygulamaların nasıl sıralanacağı.</string>
     <string name="settings_order_alphabetical">Alfabetik</string>
     <string name="settings_order_recent">Son kullanılana göre</string>
     <string name="settings_system_apps">Sistem uygulamalarını göster</string>
 
     <!-- Ayarlar · arka plan -->
-    <string name="settings_background_description">Ana ekranın arkasında hareket eder ve odaktaki uygulamanın rengini alır. Bir uygulama açtığında durur.</string>
+    <string name="settings_background_description">Ana ekranın arkasında hareket eder ve odaktaki uygulamanın rengini alır.</string>
     <string name="settings_background_black">Siyah</string>
     <string name="settings_background_aurora">Aurora</string>
     <string name="settings_background_nebula">Bulutsu</string>
     <string name="settings_background_matrix">Matris</string>
+    <string name="settings_background_mosaic">Mozaik</string>
+    <string name="settings_background_badges">Rozetler</string>
+    <string name="settings_background_rings">Halkalar</string>
+    <string name="settings_background_shape">Şekil</string>
+    <string name="settings_background_photo">Fotoğraf</string>
+    <string name="settings_background_photo_description">Fotoğrafların ana ekranın arkasında, uygulamaların öne çıksın diye karartılmış.</string>
+    <string name="settings_background_photo_time_description">Her fotoğrafın ne kadar kalacağı ya da hep kalacak tek fotoğraf.</string>
+    <string name="settings_background_photo_day">1 gün</string>
+    <string name="settings_background_photo_one">Hep aynı fotoğraf</string>
+    <string name="settings_background_photo_choose">Kalacak fotoğrafı seç.</string>
     <string name="settings_intensity">Yoğunluk</string>
-    <string name="settings_intensity_description">Arka planın ne kadar parlak olduğu.</string>
     <string name="settings_intensity_low">Düşük</string>
     <string name="settings_intensity_medium">Orta</string>
     <string name="settings_intensity_high">Yüksek</string>
@@ -53,25 +58,27 @@
     <string name="settings_icon_pack_description_none">Kurulu paket yok: başlatıcının simgelerini almak için Lanternfish Icon Pack’i kur.</string>
     <string name="settings_icon_pack_none">Yok</string>
     <string name="settings_missing_icon">Simge yoksa</string>
-    <string name="settings_missing_icon_description">Paketinde simgesi olmayan bir uygulama için ne gösterilecek.</string>
     <string name="settings_missing_icon_monogram">Adın ilk harfi</string>
     <string name="settings_missing_icon_app">Uygulama simgesi</string>
 
     <!-- Ayarlar · ekran koruyucu -->
-    <string name="settings_screensaver_description">Fotoğraflar bu cihazdaki Pictures/Lanternfish klasöründen gelir.</string>
-    <string name="settings_screensaver_empty">Bu cihazdaki Pictures/Lanternfish klasörü boş: fotoğraf ekleyene kadar ekran koruyucu yalnızca saati gösterir. Bilgisayardan: adb push &lt;klasör&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_screensaver_description">Seçtiğin klasördeki fotoğrafları gösterir.</string>
+    <string name="settings_screensaver_empty">Fotoğraf olan bir klasör seç: o zamana kadar ekran koruyucu yalnızca saati gösterir.</string>
+    <string name="settings_saver_window">Pencere</string>
+    <string name="settings_saver_opening">Açılış</string>
+    <string name="settings_saver_album">Albüm</string>
     <string name="settings_folder">Klasör</string>
-    <plurals name="settings_folder_ready">
-        <item quantity="one">Pictures/Lanternfish · %d fotoğraf</item>
-        <item quantity="other">Pictures/Lanternfish · %d fotoğraf</item>
-    </plurals>
-    <string name="settings_folder_empty">Boş</string>
-    <string name="settings_folder_no_permission">İzin gerekli</string>
-    <string name="settings_folder_description">Bilgisayardan fotoğraf ekle: adb push &lt;klasör&gt; /sdcard/Pictures/Lanternfish</string>
-    <string name="settings_folder_rescan">Fotoğrafları yeniden tara</string>
+    <string name="settings_permission_needed">İzin gerekli</string>
+    <string name="settings_folder_description">Fotoğrafların geleceği klasörü seç. Burada yalnızca fotoğraf olan klasörler görünür.</string>
+    <string name="settings_folder_use">Bu klasörü kullan</string>
+    <string name="settings_folder_usb">USB sürücü</string>
+    <string name="settings_folder_choose">Klasör seç</string>
+    <string name="settings_folder_none">Bu cihazda henüz fotoğraf olan bir klasör yok.</string>
+    <string name="settings_folder_looking">Fotoğraf olan klasörler aranıyor…</string>
     <string name="settings_delay">Başlatma gecikmesi</string>
     <string name="settings_delay_description">Kumandaya dokunulmadan geçen süre.</string>
-    <string name="settings_delay_permission">Bunu değiştirmek bir izin gerektirir: bilgisayardan, adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <string name="settings_delay_android">Bunu Android ayarları belirler: orada ekran koruyucu olarak Lanternfish Launcher’ı ve ne zaman başlayacağını seç.</string>
+    <string name="settings_android_open">Android ayarlarını aç</string>
     <plurals name="settings_delay_minutes">
         <item quantity="one">%d dakika</item>
         <item quantity="other">%d dakika</item>
@@ -79,18 +86,12 @@
     <string name="settings_delay_hour">1 saat</string>
     <string name="settings_delay_never">Hiçbir zaman</string>
     <string name="settings_photo_seconds">Her fotoğraf kalır</string>
-    <string name="settings_photo_seconds_description">Her fotoğrafın bir sonrakine geçmeden önce ne kadar kaldığı.</string>
-    <plurals name="settings_photo_seconds_value">
-        <item quantity="one">%d saniye</item>
-        <item quantity="other">%d saniye</item>
-    </plurals>
+    <string name="settings_photo_seconds_short">%d sn</string>
     <string name="settings_photo_order">Sıra</string>
-    <string name="settings_photo_order_description">Fotoğrafların hangi sırayla geçeceği.</string>
     <string name="settings_photo_order_random">Rastgele</string>
     <string name="settings_photo_order_newest">En yeniden eskiye</string>
     <string name="settings_photo_order_oldest">En eskiden yeniye</string>
     <string name="settings_portraits">Dikey fotoğraflar</string>
-    <string name="settings_portraits_description">Dikey bir fotoğraf tek başına kenarlarda çok siyah boşluk bırakır: yan yana iki tane sığar.</string>
     <string name="settings_portraits_pair">Yan yana iki tane</string>
     <string name="settings_portraits_single">Tek tek</string>
     <string name="settings_captions">Saat ve açıklama</string>

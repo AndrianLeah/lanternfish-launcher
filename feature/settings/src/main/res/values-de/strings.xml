@@ -12,32 +12,37 @@
     <!-- Einstellungen · Startbildschirm -->
     <string name="settings_home_description">Apps auf dem Startbildschirm hinzufügen, entfernen und verschieben: Halte OK auf einer App gedrückt.</string>
     <string name="settings_home_count">Apps auf dem Startbildschirm</string>
-    <string name="settings_layout">Anordnung</string>
-    <string name="settings_layout_description">Wie der Startbildschirm die Apps zeigt.</string>
-    <string name="settings_layout_row">Reihe</string>
-    <string name="settings_layout_grid">Raster</string>
-    <string name="settings_columns">Spalten</string>
-    <string name="settings_columns_description">Apps in jeder Zeile des Rasters. Zwei Zeilen sind gleichzeitig sichtbar, die übrigen scrollen.</string>
+    <string name="settings_home_blocks">Blöcke</string>
+    <string name="settings_home_stage">Bühne</string>
+    <string name="settings_home_board">Tafel</string>
     <string name="settings_last_used">„Zuletzt verwendet“ anzeigen</string>
+    <string name="settings_usage_permission">Android braucht zuerst dein OK: Aktiviere in der Liste, die sich öffnet, Lanternfish Launcher.</string>
     <string name="settings_clock">Uhrzeitformat</string>
-    <string name="settings_clock_description">Wie die Uhrzeit auf dem Startbildschirm und im Bildschirmschoner erscheint.</string>
     <string name="settings_clock_auto">Automatisch</string>
     <string name="settings_clock_24">24-Stunden</string>
     <string name="settings_clock_12">12-Stunden</string>
     <string name="settings_order">Reihenfolge von Alle Apps</string>
-    <string name="settings_order_description">Wie die Apps in Alle Apps sortiert werden.</string>
     <string name="settings_order_alphabetical">Alphabetisch</string>
     <string name="settings_order_recent">Zuletzt verwendet</string>
     <string name="settings_system_apps">Systemapps anzeigen</string>
 
     <!-- Einstellungen · Hintergrund -->
-    <string name="settings_background_description">Bewegt sich hinter dem Startbildschirm und nimmt die Farbe der markierten App an. Sie hört auf, sobald du eine App öffnest.</string>
+    <string name="settings_background_description">Bewegt sich hinter dem Startbildschirm und nimmt die Farbe der markierten App an.</string>
     <string name="settings_background_black">Schwarz</string>
     <string name="settings_background_aurora">Aurora</string>
     <string name="settings_background_nebula">Nebel</string>
     <string name="settings_background_matrix">Matrix</string>
+    <string name="settings_background_mosaic">Mosaik</string>
+    <string name="settings_background_badges">Plaketten</string>
+    <string name="settings_background_rings">Ringe</string>
+    <string name="settings_background_shape">Form</string>
+    <string name="settings_background_photo">Foto</string>
+    <string name="settings_background_photo_description">Deine Fotos hinter dem Startbildschirm, abgedunkelt, damit deine Apps auffallen.</string>
+    <string name="settings_background_photo_time_description">Wie lange jedes Foto bleibt, oder ein Foto für immer.</string>
+    <string name="settings_background_photo_day">1 Tag</string>
+    <string name="settings_background_photo_one">Immer dasselbe Foto</string>
+    <string name="settings_background_photo_choose">Wähle das Foto, das bleiben soll.</string>
     <string name="settings_intensity">Intensität</string>
-    <string name="settings_intensity_description">Wie hell der Hintergrund ist.</string>
     <string name="settings_intensity_low">Niedrig</string>
     <string name="settings_intensity_medium">Mittel</string>
     <string name="settings_intensity_high">Hoch</string>
@@ -53,25 +58,27 @@
     <string name="settings_icon_pack_description_none">Kein Paket installiert: Installiere Lanternfish Icon Pack, um die Icons des Launchers zu bekommen.</string>
     <string name="settings_icon_pack_none">Keins</string>
     <string name="settings_missing_icon">Wenn ein Icon fehlt</string>
-    <string name="settings_missing_icon_description">Was für eine App gezeigt wird, die das Paket nicht hat.</string>
     <string name="settings_missing_icon_monogram">Anfangsbuchstabe des Namens</string>
     <string name="settings_missing_icon_app">Icon der App</string>
 
     <!-- Einstellungen · Bildschirmschoner -->
-    <string name="settings_screensaver_description">Die Fotos kommen aus dem Ordner Pictures/Lanternfish auf diesem Gerät.</string>
-    <string name="settings_screensaver_empty">Der Ordner Pictures/Lanternfish auf diesem Gerät ist leer: Solange keine Fotos drin sind, zeigt der Bildschirmschoner nur die Uhrzeit. Vom PC: adb push &lt;Ordner&gt; /sdcard/Pictures/Lanternfish</string>
+    <string name="settings_screensaver_description">Zeigt die Fotos aus einem Ordner deiner Wahl.</string>
+    <string name="settings_screensaver_empty">Wähle einen Ordner mit Fotos: Bis dahin zeigt der Bildschirmschoner nur die Uhrzeit.</string>
+    <string name="settings_saver_window">Fenster</string>
+    <string name="settings_saver_opening">Öffnung</string>
+    <string name="settings_saver_album">Album</string>
     <string name="settings_folder">Ordner</string>
-    <plurals name="settings_folder_ready">
-        <item quantity="one">Pictures/Lanternfish · %d Foto</item>
-        <item quantity="other">Pictures/Lanternfish · %d Fotos</item>
-    </plurals>
-    <string name="settings_folder_empty">Leer</string>
-    <string name="settings_folder_no_permission">Berechtigung nötig</string>
-    <string name="settings_folder_description">Fotos vom PC hinzufügen: adb push &lt;Ordner&gt; /sdcard/Pictures/Lanternfish</string>
-    <string name="settings_folder_rescan">Fotos erneut suchen</string>
+    <string name="settings_permission_needed">Berechtigung nötig</string>
+    <string name="settings_folder_description">Wähle den Ordner, aus dem die Fotos kommen. Hier erscheinen nur Ordner mit Fotos.</string>
+    <string name="settings_folder_use">Diesen Ordner verwenden</string>
+    <string name="settings_folder_usb">USB-Laufwerk</string>
+    <string name="settings_folder_choose">Ordner wählen</string>
+    <string name="settings_folder_none">Auf diesem Gerät gibt es noch keinen Ordner mit Fotos.</string>
+    <string name="settings_folder_looking">Suche nach Ordnern mit Fotos…</string>
     <string name="settings_delay">Starten nach</string>
     <string name="settings_delay_description">Wie lange die Fernbedienung unbenutzt bleibt.</string>
-    <string name="settings_delay_permission">Zum Ändern braucht es eine Berechtigung: vom PC aus adb shell appops set io.github.andrianleah.lanternfish WRITE_SETTINGS allow</string>
+    <string name="settings_delay_android">Das regeln die Android-Einstellungen: Wähle dort Lanternfish Launcher als Bildschirmschoner und wann er startet.</string>
+    <string name="settings_android_open">Android-Einstellungen öffnen</string>
     <plurals name="settings_delay_minutes">
         <item quantity="one">%d Minute</item>
         <item quantity="other">%d Minuten</item>
@@ -79,18 +86,12 @@
     <string name="settings_delay_hour">1 Stunde</string>
     <string name="settings_delay_never">Nie</string>
     <string name="settings_photo_seconds">Jedes Foto bleibt</string>
-    <string name="settings_photo_seconds_description">Wie lange jedes Foto zu sehen ist, bevor das nächste kommt.</string>
-    <plurals name="settings_photo_seconds_value">
-        <item quantity="one">%d Sekunde</item>
-        <item quantity="other">%d Sekunden</item>
-    </plurals>
+    <string name="settings_photo_seconds_short">%d s</string>
     <string name="settings_photo_order">Reihenfolge</string>
-    <string name="settings_photo_order_description">In welcher Reihenfolge die Fotos erscheinen.</string>
     <string name="settings_photo_order_random">Zufällig</string>
     <string name="settings_photo_order_newest">Neueste zuerst</string>
     <string name="settings_photo_order_oldest">Älteste zuerst</string>
     <string name="settings_portraits">Hochformat-Fotos</string>
-    <string name="settings_portraits_description">Ein einzelnes Hochformat-Foto lässt an den Seiten viel Schwarz: nebeneinander passen zwei.</string>
     <string name="settings_portraits_pair">Zwei nebeneinander</string>
     <string name="settings_portraits_single">Eins nach dem anderen</string>
     <string name="settings_captions">Uhrzeit und Bildunterschrift</string>

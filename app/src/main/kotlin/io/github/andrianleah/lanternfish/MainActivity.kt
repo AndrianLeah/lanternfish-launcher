@@ -17,6 +17,7 @@ import io.github.andrianleah.lanternfish.core.navigation.Screen
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.ui.LauncherRoot
 import javax.inject.Inject
 
@@ -31,6 +32,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var updates: LauncherUpdates
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The manifest's theme is only for the window the system shows while the process starts.
+        setTheme(DsR.style.Theme_Launcher)
         super.onCreate(savedInstanceState)
         // A launcher never finishes on Back. Screens that handle Back register after this callback,
         // so they run first; Back that reaches here goes home with the stored focus.

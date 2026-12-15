@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -89,6 +90,65 @@ class AppLauncherTest {
         installWith("silent.app")
         assertFalse(AppLauncher(context).launchPackage("silent.app"))
         assertFalse(AppLauncher(context).launchPackage("no.such.package"))
+    }
+
+    /** The system as [handlers] make it: what each opens, by class name or action; anything else finds no activity. */
+    private fun screensaverSettingsOpen(install: () -> Unit): Intent {
+        val app = context as Application
+        shadowOf(app).checkActivities(true)
+        install()
+        AppLauncher(context).openScreensaverSettings()
+        return shadowOf(app).nextStartedActivity
+    }
+
+    private fun installActivity(component: ComponentName, action: String? = null) {
+        val pm = shadowOf(context.packageManager)
+        pm.addActivityIfNotPresent(component)
+        action?.let {
+            pm.addIntentFilterForActivity(component, IntentFilter(it).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        }
+    }
+
+    private val tvScreensaver = ComponentName("com.android.tv.settings", "com.android.tv.settings.device.display.daydream.DaydreamActivity")
+
+    @Test
+    fun screensaverSettingsAreTheTvsOwn() {
+        // Some TVs answer DREAM_SETTINGS with a stub that only says no app can do it: the TV's screen comes first.
+        val intent = screensaverSettingsOpen {
+            installActivity(tvScreensaver)
+            installActivity(ComponentName("stub", "stub.Stub"), Settings.ACTION_DREAM_SETTINGS)
+        }
+        assertEquals(tvScreensaver, intent.component)
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+    }
+
+    @Test
+    fun screensaverSettingsFallBackToTheStandardScreen() {
+        val intent = screensaverSettingsOpen {
+            installActivity(ComponentName("settings", "settings.Dream"), Settings.ACTION_DREAM_SETTINGS)
+            installActivity(ComponentName("settings", "settings.Main"), Settings.ACTION_SETTINGS)
+        }
+        assertEquals(Settings.ACTION_DREAM_SETTINGS, intent.action)
+    }
+
+    @Test
+    fun screensaverSettingsFallBackToTheSettings() {
+        val intent = screensaverSettingsOpen {
+            installActivity(ComponentName("settings", "settings.Main"), Settings.ACTION_SETTINGS)
+        }
+        assertEquals(Settings.ACTION_SETTINGS, intent.action)
+    }
+
+    @Test
+    fun usageAccessOpensAndroidsList() {
+        val app = context as Application
+        shadowOf(app).checkActivities(true)
+        installActivity(ComponentName("settings", "settings.Usage"), Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        AppLauncher(context).openUsageAccess()
+        val intent = shadowOf(app).nextStartedActivity
+        assertEquals(Settings.ACTION_USAGE_ACCESS_SETTINGS, intent.action)
+        // Back returns to the launcher, not to the settings screen that was open before.
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0)
     }
 
     @Test

@@ -1,5 +1,15 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import androidx.compose.ui.test.requestFocus
+import java.time.LocalTime
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.runtime.key
+import io.github.andrianleah.lanternfish.core.text.LastUsed
+import io.github.andrianleah.lanternfish.core.settings.TileSize
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import io.github.andrianleah.lanternfish.designsystem.AppTones
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
@@ -22,9 +32,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
-import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
-import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,10 +59,12 @@ class HomeScreenTest {
     private val launched = mutableListOf<String>()
     private val removed = mutableListOf<String>()
     private val moves = mutableListOf<Pair<Int, Int>>()
+    private val opened = mutableListOf<String>()
+    private var sizes by mutableStateOf(emptyMap<String, TileSize>())
     private var shellBacks = 0
 
     private fun card(pkg: String, label: String) =
-        HomeCard(pkg, label, IconSource.Letter(label.take(1)), NeutralAppColors, brand = null, lastUsed = null)
+        HomeCard(pkg, label, IconSource.Letter(label.take(1)), AppTones.Grey, brand = null, lastUsed = null)
 
     private val four = listOf(
         card("app.a", "Alfa"),
@@ -69,8 +79,7 @@ class HomeScreenTest {
     private fun show(
         initial: List<HomeCard> = four,
         focus: HomeFocus = HomeFocus.First,
-        layout: HomeLayout = HomeLayout.ROW,
-        columns: Int = 3,
+        style: HomeStyle = HomeStyle.BLOCKS,
     ) {
         cards = initial
         rule.setContent {
@@ -84,20 +93,22 @@ class HomeScreenTest {
                     h24 = true,
                     initialFocus = focus,
                     homeSignal = signal,
-                    onLaunch = { launched += it },
-                    onAdd = {},
-                    onAllApps = {},
-                    onSettings = {},
-                    onMove = { from, to -> moves += from to to },
-                    // Like the view model: the card leaves the list.
-                    onRemove = { pkg ->
-                        removed += pkg
-                        cards = cards.filter { it.packageName != pkg }
-                    },
-                    onAppInfo = {},
+                    actions = HomeActions(
+                        launch = { launched += it },
+                        add = {},
+                        allApps = { opened += "all apps" },
+                        settings = { opened += "settings" },
+                        move = { from, to -> moves += from to to },
+                        // Like the view model: the card leaves the list.
+                        remove = { pkg ->
+                            removed += pkg
+                            cards = cards.filter { it.packageName != pkg }
+                        },
+                        appInfo = {},
+                        resize = { pkg, size -> sizes = sizes + (pkg to size) },
+                    ),
                     onFocusChanged = { _, _ -> },
-                    layout = layout,
-                    columns = columns,
+                    look = HomeLook(style, sizes),
                 )
             }
         }
@@ -114,6 +125,8 @@ class HomeScreenTest {
     private fun left(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
 
     private fun width(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().size.width
+
+    private fun assertRowAtRest() = cards.forEach { assertEquals(it.label, 150, width(HomeTags.card(it.packageName))) }
 
     private fun longPress(pkg: String) {
         rule.onNodeWithTag(HomeTags.card(pkg)).performSemanticsAction(SemanticsActions.OnLongClick)
@@ -177,73 +190,178 @@ class HomeScreenTest {
 
     private fun cards(vararg labels: String) = labels.map { card("app.${it.lowercase()}", it) }
 
+    // Four apps on the board: Alfa large, Bravo wide beside it over Charlie and Delta, and the Add tile under them all.
+
     @Test
-    fun gridShowsEveryAppAndTheAddTile() {
-        show(layout = HomeLayout.GRID)
+    fun theBoardHasEveryAppAndTheLaunchersButtons() {
+        show(style = HomeStyle.BOARD)
         listOf("app.a", "app.b", "app.c", "app.d").forEach { rule.onNodeWithTag(HomeTags.card(it)).assertIsDisplayed() }
-        rule.onNodeWithTag(HomeTags.ADD).assertIsDisplayed()
+        listOf(HomeTags.ADD, HomeTags.ALL_APPS, HomeTags.SETTINGS).forEach { rule.onNodeWithTag(it).assertIsDisplayed() }
         focused(HomeTags.card("app.a"))
+        // The hour over the minutes.
+        rule.onNodeWithText("21").assertIsDisplayed()
+        rule.onNodeWithText("47").assertIsDisplayed()
     }
 
     @Test
-    fun gridMovesFocusAcrossAndDown() {
-        // Three columns: Alfa Bravo Charlie, then Delta and the Add tile.
-        show(layout = HomeLayout.GRID)
+    fun theDpadGoesAroundTheBoard() {
+        show(style = HomeStyle.BOARD)
         press(Key.DirectionRight)
         focused(HomeTags.card("app.b"))
+        press(Key.DirectionRight)
+        focused(HomeTags.card("app.b"))
+        press(Key.DirectionDown)
+        focused(HomeTags.card("app.c"))
+        press(Key.DirectionRight)
+        focused(HomeTags.card("app.d"))
         press(Key.DirectionDown)
         focused(HomeTags.ADD)
         press(Key.DirectionLeft)
-        focused(HomeTags.card("app.d"))
+        focused(HomeTags.SETTINGS)
+        press(Key.DirectionCenter)
+        press(Key.DirectionLeft)
+        focused(HomeTags.ALL_APPS)
+        press(Key.DirectionCenter)
+        assertEquals(listOf("settings", "all apps"), opened)
         press(Key.DirectionUp)
         focused(HomeTags.card("app.a"))
     }
 
+    /** The focused tile grows and the others make room; with focus on the launcher's own tiles, every app is at rest. */
     @Test
-    fun gridNeverLeavesSideways() {
-        show(layout = HomeLayout.GRID)
-        press(Key.DirectionLeft)
-        focused(HomeTags.card("app.a"))
+    fun theFocusedTileGrows() {
+        show(style = HomeStyle.BOARD)
+        val open = width(HomeTags.card("app.a"))
         press(Key.DirectionRight)
-        press(Key.DirectionRight)
-        press(Key.DirectionRight)
-        focused(HomeTags.card("app.c"))
+        assertTrue(width(HomeTags.card("app.a")) < open)
+        press(Key.DirectionDown)
+        assertTrue(width(HomeTags.card("app.c")) > width(HomeTags.card("app.d")))
+        // The board is as wide as ever: its last column ends where the margin begins.
+        assertEquals(1920f - 96f, rule.onNodeWithTag(HomeTags.card("app.d")).fetchSemanticsNode().boundsInRoot.right, 1.5f)
     }
 
     @Test
-    fun gridUpFromTheTopRowGoesToTheToolbar() {
-        show(layout = HomeLayout.GRID)
+    fun aLongBoardGoesOnToTheRight() {
+        show((1..14).map { card("app.$it", "App $it") }, style = HomeStyle.BOARD)
+        rule.onNodeWithTag(HomeTags.card("app.8")).assertIsNotDisplayed()
+        repeat(3) { press(Key.DirectionRight) }
+        val screen = rule.onRoot().fetchSemanticsNode().size.width
+        val seen = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+        assertTrue("$seen", seen.left >= 95f && seen.right <= screen - 95f)
+        rule.onNodeWithText("21").assertIsNotDisplayed()
+        // And back, to the clock.
+        repeat(8) { press(Key.DirectionLeft) }
+        rule.onNodeWithText("21").assertIsDisplayed()
+    }
+
+    /** OK on Size goes on to the next one, and the menu stays to go on; the board changes behind it. */
+    @Test
+    fun theMenuChangesTheTilesSize() {
+        show(style = HomeStyle.BOARD)
+        press(Key.DirectionRight)
+        longPress("app.b")
+        press(Key.DirectionDown)
+        focused(HomeTags.MENU_SIZE)
+        rule.onNodeWithText("Size: Wide").assertIsDisplayed()
+        press(Key.DirectionCenter)
+        assertEquals(mapOf("app.b" to TileSize.SMALL), sizes)
+        rule.onNodeWithText("Size: Small").assertIsDisplayed()
+        press(Key.DirectionCenter)
+        rule.onNodeWithText("Size: Large").assertIsDisplayed()
+        rule.pressBackKey()
+        focused(HomeTags.card("app.b"))
+    }
+
+    /** Wherever the app is on the board, its menu is whole on the screen and covers none of it. */
+    @Test
+    fun theMenuIsBesideItsTile() {
+        show((1..12).map { card("app.$it", "App $it") }, style = HomeStyle.BOARD)
+        val screen = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        for (app in 1..12) {
+            signal++
+            rule.waitForIdle()
+            rule.onNodeWithTag(HomeTags.card("app.$app")).requestFocus()
+            rule.waitForIdle()
+            longPress("app.$app")
+            val menu = rule.onNodeWithTag(HomeTags.MENU).fetchSemanticsNode().boundsInRoot
+            val tile = rule.onNodeWithTag(HomeTags.card("app.$app")).fetchSemanticsNode().boundsInRoot
+            assertTrue("app $app: $menu over $tile", !menu.overlaps(tile))
+            assertTrue("app $app: $menu", menu.left >= 0f && menu.top >= 31f && menu.right <= screen.right && menu.bottom <= screen.bottom - 31f)
+            rule.pressBackKey()
+        }
+    }
+
+    @Test
+    fun onlyTheBoardHasSizes() {
+        show()
+        longPress("app.a")
+        rule.onNodeWithTag(HomeTags.MENU_SIZE).assertDoesNotExist()
+    }
+
+    /** The stage is the focused app's: its name is there, and changes with the focus in the dock. */
+    @Test
+    fun theStageShowsTheFocusedApp() {
+        show(style = HomeStyle.STAGE)
+        rule.onNodeWithTag(HomeTags.STAGE_NAME).assertTextEquals("Alfa")
+        press(Key.DirectionRight)
+        rule.onNodeWithTag(HomeTags.STAGE_NAME).assertTextEquals("Bravo")
+        assertEquals(232, width(HomeTags.card("app.b")))
+        assertEquals(132, width(HomeTags.card("app.a")))
+        repeat(3) { press(Key.DirectionRight) }
+        focused(HomeTags.ADD)
+        rule.onNodeWithTag(HomeTags.STAGE_NAME).assertTextEquals("Add an app")
+    }
+
+    /** With focus in the toolbar the app stays on stage, and its place in the dock closes. */
+    @Test
+    fun theStageKeepsItsAppUnderTheToolbar() {
+        show(style = HomeStyle.STAGE)
         press(Key.DirectionRight)
         press(Key.DirectionUp)
         focused(HomeTags.ALL_APPS)
+        rule.onNodeWithTag(HomeTags.STAGE_NAME).assertTextEquals("Bravo")
+        assertEquals(132, width(HomeTags.card("app.b")))
         press(Key.DirectionDown)
         focused(HomeTags.card("app.b"))
     }
 
     @Test
-    fun gridShowsTwoRowsAndScrollsAWholeRow() {
-        // Alfa Bravo Charlie / Delta Echo Foxtrot / Golf Hotel and the Add tile: the third row is off screen.
-        show(cards("Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel"), layout = HomeLayout.GRID)
-        rule.onNodeWithTag(HomeTags.card("app.golf")).assertIsNotDisplayed()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        focused(HomeTags.card("app.golf"))
-        rule.onNodeWithTag(HomeTags.card("app.golf")).assertIsDisplayed()
-        rule.onNodeWithTag(HomeTags.card("app.delta")).assertIsDisplayed()
-        rule.onNodeWithTag(HomeTags.card("app.alfa")).assertIsNotDisplayed()
+    fun theStageSaysWhenTheAppWasUsed() {
+        show(four.map { it.copy(lastUsed = LastUsed.Today(LocalTime.of(21, 40))) }, style = HomeStyle.STAGE)
+        rule.onNodeWithTag(HomeTags.STAGE_DETAIL).assertTextEquals("Last used · today, 21:40")
     }
 
     @Test
-    fun gridMoveGoesByRows() {
-        show(cards("Alfa", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot"), layout = HomeLayout.GRID)
-        press(Key.DirectionRight)
-        longPress("app.bravo")
-        press(Key.DirectionCenter)
-        rule.onNodeWithText(MOVE_HINT_GRID).assertIsDisplayed()
-        press(Key.DirectionDown)
-        press(Key.DirectionCenter)
-        assertEquals(listOf(1 to 4), moves)
+    fun everyStyleStartsEmpty() {
+        var style by mutableStateOf(HomeStyle.STAGE)
+        rule.setContent {
+            LauncherTheme {
+                key(style) { HomeScreen(emptyList(), "21:47", "", true, HomeFocus.First, 0, NoActions, { _, _ -> }, HomeLook(style)) }
+            }
+        }
+        for (each in HomeStyle.entries) {
+            style = each
+            rule.waitForIdle()
+            focused(HomeTags.ADD)
+        }
     }
+
+    private fun moving(style: HomeStyle) {
+        show(style = style)
+        startMovingB()
+        press(Key.DirectionUp)
+        press(Key.DirectionDown)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        assertEquals(listOf(1 to 2), moves)
+        rule.onNodeWithText(MOVE_HINT).assertDoesNotExist()
+        focused(HomeTags.card("app.b"))
+        assertTrue(launched.isEmpty())
+    }
+
+    @Test fun anAppMovesOnTheStage() = moving(HomeStyle.STAGE)
+
+    @Test fun anAppMovesOnTheBoard() = moving(HomeStyle.BOARD)
 
     @Test
     fun upGoesToToolbarAndDownReturns() {
@@ -255,14 +373,46 @@ class HomeScreenTest {
         focused(HomeTags.card("app.b"))
     }
 
+    /** Only what has the focus looks focused: with focus in the toolbar, the whole row is at rest. */
     @Test
-    fun toolbarFocusKeepsCardOpen() {
+    fun toolbarFocusClosesTheCardAndDownOpensItAgain() {
         show()
         press(Key.DirectionRight)
         press(Key.DirectionUp)
         focused(HomeTags.ALL_APPS)
-        assertEquals(640, width(HomeTags.card("app.b")))
-        assertEquals(172, width(HomeTags.card("app.a")))
+        assertRowAtRest()
+        press(Key.DirectionDown)
+        focused(HomeTags.card("app.b"))
+        assertEquals(744, width(HomeTags.card("app.b")))
+        assertEquals(150, width(HomeTags.card("app.a")))
+    }
+
+    @Test
+    fun comingBackToTheToolbarOpensNoCard() {
+        show(focus = HomeFocus.SettingsButton)
+        focused(HomeTags.SETTINGS)
+        assertRowAtRest()
+    }
+
+    /** The menu belongs to its card, so the card stays open under it. */
+    @Test
+    fun menuKeepsItsCardOpen() {
+        show()
+        press(Key.DirectionRight)
+        longPress("app.b")
+        assertEquals(744, width(HomeTags.card("app.b")))
+    }
+
+    /** The last card, opened by scrolling the row, opens whole again after the toolbar. */
+    @Test
+    fun theLastCardOpensWholeAgainAfterTheToolbar() {
+        show(initial = (1..9).map { card("app.$it", "App $it") }, focus = HomeFocus.Card("app.9"))
+        press(Key.DirectionUp)
+        assertEquals(150, width(HomeTags.card("app.9")))
+        press(Key.DirectionDown)
+        focused(HomeTags.card("app.9"))
+        assertEquals(744, width(HomeTags.card("app.9")))
+        assertTrue(left(HomeTags.card("app.9")) + 744f <= 1920f - 95f)
     }
 
     @Test
@@ -290,10 +440,10 @@ class HomeScreenTest {
         press(Key.DirectionRight)
         longPress("app.b")
         val menu = rule.onNodeWithTag(HomeTags.MENU).fetchSemanticsNode().boundsInRoot
-        assertEquals(306f, left(HomeTags.card("app.b")))
-        assertEquals(306f, menu.left)
-        assertEquals(580f - 32f, menu.bottom)
-        assertEquals(226f, menu.top)
+        assertEquals(260f, left(HomeTags.card("app.b")))
+        assertEquals(260f, menu.left)
+        assertEquals(584f - 32f, menu.bottom)
+        assertEquals(230f, menu.top)
     }
 
     @Test
@@ -455,15 +605,14 @@ class HomeScreenTest {
     private companion object {
         const val EMPTY_HINT = "Add the apps you use most: you’ll find them here, in the order you like."
         const val MOVE_HINT = "← → move   ·   OK confirm   ·   Back cancel"
-        const val MOVE_HINT_GRID = "← → ↑ ↓ move   ·   OK confirm   ·   Back cancel"
+        val NoActions = HomeActions({}, {}, {}, {}, { _, _ -> }, {}, {}, { _, _ -> })
     }
 
     /** Opens the menu of the focused card [pkg] and chooses Remove from home. */
     private fun remove(pkg: String) {
         focused(HomeTags.card(pkg))
         longPress(pkg)
-        press(Key.DirectionDown)
-        focused(HomeTags.MENU_REMOVE)
+        while (rule.onAllNodes(hasTestTag(HomeTags.MENU_REMOVE) and isFocused()).fetchSemanticsNodes().isEmpty()) press(Key.DirectionDown)
         // Frame by frame: the toolbar never lights up on the way.
         rule.mainClock.autoAdvance = false
         rule.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
@@ -476,11 +625,12 @@ class HomeScreenTest {
         rule.onNodeWithTag(HomeTags.card(pkg)).assertDoesNotExist()
     }
 
-    private fun removalGoesToTheNextThenThePrevious(layout: HomeLayout) {
-        show(four, HomeFocus.Card("app.b"), layout)
+    private fun removalGoesToTheNextThenThePrevious(style: HomeStyle) {
+        show(four, HomeFocus.Card("app.b"), style)
         remove("app.b")
         focused(HomeTags.card("app.c"))
-        press(Key.DirectionRight)
+        // On the board Delta is under Charlie now.
+        press(if (style == HomeStyle.BOARD) Key.DirectionDown else Key.DirectionRight)
         // Delta is the last app now: the one before it takes the focus.
         remove("app.d")
         focused(HomeTags.card("app.c"))
@@ -491,16 +641,16 @@ class HomeScreenTest {
         assertEquals(listOf("app.b", "app.d", "app.c", "app.a"), removed)
     }
 
-    @Test
-    fun removingACardGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeLayout.ROW)
+    @Test fun removingABlockGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeStyle.BLOCKS)
 
-    @Test
-    fun removingATileGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeLayout.GRID)
+    @Test fun removingFromTheStageGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeStyle.STAGE)
+
+    @Test fun removingATileGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeStyle.BOARD)
 
     /** Uninstalled from its App info screen, or from a PC, with the focus on it. */
     @Test
     fun anUninstalledTileGivesItsFocusToTheNext() {
-        show(four, HomeFocus.Card("app.c"), HomeLayout.GRID)
+        show(four, HomeFocus.Card("app.c"), HomeStyle.BOARD)
         cards = four.filter { it.packageName != "app.c" }
         rule.waitForIdle()
         focused(HomeTags.card("app.d"))

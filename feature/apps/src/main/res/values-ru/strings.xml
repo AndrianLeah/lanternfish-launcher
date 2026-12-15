@@ -15,6 +15,7 @@
 
     <!-- Добавить на главный экран -->
     <string name="apps_add_title">Добавить на главный экран</string>
+    <string name="apps_add_none">Все приложения уже на главном экране.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="one">%d приложение ещё не на экране · OK — добавить</item>
         <item quantity="few">%d приложения ещё не на экране · OK — добавить</item>

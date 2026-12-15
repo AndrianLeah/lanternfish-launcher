@@ -1,5 +1,10 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxSize
+import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -76,27 +81,29 @@ fun MenuItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = stateOnMenu(focused)
+    val ink = if (focused) focusInk else LauncherColors.ContentPrimary
+    val corner by animateDpAsState(if (focused) 35.dp else 20.dp, LauncherMotion.settle(), label = "corner")
     val fill = when {
-        focused -> LauncherColors.FocusSurface
+        focused -> focusFill
         selected -> LauncherColors.SurfaceShape
         else -> LauncherColors.SurfaceShape.copy(alpha = 0f)
     }
     FlatSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(corner),
         container = fill,
         content = ink,
         interactionSource = interaction,
         modifier = modifier.width(460.dp).height(70.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 18.dp),
+            Modifier.fillMaxSize().padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(32.dp))
-            Text(label, style = LauncherType.Menu, color = ink, maxLines = 1)
+            // A long one, as some are in German, takes two lines.
+            Text(label, style = LauncherType.Menu.copy(lineHeight = 29.sp), color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             // 12 after the label: the row's 18 spacing, less 6.
             if (dot) Box(Modifier.offset(x = (-6).dp).size(10.dp).background(ink, CircleShape).testTag(DOT_TAG))
         }

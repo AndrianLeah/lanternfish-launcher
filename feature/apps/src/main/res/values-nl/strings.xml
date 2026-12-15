@@ -13,6 +13,7 @@
 
     <!-- Toevoegen aan startscherm -->
     <string name="apps_add_title">Toevoegen aan startscherm</string>
+    <string name="apps_add_none">Alle apps staan al op het startscherm.</string>
     <plurals name="apps_add_subtitle">
         <item quantity="one">%d app nog niet op het startscherm · OK om toe te voegen</item>
         <item quantity="other">%d apps nog niet op het startscherm · OK om toe te voegen</item>

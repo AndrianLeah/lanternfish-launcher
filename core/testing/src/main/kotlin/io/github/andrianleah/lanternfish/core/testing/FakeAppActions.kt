@@ -10,6 +10,10 @@ class FakeAppActions : AppActions {
     val uninstalled = mutableListOf<String>()
     var systemSettingsOpened = 0
         private set
+    var usageAccessOpened = 0
+        private set
+    var screensaverSettingsOpened = 0
+        private set
     var screensaverStarts = 0
         private set
 
@@ -36,6 +40,14 @@ class FakeAppActions : AppActions {
 
     override fun openSystemSettings() {
         systemSettingsOpened++
+    }
+
+    override fun openUsageAccess() {
+        usageAccessOpened++
+    }
+
+    override fun openScreensaverSettings() {
+        screensaverSettingsOpened++
     }
 
     override fun startScreensaver() {

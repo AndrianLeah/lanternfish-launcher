@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.background
 
+import kotlin.math.roundToInt
+import io.github.andrianleah.lanternfish.designsystem.components.ShapeTable
 import android.content.res.AssetManager
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
@@ -42,6 +44,12 @@ private const val NO_FOCUS_Y = -2f
 
 private const val LOG_EVERY_FRAMES = 120
 
+/** How long a shape takes to turn into another, over the whole screen; a new app waits for it, so no shape ever jumps. */
+private const val SHAPE_CHANGE_S = 1.2f
+
+/** The shape before any app has had focus: a round one, with twelve soft lobes. */
+private const val FIRST_SHAPE = 4
+
 /**
  * Draws one background shader on a full-screen quad. GL runs only on the GL thread: the shaders
  * compile there, and a shader that fails to compile or link is logged and leaves the frame black.
@@ -61,6 +69,12 @@ class BackgroundRenderer(
 
     @Volatile private var gain = 1f
 
+    @Volatile private var wantedShape = FIRST_SHAPE
+
+    /** Whether a shape is turning into another, which needs every frame. */
+    @Volatile var changing = false
+        private set
+
     @Volatile private var pulseStartNanos = System.nanoTime() - (MAX_PULSE_S * 1e9f).toLong()
 
     // GL thread only.
@@ -78,6 +92,11 @@ class BackgroundRenderer(
     private var focusX = 0f
     private var focusY = NO_FOCUS_Y
     private var focusPlaced = false
+    private var shapes = 0
+    private var shape = FIRST_SHAPE
+    private var lastShape = FIRST_SHAPE
+    private var shapeSeconds = MAX_PULSE_S
+    private var shapeChanges = 0
     private var timedFrames = 0
     private var timedNanos = 0L
 
@@ -94,6 +113,11 @@ class BackgroundRenderer(
         gain = g
     }
 
+    /** The app's shape, by its index in [ShapeTable]: what is on screen turns into it. */
+    fun setShape(index: Int) {
+        wantedShape = index
+    }
+
     /** Starts Matrix's ripple again: call it when focus moves to another app. */
     fun restartPulse() {
         pulseStartNanos = System.nanoTime()
@@ -103,6 +127,7 @@ class BackgroundRenderer(
         // A new EGL context: any earlier program went with the old one.
         program = buildProgram()
         uniforms = if (program != 0) Uniforms(program) else null
+        shapes = if (program != 0 && kind.hasShapes) shapeTexture() else 0
         GLES20.glClearColor(0f, 0f, 0f, 1f)
     }
 
@@ -144,9 +169,65 @@ class BackgroundRenderer(
         GLES20.glUniform2f(u.focus, focusX, focusY)
         GLES20.glUniform1f(u.pulse, ((nowNanos - pulseStartNanos) / 1e9f).coerceIn(0f, MAX_PULSE_S))
         GLES20.glUniform1f(u.gain, gain)
+        if (shapes != 0) drawShapes(u, step)
         GLES20.glEnableVertexAttribArray(POSITION)
         GLES20.glVertexAttribPointer(POSITION, 2, GLES20.GL_FLOAT, false, 0, quad)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, QUAD.size / 2)
+    }
+
+    /** The last shape, this one, and how long ago it changed; the newest app's comes once the change before is over. */
+    private fun drawShapes(u: Uniforms, step: Float) {
+        shapeSeconds = min(shapeSeconds + step, MAX_PULSE_S)
+        val wanted = wantedShape
+        if (wanted != shape && shapeSeconds >= SHAPE_CHANGE_S) {
+            lastShape = shape
+            shape = wanted
+            shapeSeconds = 0f
+            shapeChanges++
+        }
+        changing = shapeSeconds < SHAPE_CHANGE_S
+        GLES20.glUniform1f(u.from, lastShape.toFloat())
+        GLES20.glUniform1f(u.to, shape.toFloat())
+        GLES20.glUniform1f(u.since, shapeSeconds)
+        GLES20.glUniform1f(u.count, shapeChanges.toFloat())
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, shapes)
+        GLES20.glUniform1i(u.shapes, 0)
+    }
+
+    /**
+     * [ShapeTable] as a texture, a row per shape: each distance in two bytes, then the next direction's, so that one
+     * read is enough to blend between them. Eight bits would show as steps along an edge as large as the screen.
+     */
+    private fun shapeTexture(): Int {
+        val radii = ShapeTable.radii
+        val bytes = ByteBuffer.allocateDirect(ShapeTable.ANGLES * SHAPE_ROWS * 4)
+        for (row in 0 until SHAPE_ROWS) for (i in 0 until ShapeTable.ANGLES) {
+            fun at(angle: Int) = if (row < ShapeTable.count) {
+                (radii[row * ShapeTable.ANGLES + angle % ShapeTable.ANGLES] * 65535f).roundToInt()
+            } else {
+                0
+            }
+            for (v in intArrayOf(at(i), at(i + 1))) {
+                bytes.put((v shr 8).toByte())
+                bytes.put((v and 0xFF).toByte())
+            }
+        }
+        bytes.position(0)
+        val id = IntArray(1)
+        GLES20.glGenTextures(1, id, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id[0])
+        for (filter in intArrayOf(GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_TEXTURE_MAG_FILTER)) {
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, filter, GLES20.GL_NEAREST)
+        }
+        for (wrap in intArrayOf(GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_TEXTURE_WRAP_T)) {
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, wrap, GLES20.GL_CLAMP_TO_EDGE)
+        }
+        GLES20.glTexImage2D(
+            GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, ShapeTable.ANGLES, SHAPE_ROWS, 0,
+            GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, bytes,
+        )
+        return id[0]
     }
 
     /** The first point is taken at once; later ones are eased toward, as in the prototype. */
@@ -170,7 +251,7 @@ class BackgroundRenderer(
     private fun buildProgram(): Int {
         val file = shaderFile(kind) ?: return 0
         val source = try {
-            readShader(COMMON_FILE) + "\n" + readShader(file)
+            listOfNotNull(COMMON_FILE, SHAPES_FILE.takeIf { kind.hasShapes }, file).joinToString("\n") { readShader(it) }
         } catch (e: IOException) {
             Log.e(BACKGROUND_LOG_TAG, "Cannot read $file", e)
             return 0
@@ -236,18 +317,31 @@ class BackgroundRenderer(
         val focus = GLES20.glGetUniformLocation(program, "uFocus")
         val pulse = GLES20.glGetUniformLocation(program, "uPulse")
         val gain = GLES20.glGetUniformLocation(program, "uGain")
+        val shapes = GLES20.glGetUniformLocation(program, "uShapes")
+        val from = GLES20.glGetUniformLocation(program, "uFrom")
+        val to = GLES20.glGetUniformLocation(program, "uTo")
+        val since = GLES20.glGetUniformLocation(program, "uSince")
+        val count = GLES20.glGetUniformLocation(program, "uCount")
     }
 
     internal companion object {
         private const val SHADER_DIR = "shaders"
         const val COMMON_FILE = "common.glsl"
+        const val SHAPES_FILE = "shapes.glsl"
+
+        /** The texture's height: a power of two that holds every shape. */
+        private const val SHAPE_ROWS = 16
 
         /** Two triangles as a strip, covering clip space. */
         private val QUAD = floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)
 
-        /** The fragment shader body under assets/shaders, prefixed with [COMMON_FILE]; none for Black. */
+        /** The fragment shader body under assets/shaders, after [COMMON_FILE] and, for the shapes, [SHAPES_FILE]. */
         fun shaderFile(kind: Background): String? = when (kind) {
-            Background.BLACK -> null
+            Background.BLACK, Background.PHOTO -> null
+            Background.MOSAIC -> "mosaic.frag"
+            Background.BADGES -> "badges.frag"
+            Background.RINGS -> "rings.frag"
+            Background.SHAPE -> "shape.frag"
             Background.AURORA -> "aurora.frag"
             Background.NEBULA -> "nebula.frag"
             Background.MATRIX -> "matrix.frag"

@@ -5,9 +5,12 @@
     <string name="home_add_card">アプリを追加</string>
     <string name="home_empty_hint">よく使うアプリを追加してください。好きな順番でここに並びます。</string>
     <string name="home_menu_move">移動</string>
+    <string name="home_menu_size">サイズ: %1$s</string>
+    <string name="home_size_large">大</string>
+    <string name="home_size_wide">横長</string>
+    <string name="home_size_small">小</string>
     <string name="home_menu_remove">ホームから削除</string>
     <string name="home_menu_info">アプリ情報</string>
     <!-- Quoted so that the runs of spaces around the dots are kept. -->
     <string name="home_move_hint">"← → 移動   ·   OK 決定   ·   戻る キャンセル"</string>
-    <string name="home_move_hint_grid">"← → ↑ ↓ 移動   ·   OK 決定   ·   戻る キャンセル"</string>
 </resources>

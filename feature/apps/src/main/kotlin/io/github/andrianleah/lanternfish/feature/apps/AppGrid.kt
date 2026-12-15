@@ -60,7 +60,8 @@ internal object AppsTags {
     fun tile(packageName: String) = "apps.tile.$packageName"
 }
 
-private const val COLUMNS = 7
+private const val COLUMNS = 8
+private val Margin = 96.dp
 private val TileWidth = 204.dp
 private val MenuOffsetX = 24.dp
 private val MenuOffsetY = 40.dp
@@ -76,7 +77,7 @@ private class FocusTracker {
 }
 
 /**
- * The grid shared by All apps and Add to home: title, subtitle and seven columns of
+ * The grid shared by All apps and Add to home: title, subtitle and eight columns of
  * tiles. The first tile takes focus on open; when the focused tile leaves the list, focus moves
  * to the tile that took its place, or to the previous one when it was last.
  *
@@ -155,21 +156,21 @@ internal fun AppGrid(
     ) {
         Text(
             title,
-            style = LauncherType.ScreenTitle,
+            style = LauncherType.SettingsTitle,
             color = LauncherColors.ContentPrimary,
-            modifier = Modifier.padding(start = 120.dp, top = 92.dp),
+            modifier = Modifier.padding(start = Margin, top = 84.dp),
         )
         Text(
             subtitle,
             style = LauncherType.Secondary,
             color = LauncherColors.ContentSecondary,
-            modifier = Modifier.padding(start = 122.dp, top = 178.dp),
+            modifier = Modifier.padding(start = Margin + 4.dp, top = 190.dp),
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(COLUMNS),
             state = gridState,
             modifier = Modifier
-                .padding(start = Dimens.Margin, top = 260.dp)
+                .padding(start = Margin, top = 256.dp)
                 .width(TileWidth * COLUMNS + Dimens.Gap * (COLUMNS - 1))
                 .fillMaxHeight()
                 .focusProperties { onExit = { if (menuFor != null && requestedFocusDirection in DpadDirections) cancelFocusChange() } }
@@ -183,6 +184,7 @@ internal fun AppGrid(
                 GridTile(
                     label = item.label,
                     icon = item.icon,
+                    shapeKey = key,
                     onClick = {
                         if (clickRemoves) moveOn(key)
                         onClick(item)

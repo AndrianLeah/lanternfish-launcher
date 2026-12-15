@@ -1,5 +1,12 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import org.junit.Assert.assertFalse
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onParent
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -61,36 +68,41 @@ class SectionHomeTest {
 
     private fun focused(tag: String) = rule.onNodeWithTag(tag).assertIsFocused()
 
-    private fun openClockSheet() {
-        // Layout, Last used, then the clock.
+    /** The clock's formats are on its row, the chosen one marked. */
+    @Test
+    fun theClocksFormatsAreOnItsRow() {
+        show()
+        listOf("Automatic", "24-hour", "12-hour").forEach { rule.onNodeWithTag(SettingsTags.CLOCK).assertTextContains(it) }
+        // The style, Last used, then the clock.
         press(Key.DirectionRight)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
         focused(SettingsTags.CLOCK)
-        press(Key.DirectionCenter)
-    }
-
-    @Test
-    fun clockSheetOffersAutomaticFirst() {
-        show()
-        rule.onNodeWithTag(SettingsTags.CLOCK).assertTextContains("Automatic")
-        openClockSheet()
-        // The sheet opens on the chosen option, the first; then 24-hour and 12-hour follow.
-        focused(SettingsTags.option("Automatic"))
-        press(Key.DirectionDown)
-        focused(SettingsTags.option("24-hour"))
-        press(Key.DirectionDown)
-        focused(SettingsTags.option("12-hour"))
-        press(Key.DirectionCenter)
+        chosen("Automatic")
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        chosen("12-hour")
         assertEquals(ClockFormat.H12, settings.clock)
     }
 
     @Test
-    fun aStoredChoiceIsTheOneSelected() {
+    fun aStoredChoiceIsTheOneMarked() {
         settings = settings.copy(clock = ClockFormat.H24)
         show()
-        rule.onNodeWithTag(SettingsTags.CLOCK).assertTextContains("24-hour")
-        openClockSheet()
-        focused(SettingsTags.option("24-hour"))
+        chosen("24-hour")
+    }
+
+    private fun chosen(label: String) = rule.onNodeWithText(label, useUnmergedTree = true).onParent().assertIsSelected()
+
+    /** The small drawings with a clock in them show the time as it is set on the row under them. */
+    @Test
+    fun thePreviewsShowTheTimeInTheChosenFormat() {
+        settings = settings.copy(clock = ClockFormat.H24)
+        show()
+        fun pictures() = listOf(HomeStyle.BLOCKS, HomeStyle.BOARD).map { rule.onNodeWithTag(SettingsTags.homeStyle(it)).captureToImage().asAndroidBitmap() }
+        val in24 = pictures()
+        settings = settings.copy(clock = ClockFormat.H12)
+        rule.waitForIdle()
+        in24.zip(pictures()).forEach { (a, b) -> assertFalse(a.sameAs(b)) }
     }
 }

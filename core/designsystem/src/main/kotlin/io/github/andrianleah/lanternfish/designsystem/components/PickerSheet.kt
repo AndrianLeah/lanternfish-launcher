@@ -1,5 +1,11 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import io.github.andrianleah.lanternfish.designsystem.R
+import androidx.tv.material3.Icon
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -100,13 +106,54 @@ fun PickerSheet(
 /** One option of a picker: a radio and its label. */
 @Composable
 fun ChoiceRow(label: String, checked: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    SheetRow(onClick, modifier) { ink ->
+        Canvas(Modifier.size(28.dp)) {
+            val ring = 2.5.dp.toPx()
+            drawCircle(ink, radius = (size.minDimension - ring) / 2, style = Stroke(ring))
+            if (checked) drawCircle(ink, radius = 6.dp.toPx())
+        }
+        Text(label, style = LauncherType.Menu, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A folder that opens onto what is in it: its name, and how many there are in all. */
+@Composable
+fun OpenRow(label: String, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    SheetRow(onClick, modifier) { ink ->
+        Icon(
+            ImageVector.vectorResource(R.drawable.ic_set_ui_folder),
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(28.dp),
+        )
+        Text(
+            label,
+            style = LauncherType.Menu,
+            color = ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(count.toString(), style = LauncherType.Secondary, color = ink, maxLines = 1)
+        Icon(
+            ImageVector.vectorResource(R.drawable.ic_set_ui_chevron),
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(28.dp),
+        )
+    }
+}
+
+@Composable
+private fun SheetRow(onClick: () -> Unit, modifier: Modifier, content: @Composable RowScope.(ink: Color) -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = stateOnMenu(focused)
+    val ink = if (focused) focusInk else LauncherColors.ContentPrimary
+    val corner by animateDpAsState(if (focused) 37.dp else 20.dp, LauncherMotion.settle(), label = "corner")
     FlatSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        container = stateToolbarItem(focused),
+        shape = RoundedCornerShape(corner),
+        container = if (focused) focusFill else LauncherColors.SurfaceContainerHigh,
         content = ink,
         interactionSource = interaction,
         modifier = modifier.size(540.dp, 74.dp),
@@ -116,12 +163,7 @@ fun ChoiceRow(label: String, checked: Boolean, onClick: () -> Unit, modifier: Mo
             horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Canvas(Modifier.size(28.dp)) {
-                val ring = 2.5.dp.toPx()
-                drawCircle(ink, radius = (size.minDimension - ring) / 2, style = Stroke(ring))
-                if (checked) drawCircle(ink, radius = 6.dp.toPx())
-            }
-            Text(label, style = LauncherType.Menu, color = ink, maxLines = 1)
+            content(ink)
         }
     }
 }

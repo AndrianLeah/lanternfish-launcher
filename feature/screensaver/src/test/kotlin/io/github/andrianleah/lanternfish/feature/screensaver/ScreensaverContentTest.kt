@@ -1,17 +1,17 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import io.github.andrianleah.lanternfish.core.color.Hue
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.unit.DpRect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
@@ -62,13 +62,13 @@ class ScreensaverContentTest {
         now = start
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            LauncherTheme { ScreensaverContent(photos, settings, decoder, { now }, Random(1)) }
+            LauncherTheme { ScreensaverContent(photos, settings, decoder, { now }, Random(1), colourOf = { Hue.Grey }) }
         }
         settle()
     }
 
-    /** Well inside the first slide's fade-in: decoding and the first frames have run, the slide has not changed. */
-    private fun settle() = advance(100)
+    /** Past the fade from one scene to the other: decoding and the first frames have run, the slide has not changed. */
+    private fun settle() = advance(1_200)
 
     private fun advance(ms: Long) {
         rule.mainClock.advanceTimeBy(ms)
@@ -76,10 +76,6 @@ class ScreensaverContentTest {
     }
 
     private fun assertPhotos(count: Int) = rule.onAllNodesWithTag(ScreensaverTags.PHOTO).assertCountEquals(count)
-
-    /** Asserts one edge of the caption's text box, in design px; 1 dp is 1 px under LauncherTheme. */
-    private fun assertCaptionEdge(expected: Float, edge: (DpRect) -> Float) =
-        assertEquals(expected, edge(rule.onNodeWithTag(ScreensaverTags.CAPTION).getBoundsInRoot()), 0.5f)
 
     private fun assertClockOnly() {
         rule.onNodeWithTag(ScreensaverTags.CLOCK).assertIsDisplayed()
@@ -108,6 +104,32 @@ class ScreensaverContentTest {
         rule.onAllNodesWithTag(ScreensaverTags.PHOTO).assertCountEquals(1)
         rule.onNodeWithTag(ScreensaverTags.CLOCK).assertDoesNotExist()
         rule.onNodeWithText("14:30").assertExists()
+        rule.onNodeWithTag(ScreensaverTags.style(ScreensaverStyle.OPENING)).assertExists()
+    }
+
+    @Test
+    fun eachStyleShowsItsPhotosAndTheTime() {
+        val all = (1L..4L).map(::landscape) + (5L..8L).map(::portrait)
+        var style by mutableStateOf(ScreensaverStyle.WINDOW)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            LauncherTheme { ScreensaverContent(all, LauncherSettings(screensaverStyle = style, clock = ClockFormat.H24), decodes, { afternoon }, Random(1), colourOf = { Hue.Grey }) }
+        }
+        settle()
+        rule.onNodeWithTag(ScreensaverTags.style(ScreensaverStyle.WINDOW)).assertExists()
+        assertPhotos(1)
+        rule.onNodeWithText("14").assertExists()
+        rule.onNodeWithText("30").assertExists()
+
+        style = ScreensaverStyle.ALBUM
+        settle()
+        rule.onNodeWithTag(ScreensaverTags.style(ScreensaverStyle.ALBUM)).assertExists()
+        assertPhotos(3)
+        rule.onNodeWithText("14\n30").assertExists()
+        // Its next arrangement has the time on one line.
+        advance(slideMs)
+        rule.onNodeWithText("14:30").assertExists()
+        assertPhotos(3)
     }
 
     @Test
@@ -125,34 +147,6 @@ class ScreensaverContentTest {
         rule.onAllNodesWithTag(ScreensaverTags.PHOTO).assertCountEquals(2)
     }
 
-    /**
-     * On two portraits the caption sits inside a photo, 60 px from its left edge and from its bottom or top: the
-     * left photo spans 220–940, the right one 980–1700, both 60–1020 high.
-     */
-    @Test
-    fun duoCaptionSitsInsideAPhoto() {
-        show(listOf(portrait(1), portrait(2)))
-        // Bottom start: the left photo.
-        assertCaptionEdge(280f) { it.left.value }
-        assertCaptionEdge(960f) { it.bottom.value }
-
-        // A slide lasts a few frames more than its seconds: the extra 200 ms keep each step inside the next slide.
-        advance(slideMs + 200)
-        // Bottom end: the right photo.
-        assertCaptionEdge(1040f) { it.left.value }
-        assertCaptionEdge(960f) { it.bottom.value }
-
-        advance(slideMs + 200)
-        // Top end: the right photo.
-        assertCaptionEdge(1040f) { it.left.value }
-        assertCaptionEdge(120f) { it.top.value }
-
-        advance(slideMs + 200)
-        // Top start: the left photo.
-        assertCaptionEdge(280f) { it.left.value }
-        assertCaptionEdge(120f) { it.top.value }
-    }
-
     @Test
     fun captionHiddenWhenOff() {
         show(listOf(landscape(1)), LauncherSettings(captions = false))
@@ -167,17 +161,13 @@ class ScreensaverContentTest {
         // The slide on screen and the next one, decoded ahead; nothing more.
         assertEquals(2, decoded.size)
         assertPhotos(1)
-        assertCaptionEdge(120f) { it.left.value }
-        assertCaptionEdge(960f) { it.bottom.value }
 
-        advance(slideMs - 1000)
+        advance(slideMs - 2000)
         assertEquals(2, decoded.size)
 
-        advance(1000)
+        advance(2000)
         assertEquals(3, decoded.size)
         assertPhotos(1)
-        assertCaptionEdge(1800f) { it.right.value }
-        assertCaptionEdge(960f) { it.bottom.value }
         // A new round does not repeat the photo just shown.
         assertNotEquals(decoded[1], decoded[2])
     }
@@ -203,11 +193,11 @@ class ScreensaverContentTest {
         advance(slideMs / 2)
         assertPhotos(1)
 
-        advance(slideMs / 2)
+        advance(slideMs / 2 + 1_000)
         assertClockOnly()
 
         now = ZonedDateTime.of(2026, 12, 13, 7, 0, 10, 0, zone)
-        advance(slideMs + 100)
+        advance(slideMs + 1_000)
         assertPhotos(1)
         rule.onNodeWithTag(ScreensaverTags.CLOCK).assertDoesNotExist()
     }

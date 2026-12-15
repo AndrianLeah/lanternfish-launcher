@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.core.data
 
+import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.core.apps.AppEntry
 import io.github.andrianleah.lanternfish.core.apps.HomeList
 import io.github.andrianleah.lanternfish.core.data.di.ApplicationScope
@@ -60,14 +61,21 @@ class HomeAppsStore @Inject constructor(
         }
         scope.launch {
             installedApps.packageEvents.filter { it.uninstalled }.collect { event ->
-                settingsStore.update { it.copy(homeApps = HomeList.remove(it.homeApps, event.packageName)) }
+                settingsStore.update { it.copy(homeApps = HomeList.remove(it.homeApps, event.packageName), tileSizes = it.tileSizes - event.packageName) }
             }
         }
     }
 
     fun add(pkg: String) = edit { HomeList.add(it, pkg) }
 
-    fun remove(pkg: String) = edit { HomeList.remove(it, pkg) }
+    fun remove(pkg: String) {
+        scope.launch { settingsStore.update { it.copy(homeApps = HomeList.remove(it.homeApps, pkg), tileSizes = it.tileSizes - pkg) } }
+    }
+
+    /** The size of [pkg]'s tile on the board, kept until the app leaves the home. */
+    fun resize(pkg: String, size: TileSize) {
+        scope.launch { settingsStore.update { it.copy(tileSizes = it.tileSizes + (pkg to size)) } }
+    }
 
     /**
      * [from] and [to] are indices in the row as shown, which holds only installed apps; stored apps missing from it

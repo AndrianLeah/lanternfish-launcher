@@ -1,8 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
@@ -66,8 +64,7 @@ private fun rowFocus(key: String): HomeFocus = if (key == ADD_KEY) HomeFocus.Add
 internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: List<String>): HomeState {
     val current = rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
-    val gridState = rememberLazyGridState()
-    return remember { HomeState(current, listState, gridState, initialFocus, homeSignal, keys) }
+    return remember { HomeState(current, listState, initialFocus, homeSignal, keys) }
 }
 
 /**
@@ -78,17 +75,30 @@ internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: L
 internal class HomeState(
     currentState: MutableState<String?>,
     val listState: LazyListState,
-    val gridState: LazyGridState,
     initialFocus: HomeFocus,
     homeSignal: Int,
     keys: List<String>,
 ) {
-    /** The row item that is open: the focused one, or the last focused while focus is elsewhere. */
+    /** The current row item: the focused one, or the last focused while focus is elsewhere. */
     var current by currentState
         private set
 
     /** Where focus was last: kept up to date by the row, the toolbar and the menu. */
-    var area by mutableStateOf(Area.ROW)
+    var area by mutableStateOf(
+        if (initialFocus == HomeFocus.AllAppsButton || initialFocus == HomeFocus.SettingsButton) Area.TOOLBAR else Area.ROW,
+    )
+
+    /**
+     * The row item shown open, in its colours: the current one while focus is on it or in its menu. With focus in the
+     * toolbar there is none, or two things would look focused at once.
+     */
+    val open: String? get() = current.takeIf { area != Area.TOOLBAR || arriving }
+
+    /**
+     * Focus has been asked for on a row item and is not there yet. The system may give it to the toolbar meanwhile, the
+     * first thing on the screen: the card must not begin to close for that.
+     */
+    private var arriving by mutableStateOf(area == Area.ROW)
 
     private var rowFocused by mutableStateOf<String?>(null)
 
@@ -117,12 +127,11 @@ internal class HomeState(
     /** The toolbar item focus enters on: the one focused last. */
     var lastToolbar by mutableStateOf(allApps)
 
-    /** The grid's column count, or 0 when the home shows its row. Set by the home on every layout change. */
-    var columns = 0
+    /** The home is a board: every tile is there, and the board itself follows the focus. Set by the home. */
+    var board = false
 
     private fun isShown(key: String): Boolean =
-        if (columns > 0) gridState.layoutInfo.visibleItemsInfo.any { it.key == key }
-        else listState.layoutInfo.visibleItemsInfo.any { it.key == key }
+        if (board) bounds.containsKey(key) else listState.layoutInfo.visibleItemsInfo.any { it.key == key }
 
     /** The part of the row an item must stay inside, in root pixels (the screen inside its margins). Set by the row. */
     var span: ClosedFloatingPointRange<Float> = 0f..Float.MAX_VALUE
@@ -141,6 +150,7 @@ internal class HomeState(
             HomeFocus.AllAppsButton, HomeFocus.SettingsButton -> {
                 val open = current
                 if (open == null || (open != ADD_KEY && open !in order)) current = order.firstOrNull() ?: ADD_KEY
+                arriving = false
                 (if (target == HomeFocus.AllAppsButton) allApps else settings).requestFocus()
             }
             else -> {
@@ -152,11 +162,11 @@ internal class HomeState(
                 }
                 current = key
                 val index = order.indexOf(key).takeIf { it >= 0 } ?: order.size
-                if (!isShown(key)) {
-                    if (columns > 0) gridState.scrollToItem(index - index % columns) else listState.scrollToItem(index)
-                }
+                if (!board && !isShown(key)) listState.scrollToItem(index)
+                arriving = true
                 snapshotFlow { isShown(key) }.first { it }
                 requester(key).requestFocus()
+                arriving = false
             }
         }
     }
@@ -203,25 +213,9 @@ internal class HomeState(
         else -> cards.firstOrNull { it.packageName == key }?.let { Reported(it, bounds[key]?.center) }
     }
 
-    /** Keeps the moving card on screen once the row or the grid is laid out in its new order. */
+    /** Keeps the moving card on screen once the row is laid out in its new order. */
     suspend fun bringMovingCardIntoView() {
-        if (columns > 0) {
-            snapshotFlow { gridState.layoutInfo }.drop(1).first()
-            val m = move ?: return
-            val info = gridState.layoutInfo
-            val item = info.visibleItemsInfo.firstOrNull { it.key == m.packageName }
-            if (item == null) {
-                val index = m.order.indexOf(m.packageName)
-                return gridState.scrollToItem(index - index % columns)
-            }
-            val delta = when {
-                item.offset.y < 0 -> item.offset.y.toFloat()
-                item.offset.y + item.size.height > info.viewportEndOffset -> (item.offset.y + item.size.height - info.viewportEndOffset).toFloat()
-                else -> 0f
-            }
-            if (delta != 0f) gridState.animateScrollBy(delta, LauncherMotion.settle())
-            return
-        }
+        if (board) return
         snapshotFlow { listState.layoutInfo }.drop(1).first()
         withFrameNanos { }
         val box = move?.let { bounds[it.packageName] } ?: return
@@ -312,14 +306,8 @@ internal class HomeState(
                     move = m.copy(order = m.order.toMutableList().apply { add(to, removeAt(from)) })
                 }
             }
-            // In the grid, ↑ and ↓ move by a row.
-            Key.DirectionUp, Key.DirectionDown -> if (down && columns > 0) {
-                val from = m.order.indexOf(m.packageName)
-                val to = if (event.key == Key.DirectionUp) from - columns else from + columns
-                if (to in m.order.indices) {
-                    move = m.copy(order = m.order.toMutableList().apply { add(to, removeAt(from)) })
-                }
-            }
+            // On the board too an app moves along the order; its tile, and its size with it, follow.
+            Key.DirectionUp, Key.DirectionDown -> Unit
             in OkKeys -> when {
                 down && event.nativeKeyEvent.repeatCount == 0 -> gate.moveOkArmed = true
                 !down && gate.moveOkArmed -> {

@@ -1,6 +1,16 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
+import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
+import io.github.andrianleah.lanternfish.designsystem.components.SegmentRow
+import io.github.andrianleah.lanternfish.designsystem.components.RowGroup
+import io.github.andrianleah.lanternfish.designsystem.components.HomeStylePreview
+import io.github.andrianleah.lanternfish.designsystem.components.PreviewOption
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -8,15 +18,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.andrianleah.lanternfish.core.settings.AllAppsOrder
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
-import io.github.andrianleah.lanternfish.core.settings.GRID_COLUMNS
-import io.github.andrianleah.lanternfish.core.settings.HomeLayout
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 
 /**
- * Home: how many apps the home holds, the layout (and the grid's columns), Last used, the clock, the order of All apps,
- * system apps.
+ * Home: its style, to choose by its looks; Last used, the clock and the order of All apps; then system apps and how many
+ * apps the home holds.
  */
 @Composable
 internal fun SectionHome(
@@ -26,75 +35,153 @@ internal fun SectionHome(
     lastRow: FocusRequester,
     onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
     openSheet: OpenSheet,
+    usageAccess: Boolean,
+    onAllowUsage: () -> Unit,
 ) {
     SettingsPanel(
         title = stringResource(R.string.settings_section_home),
         description = stringResource(R.string.settings_home_description),
     ) {
-        SettingRow(label = stringResource(R.string.settings_home_count), value = homeCount.toString(), kind = RowKind.INFO)
-        PickerRow(
-            label = stringResource(R.string.settings_layout),
-            description = stringResource(R.string.settings_layout_description),
-            options = listOf(
-                HomeLayout.ROW to stringResource(R.string.settings_layout_row),
-                HomeLayout.GRID to stringResource(R.string.settings_layout_grid),
-            ),
-            selected = settings.homeLayout,
-            onSelect = { layout -> onUpdate { it.copy(homeLayout = layout) } },
-            openSheet = openSheet,
-            modifier = Modifier.focusRequester(firstRow).testTag(SettingsTags.LAYOUT),
-        )
-        if (settings.homeLayout == HomeLayout.GRID) {
-            PickerRow(
-                label = stringResource(R.string.settings_columns),
-                description = stringResource(R.string.settings_columns_description),
-                options = GRID_COLUMNS.map { it to it.toString() },
-                selected = settings.gridColumns,
-                onSelect = { columns -> onUpdate { it.copy(gridColumns = columns) } },
-                openSheet = openSheet,
-                modifier = Modifier.testTag(SettingsTags.COLUMNS),
-            )
+        val h24 = clockUses24Hour(settings.clock)
+        PreviewRow(selected = firstRow) {
+            HomeStyles.forEach { (style, label) ->
+                val selected = settings.homeStyle == style
+                PreviewOption(
+                    label = stringResource(label),
+                    selected = selected,
+                    width = SettingRowWidth / HomeStyles.size,
+                    onClick = { if (!selected) onUpdate { it.copy(homeStyle = style) } },
+                    // → from the sidebar lands on the selected style.
+                    modifier = Modifier
+                        .then(if (selected) Modifier.focusRequester(firstRow) else Modifier)
+                        .testTag(SettingsTags.homeStyle(style)),
+                ) { HomeStylePreview(style, h24, it) }
+            }
         }
-        SettingRow(
-            label = stringResource(R.string.settings_last_used),
-            value = null,
-            kind = RowKind.SWITCH,
-            checked = settings.showLastUsed,
-            onClick = { onUpdate { it.copy(showLastUsed = !it.showLastUsed) } },
-            modifier = Modifier.testTag(SettingsTags.LAST_USED),
-        )
-        PickerRow(
-            label = stringResource(R.string.settings_clock),
-            description = stringResource(R.string.settings_clock_description),
-            options = listOf(
-                ClockFormat.AUTO to stringResource(R.string.settings_clock_auto),
-                ClockFormat.H24 to stringResource(R.string.settings_clock_24),
-                ClockFormat.H12 to stringResource(R.string.settings_clock_12),
-            ),
-            selected = settings.clock,
-            onSelect = { clock -> onUpdate { it.copy(clock = clock) } },
-            openSheet = openSheet,
-            modifier = Modifier.testTag(SettingsTags.CLOCK),
-        )
-        PickerRow(
-            label = stringResource(R.string.settings_order),
-            description = stringResource(R.string.settings_order_description),
-            options = listOf(
-                AllAppsOrder.ALPHABETICAL to stringResource(R.string.settings_order_alphabetical),
-                AllAppsOrder.RECENT to stringResource(R.string.settings_order_recent),
-            ),
-            selected = settings.allAppsOrder,
-            onSelect = { order -> onUpdate { it.copy(allAppsOrder = order) } },
-            openSheet = openSheet,
-            modifier = Modifier.testTag(SettingsTags.ORDER),
-        )
-        SettingRow(
-            label = stringResource(R.string.settings_system_apps),
-            value = null,
-            kind = RowKind.SWITCH,
-            checked = settings.showSystemApps,
-            onClick = { onUpdate { it.copy(showSystemApps = !it.showSystemApps) } },
-            modifier = Modifier.focusRequester(lastRow).testTag(SettingsTags.SYSTEM_APPS),
-        )
+        RowGroup {
+            row { LastUsedRow(settings, usageAccess, onAllowUsage, onUpdate, openSheet) }
+            row {
+                SegmentRow(
+                    label = stringResource(R.string.settings_clock),
+                    icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_clock),
+                    options = listOf(
+                        ClockFormat.AUTO to stringResource(R.string.settings_clock_auto),
+                        ClockFormat.H24 to stringResource(R.string.settings_clock_24),
+                        ClockFormat.H12 to stringResource(R.string.settings_clock_12),
+                    ),
+                    selected = settings.clock,
+                    onSelect = { clock -> onUpdate { it.copy(clock = clock) } },
+                    modifier = Modifier.testTag(SettingsTags.CLOCK),
+                )
+            }
+            row { OrderRow(settings, usageAccess, onAllowUsage, onUpdate, openSheet) }
+        }
+        RowGroup {
+            row {
+                SettingRow(
+                    label = stringResource(R.string.settings_home_count),
+                    value = homeCount.toString(),
+                    kind = RowKind.INFO,
+                    icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_home),
+                )
+            }
+            row {
+                SettingRow(
+                    label = stringResource(R.string.settings_system_apps),
+                    value = null,
+                    kind = RowKind.SWITCH,
+                    icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
+                    checked = settings.showSystemApps,
+                    onClick = { onUpdate { it.copy(showSystemApps = !it.showSystemApps) } },
+                    modifier = Modifier.focusRequester(lastRow).testTag(SettingsTags.SYSTEM_APPS),
+                )
+            }
+        }
     }
+}
+
+private val HomeStyles = listOf(
+    HomeStyle.STAGE to R.string.settings_home_stage,
+    HomeStyle.BLOCKS to R.string.settings_home_blocks,
+    HomeStyle.BOARD to R.string.settings_home_board,
+)
+
+/** Last used: a switch, but until the launcher may see when apps were used, it says so and leads there. */
+@Composable
+private fun LastUsedRow(
+    settings: LauncherSettings,
+    usageAccess: Boolean,
+    onAllowUsage: () -> Unit,
+    onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    openSheet: OpenSheet,
+) {
+    val row = remember { FocusRequester() }
+    val label = stringResource(R.string.settings_last_used)
+    SettingRow(
+        label = label,
+        value = if (usageAccess) null else stringResource(R.string.settings_permission_needed),
+        kind = RowKind.SWITCH,
+        icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_star),
+        checked = settings.showLastUsed && usageAccess,
+        onClick = {
+            if (usageAccess) {
+                onUpdate { it.copy(showLastUsed = !it.showLastUsed) }
+            } else {
+                openSheet(row) { close ->
+                    UsageAccessSheet(label, onDismiss = close) {
+                        onUpdate { it.copy(showLastUsed = true) }
+                        onAllowUsage()
+                    }
+                }
+            }
+        },
+        modifier = Modifier.focusRequester(row).testTag(SettingsTags.LAST_USED),
+    )
+}
+
+/** The order of All apps; the recent one needs to see when apps were used, and leads there when it may not. */
+@Composable
+private fun OrderRow(
+    settings: LauncherSettings,
+    usageAccess: Boolean,
+    onAllowUsage: () -> Unit,
+    onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    openSheet: OpenSheet,
+) {
+    val row = remember { FocusRequester() }
+    val recent = stringResource(R.string.settings_order_recent)
+    SegmentRow(
+        label = stringResource(R.string.settings_order),
+        icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_sort),
+        options = listOf(
+            AllAppsOrder.ALPHABETICAL to stringResource(R.string.settings_order_alphabetical),
+            AllAppsOrder.RECENT to recent,
+        ),
+        selected = settings.allAppsOrder,
+        onSelect = { order ->
+            if (order == AllAppsOrder.RECENT && !usageAccess) {
+                openSheet(row) { close ->
+                    UsageAccessSheet(recent, onDismiss = close) {
+                        onUpdate { it.copy(allAppsOrder = AllAppsOrder.RECENT) }
+                        onAllowUsage()
+                    }
+                }
+            } else {
+                onUpdate { it.copy(allAppsOrder = order) }
+            }
+        },
+        modifier = Modifier.focusRequester(row).testTag(SettingsTags.ORDER),
+    )
+}
+
+/** What to do in Android's list of apps, before it opens. */
+@Composable
+private fun UsageAccessSheet(title: String, onDismiss: () -> Unit, onOpen: () -> Unit) {
+    ActionSheet(
+        title = title,
+        description = stringResource(R.string.settings_usage_permission),
+        action = stringResource(R.string.settings_android_open),
+        onAction = onOpen,
+        onDismiss = onDismiss,
+    )
 }
