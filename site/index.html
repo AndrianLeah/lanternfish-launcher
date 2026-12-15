@@ -18,8 +18,10 @@
   <link rel="canonical" href="https://andrianleah.github.io/lanternfish-launcher/">
   <link rel="icon" href="assets/lanternfish-v1.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bricolage-grotesque-v1.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style-v2.css">
-  <script src="app-v2.js" defer></script>
+  <link rel="stylesheet" href="style-v3.css">
+  <script src="screens-v1.js" defer></script>
+  <script src="app-v3.js" defer></script>
+  <noscript><style>.gallery { display: none; }</style></noscript>
   <title>Lanternfish Launcher</title>
 </head>
 <body>
@@ -31,6 +33,18 @@
       <a class="button button--quiet" href="https://github.com/AndrianLeah/lanternfish-launcher">GitHub</a>
     </div>
   </header>
+
+  <nav class="index" aria-label="On this page">
+    <button class="index__now" type="button" aria-expanded="false" aria-controls="index-list" hidden><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg><span>Homes</span></button>
+    <ul class="index__list" id="index-list">
+      <li><a class="index__link" href="#homes"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg><span>Homes</span></a></li>
+      <li><a class="index__link" href="#backgrounds"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><span>Backgrounds</span></a></li>
+      <li><a class="index__link" href="#icons"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="9"/></svg><span>Icons</span></a></li>
+      <li><a class="index__link" href="#screensavers"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="3"/></svg><span>Screensavers</span></a></li>
+      <li><a class="index__link" href="#remote"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="10"/></svg><span>Remote</span></a></li>
+      <li><a class="index__link" href="#install"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg><span>Install</span></a></li>
+    </ul>
+  </nav>
 
   <main id="content" tabindex="-1">
     <section class="hero" data-hue="-0.1452 0.0884" aria-labelledby="page-title">
@@ -49,7 +63,7 @@
       </div>
       <div class="dock" role="group" aria-label="Pick an app to see its colour and shape">
           <button class="dock__app tones" type="button" style="--a: -0.1452; --b: 0.0884" data-app="spotify" data-shape-index="8" aria-pressed="true" aria-label="Spotify"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#spotify"/></svg></button>
-          <button class="dock__app tones" type="button" style="--a: 0.1558; --b: 0.0681" data-app="youtube" data-shape-index="8" aria-pressed="false" aria-label="YouTube"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#youtube"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: 0.1484; --b: 0.083" data-app="youtube" data-shape-index="8" aria-pressed="false" aria-label="YouTube"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#youtube"/></svg></button>
           <button class="dock__app tones" type="button" style="--a: 0.0503; --b: -0.1624" data-app="stremio" data-shape-index="6" aria-pressed="false" aria-label="Stremio"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#stremio"/></svg></button>
           <button class="dock__app tones" type="button" style="--a: 0.0342; --b: 0.1516" data-app="plex" data-shape-index="2" aria-pressed="false" aria-label="Plex"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#plex"/></svg></button>
           <button class="dock__app tones" type="button" style="--a: -0.0575; --b: -0.16" data-app="prime_video" data-shape-index="8" aria-pressed="false" aria-label="Prime Video"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#prime-video"/></svg></button>
@@ -59,21 +73,21 @@
       </div>
     </section>
 
-    <section class="band" data-hue="-0.0575 -0.16" aria-labelledby="homes-title">
+    <section class="band" id="homes" data-hue="-0.0575 -0.16" aria-labelledby="homes-title">
       <div class="band__head">
         <h2 id="homes-title" data-reveal>Three homes in one.</h2>
         <p class="lead" data-reveal>Switch between them in Settings, whenever you like. Your apps stay where they are.</p>
       </div>
-      <div class="gallery" data-gallery>
+      <div class="gallery" data-gallery="homes">
         <div class="tabs" role="tablist" aria-label="Home styles">
           <button class="tab" type="button" role="tab" id="homes-stage" aria-controls="homes-screen" aria-selected="true" tabindex="0" data-show="stage"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg><span>Stage</span></button>
           <button class="tab" type="button" role="tab" id="homes-blocks" aria-controls="homes-screen" aria-selected="false" tabindex="-1" data-show="blocks"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="3"/></svg><span>Blocks</span></button>
           <button class="tab" type="button" role="tab" id="homes-board" aria-controls="homes-screen" aria-selected="false" tabindex="-1" data-show="board"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="10"/></svg><span>Board</span></button>
         </div>
         <div class="screen" id="homes-screen" role="tabpanel" aria-labelledby="homes-stage" data-reveal="rise">
-          <img class="shot is-on" src="images/v2/stage-prime.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Stage: Prime Video fills the screen with its name and a large blue shape, above a dock of apps" data-hue="-0.0575 -0.16" data-of="stage">
-          <img class="shot" src="images/v2/blocks-mosaic-spotify.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Blocks: a row of coloured cards with Spotify open, over a field of green shapes" data-hue="-0.1452 0.0884" data-of="blocks">
-          <img class="shot" src="images/v2/board-youtube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Board: a clock and the apps as tiles of different sizes, with YouTube lit" data-hue="0.1558 0.0681" data-of="board">
+          <div class="shot is-on" data-of="stage" data-scene="stage" role="img" aria-label="Stage: the app in focus fills the screen with its name and a large shape in its colour, above a dock of apps"></div>
+          <div class="shot" data-of="blocks" data-scene="blocks" role="img" aria-label="Blocks: a row of coloured cards, the one in focus open, over a field of turning shapes"></div>
+          <div class="shot" data-of="board" data-scene="board" role="img" aria-label="Board: a clock and the apps as tiles of different sizes, the one in focus lit and larger"></div>
         </div>
         <ul class="captions">
           <li data-of="stage" class="is-on">One app at a time, as large as your TV.</li>
@@ -83,48 +97,37 @@
       </div>
     </section>
 
-    <section class="band" data-hue="0.1558 0.0681" aria-labelledby="backgrounds-title">
+    <section class="band" id="backgrounds" data-hue="-0.1452 0.0884" aria-labelledby="backgrounds-title">
       <div class="band__head">
         <h2 id="backgrounds-title" data-reveal>A background to match.</h2>
-        <p class="lead" data-reveal>In Blocks, the background turns, drifts or glows in the colour of the app you’re on. Use your own photos if you prefer, or pure black for OLED.</p>
+        <p class="lead" data-reveal>Behind Blocks, it answers every app you reach, in its colour. These are the launcher’s own, live. There are your photos and pure black, too.</p>
       </div>
-      <div class="cards-scroll">
-        <ul class="cards" data-reveal="rise">
-          <li><button class="card tones" type="button" style="--a: 0.1558; --b: 0.0681" aria-pressed="true" aria-label="Mosaic">
-            <img src="images/v2/blocks-mosaic-youtube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A field of shapes behind the apps, lit in YouTube’s red">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg></button></li>
-          <li><button class="card tones" type="button" style="--a: 0.0342; --b: 0.1516" aria-pressed="false" aria-label="Badges">
-            <img src="images/v2/blocks-badges-plex.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Large amber shapes drifting behind the apps">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg></button></li>
-          <li><button class="card tones" type="button" style="--a: -0.0575; --b: -0.16" aria-pressed="false" aria-label="Rings">
-            <img src="images/v2/blocks-rings-prime.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Blue rings spreading from a star">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg></button></li>
-          <li><button class="card tones" type="button" style="--a: -0.1111; --b: 0.1287" aria-pressed="false" aria-label="Shape">
-            <img src="images/v2/blocks-shape-geforce.webp" width="1600" height="900" loading="lazy" decoding="async" alt="One huge green shape that fills a corner of the screen">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg></button></li>
-          <li><button class="card tones" type="button" style="--a: 0.0503; --b: -0.1624" aria-pressed="false" aria-label="Aurora">
-            <img src="images/v2/blocks-aurora-stremio.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Violet curtains of light over the apps">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg></button></li>
-          <li><button class="card tones" type="button" style="--a: 0.0939; --b: 0.1417" aria-pressed="false" aria-label="Nebula">
-            <img src="images/v2/blocks-nebula-vlc.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Orange clouds and stars">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg></button></li>
-          <li><button class="card tones" type="button" style="--a: 0.0829; --b: -0.1484" aria-pressed="false" aria-label="Matrix">
-            <img src="images/v2/blocks-matrix-twitch.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Dots that rise and fall like rain">
-            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg></button></li>
+      <div class="gallery" data-gallery="backgrounds">
+        <div class="tabs" role="tablist" aria-label="Backgrounds">
+          <button class="tab" type="button" role="tab" id="backgrounds-mosaic" aria-controls="backgrounds-screen" aria-selected="false" tabindex="-1" data-show="mosaic"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg><span>Mosaic</span></button>
+          <button class="tab" type="button" role="tab" id="backgrounds-badges" aria-controls="backgrounds-screen" aria-selected="false" tabindex="-1" data-show="badges"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg><span>Badges</span></button>
+          <button class="tab" type="button" role="tab" id="backgrounds-rings" aria-controls="backgrounds-screen" aria-selected="true" tabindex="0" data-show="rings"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><span>Rings</span></button>
+          <button class="tab" type="button" role="tab" id="backgrounds-shape" aria-controls="backgrounds-screen" aria-selected="false" tabindex="-1" data-show="shape"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg><span>Shape</span></button>
+          <button class="tab" type="button" role="tab" id="backgrounds-aurora" aria-controls="backgrounds-screen" aria-selected="false" tabindex="-1" data-show="aurora"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg><span>Aurora</span></button>
+          <button class="tab" type="button" role="tab" id="backgrounds-nebula" aria-controls="backgrounds-screen" aria-selected="false" tabindex="-1" data-show="nebula"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg><span>Nebula</span></button>
+          <button class="tab" type="button" role="tab" id="backgrounds-matrix" aria-controls="backgrounds-screen" aria-selected="false" tabindex="-1" data-show="matrix"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="9"/></svg><span>Matrix</span></button>
+        </div>
+        <div class="screen" id="backgrounds-screen" role="tabpanel" aria-labelledby="backgrounds-rings" data-reveal="rise">
+          <div class="shot is-on" data-of="blocks" data-scene="blocks" data-background="rings" role="img" aria-label="Blocks, with the chosen background moving behind the apps and changing with each"></div>
+        </div>
+        <ul class="captions">
+          <li data-of="mosaic">A field of shapes. Each new app changes them all, in a wave.</li>
+          <li data-of="badges">Large shapes that float and turn at their own pace.</li>
+          <li data-of="rings" class="is-on">The app’s own shape, echoing outwards.</li>
+          <li data-of="shape">The app’s own shape, larger than the screen.</li>
+          <li data-of="aurora">Curtains of light in the sky.</li>
+          <li data-of="nebula">Clouds and stars, drifting by.</li>
+          <li data-of="matrix">A field of dots, with a ripple for each app.</li>
         </ul>
       </div>
-      <ul class="captions" id="background-names">
-        <li class="is-on"><b>Mosaic.</b> A field of shapes that light up and change one after the other.</li>
-        <li><b>Badges.</b> Large shapes that drift by.</li>
-        <li><b>Rings.</b> Waves that spread out from a star.</li>
-        <li><b>Shape.</b> One shape, larger than the screen.</li>
-        <li><b>Aurora.</b> Curtains of light.</li>
-        <li><b>Nebula.</b> Clouds and stars.</li>
-        <li><b>Matrix.</b> Rain made of dots.</li>
-      </ul>
     </section>
 
-    <section class="band mosaic" data-hue="-0.1501 -0.0157" aria-labelledby="icons-title">
+    <section class="band mosaic" id="icons" data-hue="-0.1501 -0.0157" aria-labelledby="icons-title">
       <canvas class="mosaic__canvas" aria-hidden="true"></canvas>
       <div class="band__head mosaic__copy">
         <h2 id="icons-title" data-reveal>Every app has its own shape.</h2>
@@ -133,12 +136,12 @@
       </div>
     </section>
 
-    <section class="band" data-hue="0.0201 -0.0827" aria-labelledby="photos-title">
+    <section class="band" id="screensavers" data-hue="0.0243 -0.101" aria-labelledby="photos-title">
       <div class="band__head">
         <h2 id="photos-title" data-reveal>Then your photos take over.</h2>
         <p class="lead" data-reveal>Choose a folder on the TV and one of three screensavers. The clock takes each photo’s colour and never stays in one place.</p>
       </div>
-      <div class="gallery" data-gallery>
+      <div class="gallery" data-gallery="savers">
         <div class="tabs" role="tablist" aria-label="Screensavers">
           <button class="tab" type="button" role="tab" id="photos-opening" aria-controls="photos-screen" aria-selected="true" tabindex="0" data-show="opening"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg><span>Opening</span></button>
           <button class="tab" type="button" role="tab" id="photos-window" aria-controls="photos-screen" aria-selected="false" tabindex="-1" data-show="window"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg><span>Window</span></button>
@@ -146,12 +149,9 @@
           <button class="tab" type="button" role="tab" id="photos-night" aria-controls="photos-screen" aria-selected="false" tabindex="-1" data-show="night"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="1"/></svg><span>At night</span></button>
         </div>
         <div class="screen" id="photos-screen" role="tabpanel" aria-labelledby="photos-opening" data-reveal="rise">
-          <img class="shot is-on" src="images/v2/saver-opening-1.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Opening: black mountains and their reflection in violet light fill the screen, with the clock on a violet shape in the corner" data-of="opening" data-hue="0.0201 -0.0827">
-          <img class="shot" src="images/v2/saver-opening-2.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Opening: a pink nebula fills the screen, with the clock on a pink shape in the other corner" data-of="opening" data-hue="0.1223 -0.0136">
-          <img class="shot" src="images/v2/saver-window-1.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Window: desert dunes inside a tall shape, beside a huge orange clock" data-of="window" data-hue="0.0645 0.0715">
-          <img class="shot" src="images/v2/saver-window-2.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Window: a calm sea at dusk inside a tall shape, beside a huge blue clock" data-of="window" data-hue="-0.0255 -0.0704">
-          <img class="shot" src="images/v2/saver-album-1.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Album: a nebula, a mountain and the Northern Lights in three tiles, with a pink clock" data-of="album" data-hue="0.1223 -0.0136">
-          <img class="shot" src="images/v2/saver-album-2.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Album: mountains over a lake, a waterfall and a beach in three tiles, with a blue clock" data-of="album" data-hue="-0.0306 -0.0700">
+          <div class="shot is-on" data-of="opening" data-scene="opening" role="img" aria-label="Opening: a photo fills the screen, and the next one opens over it out of the clock’s shape"></div>
+          <div class="shot" data-of="window" data-scene="window" role="img" aria-label="Window: a photo inside a turning shape as tall as the screen, beside a huge clock"></div>
+          <div class="shot" data-of="album" data-scene="album" role="img" aria-label="Album: three photos and the clock as tiles that rearrange"></div>
           <div class="shot night" data-of="night" data-hue="0.055 0.085" role="img" aria-label="A dim amber clock inside an outline that goes round with the seconds">
             <svg viewBox="-800 -450 1600 900" aria-hidden="true"><path class="night__line" pathLength="60" data-shape="5"/><path class="night__gone" pathLength="60" data-shape="5"/><text class="night__time" y="38">21:47</text><text class="night__date" y="122"></text></svg>
           </div>
@@ -165,7 +165,7 @@
       </div>
     </section>
 
-    <section class="band" data-hue="-0.1111 0.1287" aria-labelledby="rest-title">
+    <section class="band" id="remote" data-hue="-0.1111 0.1287" aria-labelledby="rest-title">
       <div class="band__head">
         <h2 id="rest-title" data-reveal>Made for the remote.</h2>
       </div>
@@ -186,7 +186,7 @@
           <h3>Updates itself</h3>
           <p>It looks on GitHub once a day for a new version, and you can turn that off. It connects to nothing else.</p>
         </article>
-        <article class="tile tile--wide tones" style="--a: 0.1558; --b: 0.0681" data-reveal="pop">
+        <article class="tile tile--wide tones" style="--a: 0.1484; --b: 0.083" data-reveal="pop">
           <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg>
           <h3>Kind to OLED</h3>
           <p>What is large and bright keeps turning, and there is pure black when you want it.</p>
@@ -199,7 +199,7 @@
       </div>
     </section>
 
-    <section class="install" data-hue="0.011 0.1285" aria-labelledby="install-title">
+    <section class="install" id="install" data-hue="0.011 0.1285" aria-labelledby="install-title">
       <div class="install__light" aria-hidden="true"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="4" d="M97.9 -4.8Q98.9 0.0 97.4 4.7Q95.8 9.4 92.4 13.6Q89.0 17.7 87.7 22.0Q86.5 26.2 87.3 31.4Q88.1 36.5 87.4 41.4Q86.7 46.4 83.8 50.2Q80.8 54.0 75.9 56.1Q70.9 58.2 67.1 60.7Q63.3 63.3 61.0 67.4Q58.7 71.6 56.4 76.3Q54.1 80.9 50.1 83.6Q46.1 86.2 41.0 86.5Q36.0 86.8 31.0 86.2Q26.0 85.6 21.8 87.1Q17.6 88.7 13.5 92.1Q9.4 95.4 4.7 96.7Q0.0 97.9 -4.7 96.7Q-9.4 95.4 -13.5 92.1Q-17.6 88.7 -21.8 87.1Q-26.0 85.6 -31.0 86.2Q-36.0 86.8 -41.0 86.5Q-46.1 86.2 -50.1 83.6Q-54.1 80.9 -56.4 76.3Q-58.7 71.6 -61.0 67.4Q-63.3 63.3 -67.1 60.7Q-70.9 58.2 -75.9 56.1Q-80.8 54.0 -83.8 50.2Q-86.7 46.4 -87.4 41.4Q-88.1 36.5 -87.3 31.4Q-86.5 26.2 -87.7 22.0Q-89.0 17.7 -92.4 13.6Q-95.8 9.4 -97.4 4.7Q-98.9 0.0 -97.9 -4.8Q-97.0 -9.5 -93.6 -13.7Q-90.2 -17.9 -88.5 -22.1Q-86.7 -26.3 -87.2 -31.3Q-87.7 -36.3 -87.5 -41.5Q-87.4 -46.7 -84.8 -50.8Q-82.2 -54.9 -77.5 -57.3Q-72.8 -59.7 -68.6 -62.0Q-64.3 -64.3 -61.8 -68.2Q-59.2 -72.1 -57.0 -77.1Q-54.9 -82.1 -50.9 -85.0Q-47.0 -87.9 -42.0 -88.5Q-36.9 -89.1 -31.7 -88.3Q-26.6 -87.6 -22.3 -89.0Q-18.0 -90.5 -13.8 -94.0Q-9.6 -97.4 -4.8 -98.7Q-0.0 -100.0 4.8 -98.7Q9.6 -97.4 13.8 -94.0Q18.0 -90.5 22.3 -89.0Q26.6 -87.6 31.7 -88.3Q36.9 -89.1 42.0 -88.5Q47.0 -87.9 50.9 -85.0Q54.9 -82.1 57.0 -77.1Q59.2 -72.1 61.8 -68.2Q64.3 -64.3 68.6 -62.0Q72.8 -59.7 77.5 -57.3Q82.2 -54.9 84.8 -50.8Q87.4 -46.7 87.5 -41.5Q87.7 -36.3 87.2 -31.3Q86.7 -26.3 88.5 -22.1Q90.2 -17.9 93.6 -13.7Q97.0 -9.5 97.9 -4.8Z"/></svg><svg class="lantern" viewBox="0 0 24 24"><use href="assets/glyphs-v2.svg#lanternfish"/></svg></div>
       <div class="install__copy">
         <h2 id="install-title" data-reveal>Put it on your TV.</h2>

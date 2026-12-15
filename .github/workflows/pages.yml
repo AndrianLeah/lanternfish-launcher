@@ -8,6 +8,7 @@ on:
       - "site/**"
       - "docs/images/**"
       - "core/designsystem/src/main/res/font/**"
+      - "feature/background/src/main/assets/shaders/**"
       - "core/designsystem/src/main/assets/licenses/OFL.txt"
   workflow_dispatch:
 

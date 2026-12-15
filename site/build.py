@@ -1,4 +1,4 @@
-"""Assemble the static site using the screenshots and fonts from this repository."""
+"""Assemble the static site with its photos, and the fonts and the launcher's own backgrounds from this repository."""
 
 import argparse
 from pathlib import Path
@@ -8,6 +8,7 @@ from shutil import copyfile
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 DESIGN_SYSTEM = ROOT / "core/designsystem/src/main"
+SHADERS = ROOT / "feature/background/src/main/assets/shaders"
 FONTS = {
     "bricolage_grotesque.ttf": "bricolage-grotesque-v1.ttf",
     "rethink_sans_medium.ttf": "rethink-sans-medium-v1.ttf",
@@ -25,12 +26,16 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "build/site")
     output = parser.parse_args().out.resolve()
 
-    for name in ("index.html", "credits.html", "style-v2.css", "app-v2.js"):
+    for name in ("index.html", "credits.html", "style-v3.css", "app-v3.js", "screens-v1.js"):
         copy(SITE / name, output / name)
     for asset in sorted((SITE / "assets").glob("*.svg")):
         copy(asset, output / "assets" / asset.name)
-    for image in sorted((ROOT / "docs/images").glob("*.webp")):
-        copy(image, output / "images/v2" / image.name)
+    for photo in sorted((SITE / "photos").glob("*.avif")):
+        copy(photo, output / "photos" / photo.name)
+    for card in sorted((ROOT / "docs/images").glob("social-preview-*.webp")):
+        copy(card, output / "images/v2" / card.name)
+    for shader in sorted(SHADERS.iterdir()):
+        copy(shader, output / "shaders" / shader.name)
     for source, destination in FONTS.items():
         copy(DESIGN_SYSTEM / "res/font" / source, output / "fonts" / destination)
     copy(DESIGN_SYSTEM / "assets/licenses/OFL.txt", output / "fonts/OFL.txt")
