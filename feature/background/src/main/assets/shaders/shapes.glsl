@@ -23,12 +23,26 @@ vec2 edge(float shape, float a) {
   return vec2(mix(r0, r1, x - i), (r1 - r0) * 512.0 / TURN);
 }
 
-// How far q is outside the shape of the given radius, turned by rot: negative inside. Shape a turns into b as t goes to 1.
-float outside(vec2 q, float a, float b, float t, float radius, float rot) {
-  float l = length(q), dir = atan(-q.y, q.x + 1e-6) - rot;
+// The edge in q's direction, turned by rot, of shape a that turns into b as t goes to 1: its distance, and how much longer
+// the way to it from the centre is than the shortest one.
+vec2 toward(vec2 q, float a, float b, float t, float rot) {
+  float dir = atan(-q.y, q.x + 1e-6) - rot;
   vec2 e = mix(edge(a, dir), edge(b, dir), clamp(t, 0.0, 1.0));
   float slope = e.y / max(e.x, 0.05);
-  return (l - radius * e.x) / sqrt(1.0 + slope * slope);
+  return vec2(e.x, sqrt(1.0 + slope * slope));
+}
+
+// How far q is outside the shape of the given radius: negative inside.
+float outside(vec2 q, float a, float b, float t, float radius, float rot) {
+  vec2 e = toward(q, a, b, t, rot);
+  return (length(q) - radius * e.x) / e.y;
+}
+
+// How far q is outside a line along the shape's edge: what is between the shape a little larger and a little smaller, so
+// that both sides are as clean as the shape. Away from the edge itself, outside() is only a guess, with teeth.
+float outsideLine(vec2 q, float a, float b, float t, float radius, float halfWidth, float rot) {
+  vec2 e = toward(q, a, b, t, rot);
+  return (abs(length(q) - radius * e.x) - halfWidth * e.x) / e.y;
 }
 
 // 1 inside, 0 outside, with a pixel between them.
