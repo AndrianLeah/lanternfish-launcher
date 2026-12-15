@@ -37,7 +37,7 @@ Andrian asked whether the launcher follows a solid, well-defined design system, 
 
 1. **Keep every value, rename by role.** No change on screen, but many roles would hold values off M3E's scales, and 110 sizes would stay 110.
 2. **Snap everything to M3E's scales.** The most regular, but the huge names and digits, which M3E has no size for, would shrink, and that is the launcher's character.
-3. **The mix (chosen by Andrian, 2026-12-15).** M3E's structure everywhere. The everyday values (corners, interface text, gaps and padding) move to the nearest step of M3E's scales, by 1 to 4 units. The huge names and digits, and the two springs M3E has no match for, stay as the launcher's own named roles.
+3. **The mix (chosen by Andrian, 2026-12-15).** M3E's structure everywhere. The everyday values (corners, interface text, gaps and padding) move to the nearest step of M3E's scales: text and spacing by 1 to 4 units, the large tiles' corners by up to 12. A comparison of all 82 designed screens, today against these values (2026-12-15), found 78 changed, typically 0.6% of their pixels and at most 3.7% (the settings). The huge names and digits, and the two springs M3E has no match for, stay as the launcher's own named roles.
 
 ## The design
 
@@ -107,11 +107,11 @@ Two typefaces, as M3's brand and plain: Bricolage Grotesque and Rethink Sans. We
 
 ### Shape
 
-M3E's scale, doubled: none 0, extraSmall 8, small 16, medium 24, large 32, largeIncreased 40, extraLarge 56, extraLargeIncreased 64, extraExtraLarge 96, full. Today's corners move to the nearest step: 8, 16, 24, 32 and 40 already match; 20 → 24, 35 and 37 → 40, 44 → 40; a pill (the switch, chips) is `full`. Corners computed from a size (half a height) are `full`. The Material shapes of the apps (`IconShapes`, `ShapeTable`) are not corners and do not change.
+M3E's scale, doubled: none 0, extraSmall 8, small 16, medium 24, large 32, largeIncreased 40, extraLarge 56, extraLargeIncreased 64, extraExtraLarge 96, full. Today's corners move to the nearest step, ties to the larger: 8, 16, 24, 32 and 40 already match; 14 → 16, 20 → 24, 26 → 24, 34 → 32, 44 → 40; on the large tiles and frames 60 → 64, 72 → 64, 84 → 96, 100 → 96. A corner that is half its shape's height is `full` and stays round: the toolbar buttons, the dock, the blocks at rest, and the focused menu items, sidebar items, choice rows and setting rows (35, 37, 46, 52). Corners under 8 stay (hairlines and small marks). The Material shapes of the apps (`IconShapes`, `ShapeTable`) are not corners and do not change.
 
 ### Spacing and layout
 
-M3 has no spacing tokens: components and layouts sit on an 8 dp grid, and parts inside components on a 4 dp grid. Doubled: gaps between components and screen margins on a 16-unit grid; padding and gaps inside a component on an 8-unit grid. Today's values move to the nearest step (14 → 16, 18 → 16, 26 → 24, 34 → 32, 10 → 8, 5 and 6 → 8, 22 → 24 …); ties go to the larger. Values of 4 and below stay where they nudge a drawing by a hair. "Between components" means the gaps a screen puts between the components it lays out (in the feature modules); "inside a component" means the padding and gaps within a composable of `:core:designsystem` (builder's call). Screen margins are layout tokens: Android TV's safe area, 48 × 27 dp, is 96 × 54 here (All apps already uses 96).
+M3 has no spacing tokens: components and layouts sit on an 8 dp grid, and parts inside components on a 4 dp grid. Doubled: gaps between components and screen margins on a 16-unit grid; padding and gaps inside a component on an 8-unit grid. Today's values move to the nearest step (14 → 16, 18 → 16, 26 → 24, 34 → 32, 10 → 8, 5 and 6 → 8, 22 → 24 …); ties go to the larger. Values of 4 and below stay where they nudge a drawing by a hair. Joined rows and the toolbar's pair of buttons are M3E's connected groups, with a 2 dp gap: 4 here (today 5 and 6). "Between components" means the gaps a screen puts between the components it lays out (in the feature modules); "inside a component" means the padding and gaps within a composable of `:core:designsystem` (builder's call). Screen margins are layout tokens: Android TV's safe area, 48 × 27 dp, is 96 × 54 here (All apps already uses 96).
 
 ### Motion
 
