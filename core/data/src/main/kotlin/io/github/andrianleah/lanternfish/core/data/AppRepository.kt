@@ -88,7 +88,11 @@ class AppRepository @Inject constructor(
     }
 
     fun close() {
-        runCatching { context.unregisterReceiver(receiver) }
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+            // Never registered, or already gone: nothing to undo.
+        }
     }
 
     private fun query(): List<AppEntry> {

@@ -131,7 +131,7 @@ class LanguagesFitTest(private val language: String) {
 
     private fun SemanticsNode.layout(): TextLayoutResult {
         val found = mutableListOf<TextLayoutResult>()
-        config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(found)
+        val _ = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(found)
         return found.single()
     }
 

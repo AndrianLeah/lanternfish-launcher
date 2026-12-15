@@ -99,7 +99,7 @@ class ComponentsTest {
 
     private fun fitted(text: String): TextLayoutResult {
         val found = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(found)
+        val _ = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(found)
         return found.single()
     }
 

@@ -21,7 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -168,7 +168,7 @@ internal fun StageHome(
 /** The name on stage, its last line always at the same height: the next one comes in from the side its app is on. */
 @Composable
 private fun StageName(name: String, index: Int, color: State<Color>, entrance: Entrance?) {
-    var last by remember { mutableStateOf(index) }
+    var last by remember { mutableIntStateOf(index) }
     val from = if (index < last) -1 else 1
     LaunchedEffect(index) { last = index }
     AnimatedContent(

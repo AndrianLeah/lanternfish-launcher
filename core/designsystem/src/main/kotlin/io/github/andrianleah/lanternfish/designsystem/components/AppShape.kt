@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,7 +48,7 @@ class LiveShape(index: Int) {
     private val progress = Animatable(1f)
 
     /** The shape it is, or is becoming. */
-    var index by mutableStateOf(index)
+    var index by mutableIntStateOf(index)
         private set
 
     /** Becomes the shape [next], from however it looks now. */

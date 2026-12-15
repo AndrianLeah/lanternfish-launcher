@@ -56,7 +56,10 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
             InstallResult.Started
         } catch (e: Exception) {
             Log.w(TAG, "The update was not handed to Android", e)
-            if (sessionId >= 0) runCatching { installer.abandonSession(sessionId) }
+            if (sessionId >= 0) {
+                runCatching { installer.abandonSession(sessionId) }
+                    .onFailure { Log.w(TAG, "The failed install session could not be abandoned", it) }
+            }
             InstallResult.Failed(e.message ?: e.javaClass.simpleName)
         } finally {
             apk.delete()
@@ -75,10 +78,11 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
             Intent(Settings.ACTION_SETTINGS),
         )
         // A TV may lack the first ones: the settings themselves are always there.
-        screens.firstOrNull { screen ->
-            runCatching { context.startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        for (screen in screens) {
+            val opened = runCatching { context.startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 .onFailure { Log.w(TAG, "No screen for ${screen.action}") }
                 .isSuccess
+            if (opened) return
         }
     }
 

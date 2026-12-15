@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -78,7 +79,7 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
     val open = remember { Animatable(1f) }
     val swell = remember { Animatable(1f) }
     val side = remember { Animatable(if (left) 0f else 1f) }
-    var from by remember { mutableStateOf(0f) }
+    var from by remember { mutableFloatStateOf(0f) }
     val zoom = remember { Animatable(0f) }
     val turn = rememberSlowTurn(running = true, 0.06f)
     LaunchedEffect(show.index) {
