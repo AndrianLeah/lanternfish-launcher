@@ -38,5 +38,6 @@ fun AddToHomeScreen(
             onAdd(it.packageName)
         },
         onBack = { onBack(state.lastAdded) },
+        clickRemoves = true,
     )
 }

@@ -69,6 +69,7 @@ import java.time.ZonedDateTime
 
 private const val A = "app.a"
 private const val B = "app.b"
+private const val C = "app.c"
 
 /** The home as its entry shows it: where the toolbar and the Add card lead, and the focus it reports. */
 @RunWith(AndroidJUnit4::class)
@@ -85,7 +86,7 @@ class HomeEntryTest {
     /** The stores' scope, on the main looper as the app's is; icons resolve there too. */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val settingsStore = inMemorySettingsStore()
-    private val installedApps = FakeInstalledApps(listOf(testApp(A, "Alfa"), testApp(B, "Bravo")))
+    private val installedApps = FakeInstalledApps(listOf(testApp(A, "Alfa"), testApp(B, "Bravo"), testApp(C, "Charlie")))
     private val appIcons = FakeAppIcons()
     private val updates = FakeLauncherUpdates()
 
@@ -261,5 +262,31 @@ class HomeEntryTest {
         updates.state.value = UpdateState.Available(Release(Version(0, 2, 0), emptyList(), "u", 1))
         rule.waitForIdle()
         rule.onNodeWithTag(HomeTags.SETTINGS, useUnmergedTree = true).assert(hasAnyDescendant(hasTestTag(DOT_TAG)))
+    }
+
+    /** The current card is removed, or uninstalled, from All apps; then the home comes back, asked to focus [back]. */
+    private fun comeBackWithoutAlfa(back: HomeFocus) {
+        show(listOf(A, B, C), asTheShell = true)
+        focused(HomeTags.card(A))
+        navigator.navigate(Screen.AllApps, HomeFocus.Card(A))
+        rule.waitForIdle()
+        runBlocking { settingsStore.update { it.copy(homeApps = listOf(B, C)) } }
+        rule.waitForIdle()
+        navigator.navigate(Screen.Home, back)
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun backFromAllAppsKeepsItsButtonWhenTheCurrentCardIsGone() {
+        comeBackWithoutAlfa(HomeFocus.AllAppsButton)
+        focused(HomeTags.ALL_APPS)
+        press(Key.DirectionDown)
+        focused(HomeTags.card(B))
+    }
+
+    @Test
+    fun homeGoesToTheFirstCardWhenTheCurrentOneIsGone() {
+        comeBackWithoutAlfa(HomeFocus.First)
+        focused(HomeTags.card(B))
     }
 }

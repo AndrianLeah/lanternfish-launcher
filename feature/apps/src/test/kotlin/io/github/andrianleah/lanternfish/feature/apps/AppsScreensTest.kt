@@ -16,11 +16,13 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +35,12 @@ import org.robolectric.annotation.GraphicsMode
 class AppsScreensTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
+
+    /**
+     * Like a TV, which has no touch: when the focused item leaves, the system itself gives focus to the first thing on
+     * the screen. In touch mode, a test's default, it doesn't.
+     */
+    @Before fun noTouch() = InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
 
     private val launched = mutableListOf<String>()
     private val added = mutableListOf<String>()
@@ -223,5 +231,41 @@ class AppsScreensTest {
         press(Key.DirectionCenter)
         rule.pressBackKey()
         assertEquals(listOf<String?>("app1"), backs)
+    }
+
+    @Test
+    fun addingGoesToTheNextAppEachTime() {
+        showAdd(nine)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        focused("app3")
+        press(Key.DirectionCenter)
+        focused("app4")
+        press(Key.DirectionCenter)
+        focused("app5")
+        assertEquals(listOf("app3", "app4"), added)
+        // The last one of the list: the one before it.
+        repeat(4) { press(Key.DirectionRight) }
+        focused("app9")
+        press(Key.DirectionCenter)
+        focused("app8")
+    }
+
+    @Test
+    fun anUninstalledAppGivesItsFocusToTheNext() {
+        showAll(nine)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        focused("app3")
+        items = nine.filter { it.packageName != "app3" }
+        rule.waitForIdle()
+        focused("app4")
+        // Another app leaving changes nothing, and the place is still the right one afterwards.
+        items = items.filter { it.packageName != "app1" }
+        rule.waitForIdle()
+        focused("app4")
+        items = items.filter { it.packageName != "app4" }
+        rule.waitForIdle()
+        focused("app5")
     }
 }

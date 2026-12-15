@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
@@ -26,6 +28,7 @@ import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +42,14 @@ class HomeScreenTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    /**
+     * Like a TV, which has no touch: when the focused item leaves, the system itself gives focus to the first thing on
+     * the screen. In touch mode, a test's default, it doesn't.
+     */
+    @Before fun noTouch() = InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+
     private val launched = mutableListOf<String>()
+    private val removed = mutableListOf<String>()
     private val moves = mutableListOf<Pair<Int, Int>>()
     private var shellBacks = 0
 
@@ -79,7 +89,11 @@ class HomeScreenTest {
                     onAllApps = {},
                     onSettings = {},
                     onMove = { from, to -> moves += from to to },
-                    onRemove = {},
+                    // Like the view model: the card leaves the list.
+                    onRemove = { pkg ->
+                        removed += pkg
+                        cards = cards.filter { it.packageName != pkg }
+                    },
                     onAppInfo = {},
                     onFocusChanged = { _, _ -> },
                     layout = layout,
@@ -442,5 +456,67 @@ class HomeScreenTest {
         const val EMPTY_HINT = "Add the apps you use most: you’ll find them here, in the order you like."
         const val MOVE_HINT = "← → move   ·   OK confirm   ·   Back cancel"
         const val MOVE_HINT_GRID = "← → ↑ ↓ move   ·   OK confirm   ·   Back cancel"
+    }
+
+    /** Opens the menu of the focused card [pkg] and chooses Remove from home. */
+    private fun remove(pkg: String) {
+        focused(HomeTags.card(pkg))
+        longPress(pkg)
+        press(Key.DirectionDown)
+        focused(HomeTags.MENU_REMOVE)
+        // Frame by frame: the toolbar never lights up on the way.
+        rule.mainClock.autoAdvance = false
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
+        repeat(10) {
+            rule.mainClock.advanceTimeByFrame()
+            rule.onNodeWithTag(HomeTags.ALL_APPS).assertIsNotFocused()
+        }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNodeWithTag(HomeTags.card(pkg)).assertDoesNotExist()
+    }
+
+    private fun removalGoesToTheNextThenThePrevious(layout: HomeLayout) {
+        show(four, HomeFocus.Card("app.b"), layout)
+        remove("app.b")
+        focused(HomeTags.card("app.c"))
+        press(Key.DirectionRight)
+        // Delta is the last app now: the one before it takes the focus.
+        remove("app.d")
+        focused(HomeTags.card("app.c"))
+        remove("app.c")
+        focused(HomeTags.card("app.a"))
+        remove("app.a")
+        focused(HomeTags.ADD)
+        assertEquals(listOf("app.b", "app.d", "app.c", "app.a"), removed)
+    }
+
+    @Test
+    fun removingACardGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeLayout.ROW)
+
+    @Test
+    fun removingATileGoesToTheNextThenThePrevious() = removalGoesToTheNextThenThePrevious(HomeLayout.GRID)
+
+    /** Uninstalled from its App info screen, or from a PC, with the focus on it. */
+    @Test
+    fun anUninstalledTileGivesItsFocusToTheNext() {
+        show(four, HomeFocus.Card("app.c"), HomeLayout.GRID)
+        cards = four.filter { it.packageName != "app.c" }
+        rule.waitForIdle()
+        focused(HomeTags.card("app.d"))
+    }
+
+    @Test
+    fun anUninstallNeverTakesTheFocusFromTheToolbar() {
+        show(four, HomeFocus.Card("app.c"))
+        press(Key.DirectionUp)
+        focused(HomeTags.ALL_APPS)
+        press(Key.DirectionRight)
+        focused(HomeTags.SETTINGS)
+        cards = four.filter { it.packageName != "app.c" }
+        rule.waitForIdle()
+        focused(HomeTags.SETTINGS)
+        press(Key.DirectionDown)
+        focused(HomeTags.card("app.d"))
     }
 }

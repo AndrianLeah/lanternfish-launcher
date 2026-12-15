@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -70,7 +72,9 @@ fun HomeScreen(
 
     LaunchedEffect(homeSignal) { state.onHomeSignal(homeSignal) }
 
-    LaunchedEffect(keys) { state.onKeysChanged(keys) }
+    // Read as the new list is composed, before a card that left takes its focus with it.
+    val was = remember(keys) { Snapshot.withoutReadObservation { state.place() } }
+    LaunchedEffect(keys) { state.onKeysChanged(keys, was) }
 
     LaunchedEffect(Unit) {
         snapshotFlow { state.reported(latestCards) }
@@ -137,7 +141,7 @@ fun HomeScreen(
                         state.startMove(key, shownKeys)
                     },
                     onRemove = {
-                        state.closeMenu(key)
+                        state.closeMenuToRemove(key, shownKeys)
                         onRemove(key)
                     },
                     onInfo = {

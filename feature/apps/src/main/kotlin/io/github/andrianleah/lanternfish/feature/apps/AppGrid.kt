@@ -81,7 +81,7 @@ private class FocusTracker {
  * to the tile that took its place, or to the previous one when it was last.
  *
  * With a [menu], a long press on OK opens it beside the tile; Back closes it, and otherwise calls
- * [onBack].
+ * [onBack]. Where a click takes its tile out of the list ([clickRemoves]), focus moves on with the click.
  */
 @Composable
 internal fun AppGrid(
@@ -91,6 +91,7 @@ internal fun AppGrid(
     onClick: (CatalogApp) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    clickRemoves: Boolean = false,
     menu: (@Composable (item: CatalogApp, dismiss: () -> Unit) -> Unit)? = null,
 ) {
     val keys = items.map { it.packageName }
@@ -101,16 +102,21 @@ internal fun AppGrid(
     val bounds = remember { mutableStateMapOf<String, Rect>() }
     var menuFor by remember { mutableStateOf<String?>(null) }
 
+    // Read as the new list is composed: once the focused tile is gone, the system gives focus to the first one.
+    val (last, lastIndex) = remember(keys) { tracker.lastKey to tracker.lastIndex }
     LaunchedEffect(keys) {
         bounds.keys.retainAll(keys.toSet())
         requesters.keys.retainAll(keys.toSet())
         if (menuFor !in keys) menuFor = null
         if (keys.isEmpty()) return@LaunchedEffect
-        val last = tracker.lastKey
         val index = when {
             last == null -> 0
-            last !in keys -> min(tracker.lastIndex, keys.lastIndex)
-            else -> return@LaunchedEffect
+            last !in keys -> min(lastIndex, keys.lastIndex)
+            else -> {
+                // Other tiles came or went: the same tile, at its new place.
+                tracker.lastIndex = keys.indexOf(tracker.lastKey ?: last)
+                return@LaunchedEffect
+            }
         }
         val key = keys[index]
         if (gridState.layoutInfo.visibleItemsInfo.none { it.key == key }) gridState.scrollToItem(index)
@@ -122,6 +128,14 @@ internal fun AppGrid(
         val key = menuFor ?: return
         menuFor = null
         requesters[key]?.requestFocus()
+    }
+
+    /** Moves focus off [key], which is about to leave, to the tile after it, or before it when it is the last. */
+    fun moveOn(key: String) {
+        val index = keys.indexOf(key)
+        val next = keys.getOrNull(index + 1) ?: keys.getOrNull(index - 1) ?: return
+        // A tile not on screen yet gets focus once the list has changed.
+        if (gridState.layoutInfo.visibleItemsInfo.any { it.key == next }) requester(next).requestFocus()
     }
 
     // The menu first, then the screen; on the dispatcher, so that it works with or without a key event.
@@ -169,7 +183,10 @@ internal fun AppGrid(
                 GridTile(
                     label = item.label,
                     icon = item.icon,
-                    onClick = { onClick(item) },
+                    onClick = {
+                        if (clickRemoves) moveOn(key)
+                        onClick(item)
+                    },
                     onLongClick = { if (menu != null) menuFor = key },
                     modifier = Modifier
                         .focusRequester(requester(key))

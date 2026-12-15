@@ -41,6 +41,9 @@ internal enum class Area { ROW, TOOLBAR, MENU }
 /** Move in progress: [order] is the row as shown, [start] the card's index when it began. */
 internal data class Move(val packageName: String, val start: Int, val order: List<String>)
 
+/** Where focus was at some moment: the [current] row item, and the [area] that had it. */
+internal data class Place(val current: String?, val area: Area)
+
 /** A programmatic focus request; every instance asks again, even for the same target. */
 internal class FocusAsk(val target: HomeFocus)
 
@@ -167,8 +170,15 @@ internal class HomeState(
         focusAsk = FocusAsk(HomeFocus.First)
     }
 
-    /** The home list changed: an app was added, removed, uninstalled or moved. */
-    fun onKeysChanged(keys: List<String>) {
+    /** Where focus is now. */
+    fun place() = Place(current, area)
+
+    /**
+     * The home list changed: an app was added, removed, uninstalled or moved. [was] is where focus was before the
+     * change showed: when the focused card leaves, the system gives focus to the first thing on the screen, the
+     * toolbar, and that is not where the user went.
+     */
+    fun onKeysChanged(keys: List<String>, was: Place) {
         val before = previousKeys
         previousKeys = keys
         val keySet = keys.toSet()
@@ -177,11 +187,12 @@ internal class HomeState(
         pendingOrder?.let { if (it == keys || it.toSet() != keySet) pendingOrder = null }
         move?.let { if (it.order.toSet() != keySet) move = null }
         menuFor?.let { if (it !in keySet) menuFor = null }
-        val open = current
-        if (open != null && open != ADD_KEY && open !in keySet) {
+        val open = was.current
+        // Not one that left while another screen was shown: the home has found its focus already.
+        if (open != null && open in before && open !in keySet) {
             val neighbour = keys.getOrNull(before.indexOf(open)) ?: keys.lastOrNull() ?: ADD_KEY
             current = neighbour
-            if (area != Area.TOOLBAR) focusAsk = FocusAsk(rowFocus(neighbour))
+            if (was.area != Area.TOOLBAR) focusAsk = FocusAsk(rowFocus(neighbour))
         }
     }
 
@@ -246,9 +257,25 @@ internal class HomeState(
     }
 
     /** Closes [key]'s menu and gives focus back to its card. */
-    fun closeMenu(key: String) {
+    fun closeMenu(key: String) = leaveMenu(to = key, from = key)
+
+    /**
+     * Closes [key]'s menu before its card leaves the home, with [order] the row as shown: focus goes to the app after
+     * it, or to the one before when it is the last.
+     */
+    fun closeMenuToRemove(key: String, order: List<String>) {
+        val index = order.indexOf(key)
+        leaveMenu(to = order.getOrNull(index + 1) ?: order.getOrNull(index - 1) ?: ADD_KEY, from = key)
+    }
+
+    /**
+     * Focus leaves the menu while the menu is still there: an item that goes away focused would send it to the toolbar
+     * for a moment. The card the menu was opened [from] is on screen; [to] may have to be scrolled in first.
+     */
+    private fun leaveMenu(to: String, from: String) {
+        requester(if (isShown(to)) to else from).requestFocus()
         menuFor = null
-        focusAsk = FocusAsk(rowFocus(key))
+        focusAsk = FocusAsk(rowFocus(to))
     }
 
     /** Ends Move with the order as it was, as Back does. */
