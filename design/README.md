@@ -1,8 +1,8 @@
 # Design
 
 - `lanternfish-launcher.figcraft`: the design system and every screen of the launcher (FigCraft).
-- `landing.figcraft`: the website layout (FigCraft).
-- `social-preview.pcraft`: the editable 1280 × 640 social card (PhotoCraft, Git LFS). The website serves its [WebP export](../docs/images/social-preview-v2.webp).
+- `landing.figcraft`: the website's first design, of version 0.1.0 (FigCraft). Today's is in [`site/`](../site).
+- `social-preview.svg`: the 1280 × 640 social card, with live text in the repository's fonts. The website serves its [WebP export](../docs/images/social-preview-v3.webp).
 - `icons/`: the launcher's own interface icons (`ui_*.svg`) and its app icon (`launcher.svg`): filled, monochrome, one shape on a 24 × 24 grid, content inside 2–22. The launcher tints them.
   `icons/launcher.svg` and the pack's `svg/lanternfish.svg` are copies of one drawing: change them together.
 - `icons/source/`: `icons.vectorcraft` holds the drawings, one artboard per icon named like its SVG, and `build-icons.js` is the script that draws them (VectorCraft `script.run`).
@@ -19,4 +19,4 @@ python -I design/tools/build_drawables.py
 python -I -m unittest discover -s design/tools
 ```
 
-The script writes `core/designsystem/src/main/res/drawable/ic_set_<name>.xml`, and from `launcher.svg` the app's icon layers and TV banner in `app/src/main/res/drawable` (`ic_launcher_foreground`, `ic_launcher_monochrome`, `banner`: the fish white on black, the lure's light amber); commit the generated files. The test also checks that the checked-in drawables match the SVGs.
+The script writes `core/designsystem/src/main/res/drawable/ic_set_<name>.xml`, and from `launcher.svg` the app's icon layers and TV banner in `app/src/main/res/drawable` (`ic_launcher_foreground`, `ic_launcher_monochrome`, `banner`: the fish white on black, the lure's light amber) and the start screen's logo (`ic_start`, in `:core:designsystem`); commit the generated files. The test also checks that the checked-in drawables match the SVGs.

@@ -47,4 +47,8 @@ python -I site/build.py
 python -I -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
-Open [the local preview](http://127.0.0.1:8000/). The [FigCraft file](../design/landing.figcraft) supplies the layout, and the [PhotoCraft file](../design/social-preview.pcraft) holds the editable social card. The [Pages workflow](../.github/workflows/pages.yml) publishes the build when the repository uses GitHub Actions as its Pages source.
+Open [the local preview](http://127.0.0.1:8000/). The page is written by hand in [`site/`](../site), with no build tools or libraries: its colours and shapes are the launcher’s own (`AppTones` and `ShapeTable`). The [FigCraft file](../design/landing.figcraft) holds its first design, of version 0.1.0.
+
+The social card is [an SVG](../design/social-preview.svg) that takes its fonts from the repository, so open it from a checkout. To export it, take a 1280 × 640 screenshot of it with a browser, for example with `msedge --headless=new --window-size=1280,640 --screenshot=card.png design/social-preview.svg`. The website uses it as `docs/images/social-preview-v3.webp`; GitHub has its own copy, under Settings › Social preview.
+
+The [Pages workflow](../.github/workflows/pages.yml) publishes the build when the repository uses GitHub Actions as its Pages source.

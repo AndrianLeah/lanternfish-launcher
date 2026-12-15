@@ -3,143 +3,217 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An Android TV launcher for OLED with a home you fill yourself, expressive icon shapes, and a photo screensaver.">
+  <meta name="description" content="An Android TV launcher that takes the colour and shape of the app you’re on. Three home styles, three photo screensavers, free and open source.">
   <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Lanternfish Launcher">
   <meta property="og:description" content="The Android TV home you fill yourself.">
   <meta property="og:url" content="https://andrianleah.github.io/lanternfish-launcher/">
-  <meta property="og:image" content="https://andrianleah.github.io/lanternfish-launcher/images/v1/social-preview-v2.webp">
+  <meta property="og:image" content="https://andrianleah.github.io/lanternfish-launcher/images/v2/social-preview-v3.webp">
   <meta property="og:image:type" content="image/webp">
-  <meta property="og:image:alt" content="Lanternfish Launcher on pure black, beside its Android TV home screen in Black mode.">
+  <meta property="og:image:alt" content="Lanternfish Launcher, with Spotify on stage: a large green shape over a dock of apps.">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://andrianleah.github.io/lanternfish-launcher/">
   <link rel="icon" href="assets/lanternfish-v1.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style-v1.css">
+  <link rel="preload" href="fonts/bricolage-grotesque-v1.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style-v2.css">
+  <script src="app-v2.js" defer></script>
   <title>Lanternfish Launcher</title>
 </head>
 <body>
   <a class="skip-link button" href="#content">Skip to content</a>
-  <header class="top-bar page-width">
-    <a class="brand" href="./"><img src="assets/lanternfish-v1.svg" width="48" height="48" alt="">Lanternfish Launcher</a>
-    <a class="button button--outlined" href="https://github.com/AndrianLeah/lanternfish-launcher">GitHub</a>
+  <header class="top-bar">
+    <a class="brand" href="./"><img src="assets/lanternfish-v1.svg" width="48" height="48" alt=""><span>Lanternfish Launcher</span></a>
+    <div class="top-bar__actions">
+      <button class="button button--quiet" id="motion" type="button" hidden><span class="motion__icon" aria-hidden="true"></span><span class="motion__label">Pause motion</span></button>
+      <a class="button button--quiet" href="https://github.com/AndrianLeah/lanternfish-launcher">GitHub</a>
+    </div>
   </header>
 
-  <main class="page-width sections" id="content" tabindex="-1">
-    <section class="hero" aria-labelledby="page-title">
+  <main id="content" tabindex="-1">
+    <section class="hero" data-hue="-0.1452 0.0884" aria-labelledby="page-title">
+      <div class="hero__art" aria-hidden="true">
+        <div class="hero__back"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8" d="M80.5 -4.1Q78.8 0.0 80.6 4.1Q82.4 8.1 86.6 13.1Q90.9 18.1 93.2 23.5Q95.6 29.0 92.6 33.0Q89.6 37.1 82.8 38.9Q76.1 40.7 71.0 42.4Q65.9 44.0 63.9 47.4Q61.9 50.8 62.2 56.6Q62.5 62.5 62.5 69.3Q62.5 76.1 58.8 79.4Q55.2 82.6 48.9 81.1Q42.6 79.6 36.8 77.3Q31.0 74.9 27.0 75.2Q22.9 75.5 19.7 79.2Q16.5 82.9 12.9 88.7Q9.3 94.6 4.7 97.3Q0.0 100.0 -4.6 97.2Q-9.3 94.4 -12.9 88.6Q-16.5 82.8 -19.7 79.1Q-22.9 75.5 -27.0 75.2Q-31.1 75.0 -36.8 77.4Q-42.6 79.7 -48.9 81.2Q-55.2 82.6 -58.8 79.3Q-62.4 76.1 -62.4 69.2Q-62.4 62.4 -62.1 56.6Q-61.8 50.7 -63.9 47.4Q-65.9 44.1 -71.1 42.4Q-76.2 40.7 -83.0 38.9Q-89.7 37.2 -92.6 33.1Q-95.5 29.0 -93.1 23.5Q-90.7 18.0 -86.5 13.1Q-82.3 8.1 -80.5 4.1Q-78.8 0.0 -80.6 -4.1Q-82.4 -8.1 -86.6 -13.1Q-90.9 -18.1 -93.2 -23.5Q-95.6 -29.0 -92.6 -33.0Q-89.6 -37.1 -82.8 -38.9Q-76.1 -40.7 -71.0 -42.4Q-65.9 -44.0 -63.9 -47.4Q-61.9 -50.8 -62.2 -56.6Q-62.5 -62.5 -62.5 -69.3Q-62.5 -76.1 -58.8 -79.4Q-55.2 -82.6 -48.9 -81.1Q-42.6 -79.6 -36.8 -77.3Q-31.0 -74.9 -27.0 -75.2Q-22.9 -75.5 -19.7 -79.2Q-16.5 -82.9 -12.9 -88.7Q-9.3 -94.6 -4.7 -97.3Q-0.0 -100.0 4.6 -97.2Q9.3 -94.4 12.9 -88.6Q16.5 -82.8 19.7 -79.1Q22.9 -75.5 27.0 -75.2Q31.1 -75.0 36.8 -77.4Q42.6 -79.7 48.9 -81.2Q55.2 -82.6 58.8 -79.3Q62.4 -76.1 62.4 -69.2Q62.4 -62.4 62.1 -56.6Q61.8 -50.7 63.9 -47.4Q65.9 -44.1 71.1 -42.4Q76.2 -40.7 83.0 -38.9Q89.7 -37.2 92.6 -33.1Q95.5 -29.0 93.1 -23.5Q90.7 -18.0 86.5 -13.1Q82.3 -8.1 80.5 -4.1Z"/></svg></div>
+        <div class="hero__front"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8" d="M80.5 -4.1Q78.8 0.0 80.6 4.1Q82.4 8.1 86.6 13.1Q90.9 18.1 93.2 23.5Q95.6 29.0 92.6 33.0Q89.6 37.1 82.8 38.9Q76.1 40.7 71.0 42.4Q65.9 44.0 63.9 47.4Q61.9 50.8 62.2 56.6Q62.5 62.5 62.5 69.3Q62.5 76.1 58.8 79.4Q55.2 82.6 48.9 81.1Q42.6 79.6 36.8 77.3Q31.0 74.9 27.0 75.2Q22.9 75.5 19.7 79.2Q16.5 82.9 12.9 88.7Q9.3 94.6 4.7 97.3Q0.0 100.0 -4.6 97.2Q-9.3 94.4 -12.9 88.6Q-16.5 82.8 -19.7 79.1Q-22.9 75.5 -27.0 75.2Q-31.1 75.0 -36.8 77.4Q-42.6 79.7 -48.9 81.2Q-55.2 82.6 -58.8 79.3Q-62.4 76.1 -62.4 69.2Q-62.4 62.4 -62.1 56.6Q-61.8 50.7 -63.9 47.4Q-65.9 44.1 -71.1 42.4Q-76.2 40.7 -83.0 38.9Q-89.7 37.2 -92.6 33.1Q-95.5 29.0 -93.1 23.5Q-90.7 18.0 -86.5 13.1Q-82.3 8.1 -80.5 4.1Q-78.8 0.0 -80.6 -4.1Q-82.4 -8.1 -86.6 -13.1Q-90.9 -18.1 -93.2 -23.5Q-95.6 -29.0 -92.6 -33.0Q-89.6 -37.1 -82.8 -38.9Q-76.1 -40.7 -71.0 -42.4Q-65.9 -44.0 -63.9 -47.4Q-61.9 -50.8 -62.2 -56.6Q-62.5 -62.5 -62.5 -69.3Q-62.5 -76.1 -58.8 -79.4Q-55.2 -82.6 -48.9 -81.1Q-42.6 -79.6 -36.8 -77.3Q-31.0 -74.9 -27.0 -75.2Q-22.9 -75.5 -19.7 -79.2Q-16.5 -82.9 -12.9 -88.7Q-9.3 -94.6 -4.7 -97.3Q-0.0 -100.0 4.6 -97.2Q9.3 -94.4 12.9 -88.6Q16.5 -82.8 19.7 -79.1Q22.9 -75.5 27.0 -75.2Q31.1 -75.0 36.8 -77.4Q42.6 -79.7 48.9 -81.2Q55.2 -82.6 58.8 -79.3Q62.4 -76.1 62.4 -69.2Q62.4 -62.4 62.1 -56.6Q61.8 -50.7 63.9 -47.4Q65.9 -44.1 71.1 -42.4Q76.2 -40.7 83.0 -38.9Q89.7 -37.2 92.6 -33.1Q95.5 -29.0 93.1 -23.5Q90.7 -18.0 86.5 -13.1Q82.3 -8.1 80.5 -4.1Z"/></svg></div>
+        <svg class="hero__glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#spotify"/></svg>
+      </div>
       <div class="hero__copy">
         <h1 id="page-title">The Android TV home you fill yourself.</h1>
-        <p>Choose the apps you want on your home screen. Keep it pure black for OLED, or let the app in focus light up the background.</p>
-        <a class="button button--primary" href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk">Download APK</a>
-        <p class="hero__requirement">Android 11 or later</p>
-      </div>
-      <div class="hero__preview">
-        <img class="tv" src="images/v1/home-spotify.webp" width="1600" height="900" fetchpriority="high" alt="Lanternfish home with Spotify focused in a row of apps against a green nebula">
-      </div>
-    </section>
-
-    <section class="panel panel--layout" aria-labelledby="layouts-title">
-      <div class="section-copy">
-        <div class="heading">
-          <svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#clover"/><use class="glyph" href="assets/shapes-v1.svg#apps" x="50" y="50" width="100" height="100"/></svg>
-          <h2 id="layouts-title">A row or a grid.</h2>
+        <p class="lead">Put your apps on it. The whole screen takes the colour and the shape of the one you’re on.</p>
+        <div class="hero__actions">
+          <a class="button button--solid" href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk">Download APK</a>
+          <p class="note">Android TV 11 or later.<br>Free and open source.</p>
         </div>
-        <p>Put your apps in a row of expanding cards or in a grid with three to eight columns.</p>
       </div>
-      <div class="previews previews--pair">
-        <figure>
-          <img class="tv" src="images/v1/home-prime-video.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A row of app cards with the focused Prime Video card expanded">
-          <figcaption class="chip"><svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#sparkle" x="42" y="42" width="116" height="116"/></svg>Row</figcaption>
-        </figure>
-        <figure>
-          <img class="tv" src="images/v1/home-grid.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A two-row grid of apps with Spotify focused and a tile to add an app">
-          <figcaption class="chip"><svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#sparkle" x="42" y="42" width="116" height="116"/></svg>Grid</figcaption>
-        </figure>
+      <div class="dock" role="group" aria-label="Pick an app to see its colour and shape">
+          <button class="dock__app tones" type="button" style="--a: -0.1452; --b: 0.0884" data-app="spotify" data-shape-index="8" aria-pressed="true" aria-label="Spotify"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#spotify"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: 0.1558; --b: 0.0681" data-app="youtube" data-shape-index="8" aria-pressed="false" aria-label="YouTube"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#youtube"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: 0.0503; --b: -0.1624" data-app="stremio" data-shape-index="6" aria-pressed="false" aria-label="Stremio"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#stremio"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: 0.0342; --b: 0.1516" data-app="plex" data-shape-index="2" aria-pressed="false" aria-label="Plex"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#plex"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: -0.0575; --b: -0.16" data-app="prime_video" data-shape-index="8" aria-pressed="false" aria-label="Prime Video"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#prime-video"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: -0.1111; --b: 0.1287" data-app="geforce_now" data-shape-index="11" aria-pressed="false" aria-label="GeForce NOW"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#geforce-now"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: 0.0829; --b: -0.1484" data-app="twitch" data-shape-index="7" aria-pressed="false" aria-label="Twitch"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#twitch"/></svg></button>
+          <button class="dock__app tones" type="button" style="--a: 0.0939; --b: 0.1417" data-app="vlc" data-shape-index="11" aria-pressed="false" aria-label="VLC"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/glyphs-v2.svg#vlc"/></svg></button>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="backgrounds-title">
-      <div class="section-copy">
-        <div class="heading">
-          <svg class="badge badge--amber" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#cookie-9"/><use class="glyph" href="assets/shapes-v1.svg#sparkle" x="50" y="50" width="100" height="100"/></svg>
-          <h2 id="backgrounds-title">Lit by the app you pick.</h2>
+    <section class="band" data-hue="-0.0575 -0.16" aria-labelledby="homes-title">
+      <div class="band__head">
+        <h2 id="homes-title" data-reveal>Three homes in one.</h2>
+        <p class="lead" data-reveal>Switch between them in Settings, whenever you like. Your apps stay where they are.</p>
+      </div>
+      <div class="gallery" data-gallery>
+        <div class="tabs" role="tablist" aria-label="Home styles">
+          <button class="tab" type="button" role="tab" id="homes-stage" aria-controls="homes-screen" aria-selected="true" tabindex="0" data-show="stage"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg><span>Stage</span></button>
+          <button class="tab" type="button" role="tab" id="homes-blocks" aria-controls="homes-screen" aria-selected="false" tabindex="-1" data-show="blocks"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="3"/></svg><span>Blocks</span></button>
+          <button class="tab" type="button" role="tab" id="homes-board" aria-controls="homes-screen" aria-selected="false" tabindex="-1" data-show="board"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="10"/></svg><span>Board</span></button>
         </div>
-        <p>There’s pure black for OLED, plus three animated backgrounds that take their colour from the app in focus.</p>
-      </div>
-      <div class="previews previews--backgrounds">
-        <figure>
-          <img class="tv" src="images/v1/home-youtube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Red clouds and stars behind the home screen">
-          <figcaption>Nebula</figcaption>
-        </figure>
-        <figure>
-          <img class="tv" src="images/v1/home-aurora.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Green aurora curtains across the home screen">
-          <figcaption>Aurora</figcaption>
-        </figure>
-        <figure>
-          <img class="tv" src="images/v1/home-matrix.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Green falling characters behind the home screen">
-          <figcaption>Matrix</figcaption>
-        </figure>
-        <figure>
-          <img class="tv" src="images/v1/home-black.webp" width="1600" height="900" loading="lazy" decoding="async" alt="App cards against a pure black background">
-          <figcaption>Black</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="panel panel--icons" aria-labelledby="icons-title">
-      <div class="icon-copy section-copy">
-        <svg class="badge badge--brown" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#star" x="50" y="50" width="100" height="100"/></svg>
-        <h2 id="icons-title">Icons with character.</h2>
-        <p>The icon changes colour and shape as you move between apps. Use Lanternfish Icon Pack or install any Nova or ADW pack.</p>
-      </div>
-      <div class="mosaic" aria-hidden="true">
-        <svg class="badge app-stremio" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#cookie-9"/><use class="glyph" href="assets/shapes-v1.svg#stremio" x="50" y="50" width="100" height="100"/></svg>
-        <svg class="badge app-youtube" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#clover"/><use class="glyph" href="assets/shapes-v1.svg#youtube" x="50" y="50" width="100" height="100"/></svg>
-        <svg class="badge app-spotify" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#sunny"/><use class="glyph" href="assets/shapes-v1.svg#spotify" x="50" y="50" width="100" height="100"/></svg>
-        <svg class="badge app-prime" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#cookie-12"/><use class="glyph" href="assets/shapes-v1.svg#prime-video" x="50" y="50" width="100" height="100"/></svg>
-        <svg class="badge app-geforce" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#soft-burst"/><use class="glyph" href="assets/shapes-v1.svg#geforce-now" x="50" y="50" width="100" height="100"/></svg>
-        <svg class="badge app-xtra" viewBox="0 0 200 200"><use href="assets/shapes-v1.svg#cookie-6"/><use class="glyph" href="assets/shapes-v1.svg#xtra" x="50" y="50" width="100" height="100"/></svg>
-      </div>
-      <a class="button button--tonal" href="https://andrianleah.github.io/lanternfish-icon-pack/">Explore the icon pack</a>
-    </section>
-
-    <section class="panel panel--photos" aria-labelledby="photos-title">
-      <div class="section-copy">
-        <div class="heading">
-          <svg class="badge badge--amber" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#soft-burst"/><use class="glyph" href="assets/shapes-v1.svg#image" x="50" y="50" width="100" height="100"/></svg>
-          <h2 id="photos-title">Your photos, on the big screen.</h2>
+        <div class="screen" id="homes-screen" role="tabpanel" aria-labelledby="homes-stage" data-reveal="rise">
+          <img class="shot is-on" src="images/v2/stage-prime.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Stage: Prime Video fills the screen with its name and a large blue shape, above a dock of apps" data-hue="-0.0575 -0.16" data-of="stage">
+          <img class="shot" src="images/v2/blocks-mosaic-spotify.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Blocks: a row of coloured cards with Spotify open, over a field of green shapes" data-hue="-0.1452 0.0884" data-of="blocks">
+          <img class="shot" src="images/v2/board-youtube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Board: a clock and the apps as tiles of different sizes, with YouTube lit" data-hue="0.1558 0.0681" data-of="board">
         </div>
-        <p>Show your own photos in a slideshow, with a moving clock and an optional clock-only mode at night.</p>
-      </div>
-      <div class="previews previews--pair">
-        <img class="tv" src="images/v1/screensaver-vestrahorn.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A full-screen landscape of Vestrahorn reflected on a beach with a clock in the upper corner">
-        <img class="tv" src="images/v1/screensaver-portraits.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Two portrait photos of the Northern Lights displayed side by side with a clock below">
+        <ul class="captions">
+          <li data-of="stage" class="is-on">One app at a time, as large as your TV.</li>
+          <li data-of="blocks">A row of cards. The one you’re on opens wide.</li>
+          <li data-of="board">A tile for every app, in the size you give it.</li>
+        </ul>
       </div>
     </section>
 
-    <section class="panel panel--settings" aria-labelledby="settings-title">
-      <div class="section-copy">
-        <div class="heading">
-          <svg class="badge badge--green" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#gem"/><use class="glyph" href="assets/shapes-v1.svg#settings" x="50" y="50" width="100" height="100"/></svg>
-          <h2 id="settings-title">Make it yours.</h2>
+    <section class="band" data-hue="0.1558 0.0681" aria-labelledby="backgrounds-title">
+      <div class="band__head">
+        <h2 id="backgrounds-title" data-reveal>A background to match.</h2>
+        <p class="lead" data-reveal>In Blocks, the background turns, drifts or glows in the colour of the app you’re on. Use your own photos if you prefer, or pure black for OLED.</p>
+      </div>
+      <div class="cards-scroll">
+        <ul class="cards" data-reveal="rise">
+          <li><button class="card tones" type="button" style="--a: 0.1558; --b: 0.0681" aria-pressed="true" aria-label="Mosaic">
+            <img src="images/v2/blocks-mosaic-youtube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A field of shapes behind the apps, lit in YouTube’s red">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="5"/></svg></button></li>
+          <li><button class="card tones" type="button" style="--a: 0.0342; --b: 0.1516" aria-pressed="false" aria-label="Badges">
+            <img src="images/v2/blocks-badges-plex.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Large amber shapes drifting behind the apps">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg></button></li>
+          <li><button class="card tones" type="button" style="--a: -0.0575; --b: -0.16" aria-pressed="false" aria-label="Rings">
+            <img src="images/v2/blocks-rings-prime.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Blue rings spreading from a star">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg></button></li>
+          <li><button class="card tones" type="button" style="--a: -0.1111; --b: 0.1287" aria-pressed="false" aria-label="Shape">
+            <img src="images/v2/blocks-shape-geforce.webp" width="1600" height="900" loading="lazy" decoding="async" alt="One huge green shape that fills a corner of the screen">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg></button></li>
+          <li><button class="card tones" type="button" style="--a: 0.0503; --b: -0.1624" aria-pressed="false" aria-label="Aurora">
+            <img src="images/v2/blocks-aurora-stremio.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Violet curtains of light over the apps">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg></button></li>
+          <li><button class="card tones" type="button" style="--a: 0.0939; --b: 0.1417" aria-pressed="false" aria-label="Nebula">
+            <img src="images/v2/blocks-nebula-vlc.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Orange clouds and stars">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="11"/></svg></button></li>
+          <li><button class="card tones" type="button" style="--a: 0.0829; --b: -0.1484" aria-pressed="false" aria-label="Matrix">
+            <img src="images/v2/blocks-matrix-twitch.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Dots that rise and fall like rain">
+            <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg></button></li>
+        </ul>
+      </div>
+      <ul class="captions" id="background-names">
+        <li class="is-on"><b>Mosaic.</b> A field of shapes that light up and change one after the other.</li>
+        <li><b>Badges.</b> Large shapes that drift by.</li>
+        <li><b>Rings.</b> Waves that spread out from a star.</li>
+        <li><b>Shape.</b> One shape, larger than the screen.</li>
+        <li><b>Aurora.</b> Curtains of light.</li>
+        <li><b>Nebula.</b> Clouds and stars.</li>
+        <li><b>Matrix.</b> Rain made of dots.</li>
+      </ul>
+    </section>
+
+    <section class="band mosaic" data-hue="-0.1501 -0.0157" aria-labelledby="icons-title">
+      <canvas class="mosaic__canvas" aria-hidden="true"></canvas>
+      <div class="band__head mosaic__copy">
+        <h2 id="icons-title" data-reveal>Every app has its own shape.</h2>
+        <p class="lead" data-reveal>And its own colour, taken from its icon. The icons come from Lanternfish Icon Pack, or from any Nova or ADW pack you install.</p>
+        <a class="button button--tonal" href="https://andrianleah.github.io/lanternfish-icon-pack/" data-reveal>See the icon pack</a>
+      </div>
+    </section>
+
+    <section class="band" data-hue="0.0201 -0.0827" aria-labelledby="photos-title">
+      <div class="band__head">
+        <h2 id="photos-title" data-reveal>Then your photos take over.</h2>
+        <p class="lead" data-reveal>Choose a folder on the TV and one of three screensavers. The clock takes each photo’s colour and never stays in one place.</p>
+      </div>
+      <div class="gallery" data-gallery>
+        <div class="tabs" role="tablist" aria-label="Screensavers">
+          <button class="tab" type="button" role="tab" id="photos-opening" aria-controls="photos-screen" aria-selected="true" tabindex="0" data-show="opening"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg><span>Opening</span></button>
+          <button class="tab" type="button" role="tab" id="photos-window" aria-controls="photos-screen" aria-selected="false" tabindex="-1" data-show="window"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="2"/></svg><span>Window</span></button>
+          <button class="tab" type="button" role="tab" id="photos-album" aria-controls="photos-screen" aria-selected="false" tabindex="-1" data-show="album"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="0"/></svg><span>Album</span></button>
+          <button class="tab" type="button" role="tab" id="photos-night" aria-controls="photos-screen" aria-selected="false" tabindex="-1" data-show="night"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="1"/></svg><span>At night</span></button>
         </div>
-        <p>Set the clock, sort All apps and tune the screensaver. The interface follows your TV’s language and supports 13 languages.</p>
+        <div class="screen" id="photos-screen" role="tabpanel" aria-labelledby="photos-opening" data-reveal="rise">
+          <img class="shot is-on" src="images/v2/saver-opening-1.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Opening: black mountains and their reflection in violet light fill the screen, with the clock on a violet shape in the corner" data-of="opening" data-hue="0.0201 -0.0827">
+          <img class="shot" src="images/v2/saver-opening-2.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Opening: a pink nebula fills the screen, with the clock on a pink shape in the other corner" data-of="opening" data-hue="0.1223 -0.0136">
+          <img class="shot" src="images/v2/saver-window-1.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Window: desert dunes inside a tall shape, beside a huge orange clock" data-of="window" data-hue="0.0645 0.0715">
+          <img class="shot" src="images/v2/saver-window-2.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Window: a calm sea at dusk inside a tall shape, beside a huge blue clock" data-of="window" data-hue="-0.0255 -0.0704">
+          <img class="shot" src="images/v2/saver-album-1.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Album: a nebula, a mountain and the Northern Lights in three tiles, with a pink clock" data-of="album" data-hue="0.1223 -0.0136">
+          <img class="shot" src="images/v2/saver-album-2.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Album: mountains over a lake, a waterfall and a beach in three tiles, with a blue clock" data-of="album" data-hue="-0.0306 -0.0700">
+          <div class="shot night" data-of="night" data-hue="0.055 0.085" role="img" aria-label="A dim amber clock inside an outline that goes round with the seconds">
+            <svg viewBox="-800 -450 1600 900" aria-hidden="true"><path class="night__line" pathLength="60" data-shape="5"/><path class="night__gone" pathLength="60" data-shape="5"/><text class="night__time" y="38">21:47</text><text class="night__date" y="122"></text></svg>
+          </div>
+        </div>
+        <ul class="captions">
+          <li data-of="opening" class="is-on">Each photo opens out of the clock’s shape.</li>
+          <li data-of="window">One photo, cut to a shape as tall as the screen.</li>
+          <li data-of="album">Three photos that change places, three new ones each time.</li>
+          <li data-of="night">Only a dim clock, at the hours you sleep. This one shows your time.</li>
+        </ul>
       </div>
-      <img class="tv" src="images/v1/settings-home.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Home settings with options for layout, columns, clock format and showing system apps">
     </section>
 
-    <section class="callout" aria-labelledby="build-title">
-      <svg class="callout__shape callout__shape--right" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#cookie-12"/></svg>
-      <svg class="callout__shape callout__shape--left" viewBox="0 0 200 200" aria-hidden="true"><use href="assets/shapes-v1.svg#clover"/></svg>
-      <h2 id="build-title">Install Lanternfish Launcher.</h2>
-      <p>Free and open source for Android TV.</p>
-      <a class="button button--dark" href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk">Download APK</a>
+    <section class="band" data-hue="-0.1111 0.1287" aria-labelledby="rest-title">
+      <div class="band__head">
+        <h2 id="rest-title" data-reveal>Made for the remote.</h2>
+      </div>
+      <div class="board">
+        <article class="tile tile--large tones" style="--a: 0.0939; --b: 0.1417" data-reveal="pop">
+          <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="4"/></svg>
+          <h3>No computer needed</h3>
+          <p>Everything is set up on the TV, with the arrows and OK.</p>
+        </article>
+        <article class="tile tile--clock tones" style="--a: -0.1111; --b: 0.1287" data-reveal="pop" aria-hidden="true"><span class="tile__hour">21</span><span class="tile__minute">47</span></article>
+        <article class="tile tile--wide tones" style="--a: 0.0829; --b: -0.1484" data-reveal="pop">
+          <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="7"/></svg>
+          <h3>13 languages</h3>
+          <ul class="languages"><li lang="en">English</li><li lang="it">Italiano</li><li lang="de">Deutsch</li><li lang="es">Español</li><li lang="fr">Français</li><li lang="pt">Português</li><li lang="nl">Nederlands</li><li lang="pl">Polski</li><li lang="ru">Русский</li><li lang="tr">Türkçe</li><li lang="ja">日本語</li><li lang="ko">한국어</li><li lang="zh-Hans">简体中文</li></ul>
+        </article>
+        <article class="tile tile--wide tones" style="--a: -0.0575; --b: -0.16" data-reveal="pop">
+          <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="8"/></svg>
+          <h3>Updates itself</h3>
+          <p>It looks on GitHub once a day for a new version, and you can turn that off. It connects to nothing else.</p>
+        </article>
+        <article class="tile tile--wide tones" style="--a: 0.1558; --b: 0.0681" data-reveal="pop">
+          <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="6"/></svg>
+          <h3>Kind to OLED</h3>
+          <p>What is large and bright keeps turning, and there is pure black when you want it.</p>
+        </article>
+        <article class="tile tile--full tones" style="--a: 0.0342; --b: 0.1516" data-reveal="pop">
+          <svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="9"/></svg>
+          <h3>Yours to change</h3>
+          <p>Free software under the GPL-3.0. <a href="https://github.com/AndrianLeah/lanternfish-launcher">Read the source</a>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="install" data-hue="0.011 0.1285" aria-labelledby="install-title">
+      <div class="install__light" aria-hidden="true"><svg class="shape" viewBox="-100 -100 200 200" aria-hidden="true"><path data-shape="4" d="M97.9 -4.8Q98.9 0.0 97.4 4.7Q95.8 9.4 92.4 13.6Q89.0 17.7 87.7 22.0Q86.5 26.2 87.3 31.4Q88.1 36.5 87.4 41.4Q86.7 46.4 83.8 50.2Q80.8 54.0 75.9 56.1Q70.9 58.2 67.1 60.7Q63.3 63.3 61.0 67.4Q58.7 71.6 56.4 76.3Q54.1 80.9 50.1 83.6Q46.1 86.2 41.0 86.5Q36.0 86.8 31.0 86.2Q26.0 85.6 21.8 87.1Q17.6 88.7 13.5 92.1Q9.4 95.4 4.7 96.7Q0.0 97.9 -4.7 96.7Q-9.4 95.4 -13.5 92.1Q-17.6 88.7 -21.8 87.1Q-26.0 85.6 -31.0 86.2Q-36.0 86.8 -41.0 86.5Q-46.1 86.2 -50.1 83.6Q-54.1 80.9 -56.4 76.3Q-58.7 71.6 -61.0 67.4Q-63.3 63.3 -67.1 60.7Q-70.9 58.2 -75.9 56.1Q-80.8 54.0 -83.8 50.2Q-86.7 46.4 -87.4 41.4Q-88.1 36.5 -87.3 31.4Q-86.5 26.2 -87.7 22.0Q-89.0 17.7 -92.4 13.6Q-95.8 9.4 -97.4 4.7Q-98.9 0.0 -97.9 -4.8Q-97.0 -9.5 -93.6 -13.7Q-90.2 -17.9 -88.5 -22.1Q-86.7 -26.3 -87.2 -31.3Q-87.7 -36.3 -87.5 -41.5Q-87.4 -46.7 -84.8 -50.8Q-82.2 -54.9 -77.5 -57.3Q-72.8 -59.7 -68.6 -62.0Q-64.3 -64.3 -61.8 -68.2Q-59.2 -72.1 -57.0 -77.1Q-54.9 -82.1 -50.9 -85.0Q-47.0 -87.9 -42.0 -88.5Q-36.9 -89.1 -31.7 -88.3Q-26.6 -87.6 -22.3 -89.0Q-18.0 -90.5 -13.8 -94.0Q-9.6 -97.4 -4.8 -98.7Q-0.0 -100.0 4.8 -98.7Q9.6 -97.4 13.8 -94.0Q18.0 -90.5 22.3 -89.0Q26.6 -87.6 31.7 -88.3Q36.9 -89.1 42.0 -88.5Q47.0 -87.9 50.9 -85.0Q54.9 -82.1 57.0 -77.1Q59.2 -72.1 61.8 -68.2Q64.3 -64.3 68.6 -62.0Q72.8 -59.7 77.5 -57.3Q82.2 -54.9 84.8 -50.8Q87.4 -46.7 87.5 -41.5Q87.7 -36.3 87.2 -31.3Q86.7 -26.3 88.5 -22.1Q90.2 -17.9 93.6 -13.7Q97.0 -9.5 97.9 -4.8Z"/></svg><svg class="lantern" viewBox="0 0 24 24"><use href="assets/glyphs-v2.svg#lanternfish"/></svg></div>
+      <div class="install__copy">
+        <h2 id="install-title" data-reveal>Put it on your TV.</h2>
+        <ol class="steps">
+          <li data-reveal><span>Download the APK and install it on the TV, with an APK installer or <code>adb</code>.</span></li>
+          <li data-reveal><span>Press Home and choose Lanternfish Launcher.</span></li>
+          <li data-reveal><span>Add your first app.</span></li>
+        </ol>
+        <a class="button button--ink" href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk">Download APK</a>
+      </div>
     </section>
   </main>
 
-  <footer class="footer page-width">
+  <footer class="footer">
     <p>Free software under the <a href="https://github.com/AndrianLeah/lanternfish-launcher/blob/main/LICENSE">GPL-3.0</a>.</p>
     <nav aria-label="Project links">
       <a href="https://github.com/AndrianLeah/lanternfish-launcher">Source on GitHub</a>

@@ -25,12 +25,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "build/site")
     output = parser.parse_args().out.resolve()
 
-    for name in ("index.html", "credits.html", "style-v1.css"):
+    for name in ("index.html", "credits.html", "style-v2.css", "app-v2.js"):
         copy(SITE / name, output / name)
     for asset in sorted((SITE / "assets").glob("*.svg")):
         copy(asset, output / "assets" / asset.name)
     for image in sorted((ROOT / "docs/images").glob("*.webp")):
-        copy(image, output / "images/v1" / image.name)
+        copy(image, output / "images/v2" / image.name)
     for source, destination in FONTS.items():
         copy(DESIGN_SYSTEM / "res/font" / source, output / "fonts" / destination)
     copy(DESIGN_SYSTEM / "assets/licenses/OFL.txt", output / "fonts/OFL.txt")
