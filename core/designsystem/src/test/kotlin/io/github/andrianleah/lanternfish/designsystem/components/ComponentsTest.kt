@@ -59,7 +59,7 @@ class ComponentsTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Composable
-    private fun card(name: String, open: Boolean, modifier: Modifier = Modifier, onLongClick: () -> Unit = {}) = BlockCard(
+    private fun Card(name: String, open: Boolean, modifier: Modifier = Modifier, onLongClick: () -> Unit = {}) = BlockCard(
         name = name,
         lastUsed = "Yesterday",
         icon = IconSource.Letter("A"),
@@ -79,7 +79,7 @@ class ComponentsTest {
     @Test
     fun aBlockOpensWithItsName() {
         var open by mutableStateOf(false)
-        rule.setContent { LauncherTheme { card("Twitch", open, Modifier.testTag("card")) } }
+        rule.setContent { LauncherTheme { Card("Twitch", open, Modifier.testTag("card")) } }
         assertEquals(150, width("card"))
         rule.onNodeWithText("Twitch", useUnmergedTree = true).assertDoesNotExist()
         open = true
@@ -92,14 +92,14 @@ class ComponentsTest {
     @Test
     fun aBlockHasALongClick() {
         var longClicked = false
-        rule.setContent { LauncherTheme { card("Twitch", true, Modifier.testTag("card"), onLongClick = { longClicked = true }) } }
+        rule.setContent { LauncherTheme { Card("Twitch", true, Modifier.testTag("card"), onLongClick = { longClicked = true }) } }
         rule.onNodeWithTag("card").performSemanticsAction(SemanticsActions.OnLongClick)
         assertTrue(longClicked)
     }
 
     private fun fitted(text: String): TextLayoutResult {
         val found = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(found)
+        val _ = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(found)
         return found.single()
     }
 

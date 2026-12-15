@@ -11,6 +11,8 @@ import kotlin.math.exp
  * the other, while the clock and the toolbar fade in. [seconds] is the time since it began, and may be negative. It
  * moves only how things are drawn: they have their places, and the focus, from the first frame.
  */
+// Its modifiers read this entrance's own clock, so they are its members rather than extensions of Modifier.
+@Suppress("ModifierFactoryExtensionFunction")
 internal class Entrance(private val seconds: () -> Float) {
     /** The item at [index] of the row or the grid. */
     fun item(index: Int): Modifier = Modifier.graphicsLayer {

@@ -21,6 +21,8 @@ import androidx.compose.ui.input.key.type
  * [item] with its index. A held key stops at the end: only a new press goes around. The home row and the grids, which
  * scroll, stop at their edges. A list that scrolls passes [reach], which brings an item on screen before it takes focus.
  */
+// Each item's modifier holds this list's own focus requesters, so it is a member rather than an extension of Modifier.
+@Suppress("ModifierFactoryExtensionFunction")
 @Stable
 class WrapFocus(
     private val count: Int,

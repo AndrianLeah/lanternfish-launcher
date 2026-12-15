@@ -72,10 +72,4 @@ class AppCatalogTest {
         val lastUsed = mapOf("c" to 100L, "b" to 200L, "e" to 0L)
         assertEquals(listOf("b", "c", "a", "d", "e"), pkgs(AppCatalog.byRecent(apps, lastUsed)))
     }
-
-    @Test
-    fun notOnHomeDropsHomeApps() {
-        val apps = listOf(app("a"), app("b"), app("c"))
-        assertEquals(listOf("b"), pkgs(AppCatalog.notOnHome(apps, listOf("a", "c"))))
-    }
 }

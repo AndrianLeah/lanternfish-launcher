@@ -13,6 +13,8 @@ import androidx.tv.material3.darkColorScheme
  * Makes 1 dp = 1 sp = 1 design px on a 1920 px wide screen, whatever the real resolution. The width comes from
  * the configuration, so a size change the activity handles itself recomposes with the new density.
  */
+// The width is needed in the very first composition, before the window has a measured size to read.
+@Suppress("ConfigurationScreenWidthHeight")
 @Composable
 fun LauncherTheme(content: @Composable () -> Unit) {
     val widthPx = LocalConfiguration.current.screenWidthDp * LocalDensity.current.density

@@ -5,13 +5,10 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+/** Moves the night clock a little every minute, so that no pixel stays lit in one place on the OLED. */
 object BurnInGuard {
-    enum class Corner { BOTTOM_START, BOTTOM_END, TOP_END, TOP_START }
-
     private const val RADIUS = 32.0
     private const val POINTS = 8
-
-    fun cornerFor(slideIndex: Int): Corner = Corner.entries[Math.floorMod(slideIndex, Corner.entries.size)]
 
     /** Point [minuteIndex] mod 8 of 8 points evenly spaced on a 32 px circle, starting at (32, 0). */
     fun clockOffset(minuteIndex: Long): Pair<Int, Int> {

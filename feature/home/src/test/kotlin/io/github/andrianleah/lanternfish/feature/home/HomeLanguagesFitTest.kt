@@ -81,7 +81,7 @@ class HomeLanguagesFitTest(private val language: String) {
             .fetchSemanticsNodes()
             .mapNotNull { node ->
                 val found = mutableListOf<TextLayoutResult>()
-                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(found)
+                val _ = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(found)
                 val layout = found.single()
                 val at = node.positionInRoot
                 when {

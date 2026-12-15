@@ -25,7 +25,7 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
     }
 
     override fun uninstall(pkg: String) {
-        start(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))
+        start(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)))
     }
 
     override fun openSystemSettings() {
@@ -33,7 +33,7 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
     }
 
     override fun openUsageAccess() {
-        startAlone(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) || start(Intent(Settings.ACTION_SETTINGS))
+        if (!startAlone(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))) start(Intent(Settings.ACTION_SETTINGS))
     }
 
     /**
@@ -41,9 +41,9 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
      * says no app can do it; then that action, then the settings.
      */
     override fun openScreensaverSettings() {
-        startAlone(Intent().setComponent(TV_SCREENSAVER_SETTINGS)) ||
-            startAlone(Intent(Settings.ACTION_DREAM_SETTINGS)) ||
-            start(Intent(Settings.ACTION_SETTINGS))
+        if (startAlone(Intent().setComponent(TV_SCREENSAVER_SETTINGS))) return
+        if (startAlone(Intent(Settings.ACTION_DREAM_SETTINGS))) return
+        start(Intent(Settings.ACTION_SETTINGS))
     }
 
     /** Sends [ACTION_START_SCREENSAVER] to the launcher itself: the activity that answers it lives elsewhere. */

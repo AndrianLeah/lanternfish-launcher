@@ -26,6 +26,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             lint {
                 checkDependencies = true
                 abortOnError = true
+                lintConfig = target.rootProject.file("lint.xml")
                 // Text formatted with the device's locale could put a German date next to English text.
                 error += "DefaultLocale"
             }

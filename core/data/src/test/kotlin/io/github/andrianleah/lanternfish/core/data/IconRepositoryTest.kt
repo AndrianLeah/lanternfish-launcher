@@ -19,7 +19,6 @@ import io.github.andrianleah.lanternfish.designsystem.R
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -94,7 +93,6 @@ class IconRepositoryTest {
         installPack(PACK, FakePackResources(context.resources), glyphs = true)
         val repo = IconRepository(context)
 
-        assertTrue(repo.isGlyphPack(PACK))
         // The pack's own vector, read from its resources, for the card to tint.
         assertEquals(glyph(R.drawable.ic_set_ui_star), repo.source(testApp("app.glyph"), LauncherSettings()))
     }
@@ -104,7 +102,6 @@ class IconRepositoryTest {
         installPack(PACK, FakePackResources(context.resources), glyphs = false)
         val repo = IconRepository(context)
 
-        assertFalse(repo.isGlyphPack(PACK))
         assertTrue(repo.source(testApp("app.glyph"), LauncherSettings()) is IconSource.Picture)
         // A colour pack takes no system table: the settings app is like any other app the pack lacks.
         assertEquals(IconSource.Letter("S"), repo.source(settingsApp, LauncherSettings()))
@@ -139,7 +136,6 @@ class IconRepositoryTest {
         val repo = IconRepository(context)
 
         assertNull(repo.pack(PACK))
-        assertFalse(repo.isGlyphPack(PACK))
         assertEquals(
             IconSource.Letter("O"),
             repo.source(testApp("app.own", "Own"), LauncherSettings(missingIcon = MissingIcon.MONOGRAM)),
@@ -165,14 +161,15 @@ class IconRepositoryTest {
     fun forgetReadsTheMarkerAgain() {
         installPack(PACK, FakePackResources(context.resources), glyphs = false)
         val repo = IconRepository(context)
-        assertFalse(repo.isGlyphPack(PACK))
+        val app = testApp("app.glyph")
+        assertTrue(repo.source(app, LauncherSettings()) is IconSource.Picture)
 
         // Reinstalled with the marker: what was read is kept, as the index is, until the launcher forgets it.
         installPack(PACK, FakePackResources(context.resources), glyphs = true)
-        assertFalse(repo.isGlyphPack(PACK))
+        assertTrue(repo.source(app, LauncherSettings()) is IconSource.Picture)
 
         runBlocking { repo.forget(PACK) }
-        assertTrue(repo.isGlyphPack(PACK))
+        assertEquals(glyph(R.drawable.ic_set_ui_star), repo.source(app, LauncherSettings()))
     }
 
     private fun glyph(id: Int) =

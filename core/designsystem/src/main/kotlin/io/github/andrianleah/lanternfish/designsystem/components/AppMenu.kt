@@ -74,9 +74,9 @@ fun AppMenu(
 fun MenuItem(
     icon: ImageVector,
     label: String,
-    selected: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
     dot: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }

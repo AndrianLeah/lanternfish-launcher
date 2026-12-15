@@ -1,0 +1,35 @@
+# Security fixes: GitHub opens them as soon as an advisory has one (Dependabot security updates, on in the repository's
+# settings), one pull request per ecosystem. Once a month each ecosystem also gets one pull request with its
+# patch-level updates; minor and major versions are raised by hand. An ignore rule with only update-types holds back
+# version updates and never security fixes: don't add `versions` to it, or it would hold those back too.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      gradle-patches:
+        applies-to: version-updates
+        patterns: ["*"]
+      gradle-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      actions-patches:
+        applies-to: version-updates
+        patterns: ["*"]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]

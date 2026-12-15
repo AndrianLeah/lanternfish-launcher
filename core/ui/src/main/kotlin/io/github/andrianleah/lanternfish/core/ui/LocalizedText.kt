@@ -53,12 +53,6 @@ class LocalizedText(val locale: Locale, private val resources: Resources) {
         return "$time ${if (t.hour < 12) am else pm}"
     }
 
-    /** The date of [today], then " · " and the month and year of [takenAt] when it is known. */
-    fun caption(today: LocalDate, takenAt: LocalDate?): String {
-        val date = homeDate(today)
-        return if (takenAt == null) date else "$date · ${monthYear(takenAt)}"
-    }
-
     /** "1.5 GB" or "1,5 GB". */
     fun bytes(n: Long): String = ByteText.format(n, locale)
 
