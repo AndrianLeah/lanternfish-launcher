@@ -20,6 +20,8 @@ data class LauncherSettings(
     val portraits: PortraitMode = PortraitMode.PAIR,
     val captions: Boolean = true,
     val nightClockOnly: Boolean = true,
+    /** Whether the launcher looks for updates by itself, once a day. */
+    val checkUpdates: Boolean = true,
 ) {
     /** The icon pack to use, or null for none. */
     val chosenIconPack: String? get() = iconPack.ifEmpty { null }

@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -41,19 +42,26 @@ import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
+import io.github.andrianleah.lanternfish.core.ui.wrapVertically
+import io.github.andrianleah.lanternfish.core.update.UpdateState
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.MenuItem
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
-/** What the settings show: the settings, the installed icon packs (package, label), About, the Icons preview. */
+/**
+ * What the settings show: the settings, the installed icon packs (package, label), About, the Icons preview, where
+ * the launcher's update stands and the version Lanternfish's own pack can update to.
+ */
 data class SettingsUiState(
     val settings: LauncherSettings,
     val iconPacks: List<Pair<String, String>>,
     val about: AboutInfo?,
     val iconPreview: List<IconSource>,
     val homeCount: Int,
+    val update: UpdateState = UpdateState.NotChecked,
+    val packUpdate: String? = null,
 )
 
 /** Test tags of the settings' parts. */
@@ -71,6 +79,10 @@ internal object SettingsTags {
     const val OPEN_PACK = "settings.openPack"
     const val ICON_PACK = "settings.iconPack"
     const val MISSING_ICON = "settings.missingIcon"
+    const val UPDATES = "settings.updates"
+    const val UPDATES_AUTO = "settings.updatesAuto"
+    const val UPDATE_STATUS = "settings.updateStatus"
+    const val UPDATE_STEP = "settings.updateStep"
     const val LICENSES = "settings.licenses"
     const val FOLDER = "settings.folder"
     const val START_DELAY = "settings.startDelay"
@@ -94,8 +106,15 @@ internal typealias OpenSheet = (origin: FocusRequester, content: SheetContent) -
 /** The extra space between a panel's groups: the header, a preview strip, the rows. */
 internal val PanelGap = 12.dp
 
-/** What a section filled in from outside the screen gets: the target of → and the sheet opener. */
-class SectionScope internal constructor(val firstRow: FocusRequester, internal val openSheet: OpenSheet)
+/**
+ * What a section filled in from outside the screen gets: the target of →, the last row, for ↑ from the first, and the
+ * sheet opener.
+ */
+class SectionScope internal constructor(
+    val firstRow: FocusRequester,
+    val lastRow: FocusRequester,
+    internal val openSheet: OpenSheet,
+)
 
 private class OpenedSheet(val origin: FocusRequester, val content: SheetContent)
 
@@ -116,13 +135,20 @@ private val SidebarSections = listOf(
 private class FocusArea {
     var inPanel = false
     var sidebarSection: SettingsSection? = null
+
+    /** Focus is on its way from the panel to the sidebar because the user went there. */
+    var leavingPanel = false
+
+    /** The panel's focused row went away, as when its icon pack is uninstalled: focus belongs in the panel still. */
+    var lostRow = false
 }
 
 /**
  * The launcher's settings: the sections on the left, the open one's rows on the right, pickers in
  * sheets from the right. Settings open on [section]'s sidebar item, and moving focus there switches
  * the section; → enters the rows and ← comes back to the open section. Back from a row returns to
- * the sidebar, and from the sidebar calls [onBack]. A change of [homeSignal] closes any sheet. A [section] set from
+ * the sidebar, and from the sidebar calls [onBack]. ↑ and ↓ wrap around, in the sidebar and among the rows. A change
+ * of [homeSignal] closes any sheet. A [section] set from
  * outside, as the system's screensaver settings do, closes any sheet and moves focus to its item.
  *
  * [screensaver] draws the Screensaver panel; its first focusable row takes [SectionScope.firstRow].
@@ -136,12 +162,16 @@ fun SettingsScreen(
     onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onDeviceSettings: () -> Unit,
     onOpenPack: () -> Unit,
+    updateActions: UpdateActions,
     onBack: () -> Unit,
     screensaver: @Composable SectionScope.() -> Unit,
 ) {
     val sidebar = remember { SettingsSection.entries.associateWith { FocusRequester() } }
-    // Every section's first focusable row takes it.
+    val deviceSettings = remember { FocusRequester() }
+    // Every section's first focusable row takes the one, and its last the other.
     val firstRow = remember { FocusRequester() }
+    val lastRow = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     val area = remember { FocusArea() }
     // Keyed by the section: a section set from outside drops the sheet in the same frame as the rows
     // it came from, so closing it never sends focus to a row that has left.
@@ -158,8 +188,14 @@ fun SettingsScreen(
 
     // On opening, and when the section comes from outside; moving focus in the sidebar is already there.
     LaunchedEffect(section) {
+        // The old section's rows left with it: that is no lost row.
+        area.lostRow = false
         if (area.sidebarSection != section) sidebar.getValue(section).requestFocus()
     }
+
+    // A row that went away with the focus: the section's first row takes it, once the system is done moving it.
+    var rowsLost by remember { mutableIntStateOf(0) }
+    LaunchedEffect(rowsLost) { if (area.lostRow) firstRow.requestFocus() }
 
     LaunchedEffect(homeSignal) {
         if (homeSignal == handledSignal) return@LaunchedEffect
@@ -171,7 +207,14 @@ fun SettingsScreen(
      * A focus group of the screen: D-pad focus comes in through [enter] and leaves only towards
      * [exitsTo]. While a sheet is open it never comes in, so it cannot slip under the sheet.
      */
-    fun Modifier.screenGroup(enter: () -> Unit, exitsTo: FocusDirection, onFocus: (Boolean) -> Unit = {}) = this
+    fun Modifier.screenGroup(
+        enter: () -> Unit,
+        exitsTo: FocusDirection,
+        wrap: (FocusDirection) -> Unit,
+        leaving: () -> Unit = {},
+        onFocus: (Boolean) -> Unit = {},
+    ) = this
+        .wrapVertically(focusManager, wrap)
         .onFocusChanged { onFocus(it.hasFocus) }
         .focusProperties {
             onEnter = {
@@ -183,7 +226,7 @@ fun SettingsScreen(
             }
             onExit = {
                 val direction = requestedFocusDirection
-                if (direction in DpadDirections && direction != exitsTo) cancelFocusChange()
+                if (direction in DpadDirections && direction != exitsTo) cancelFocusChange() else leaving()
             }
         }
         .focusGroup()
@@ -205,7 +248,14 @@ fun SettingsScreen(
             Modifier
                 .padding(start = 104.dp, top = 220.dp)
                 .width(460.dp)
-                .screenGroup(enter = { sidebar.getValue(section).requestFocus() }, exitsTo = FocusDirection.Right),
+                .screenGroup(
+                    enter = { sidebar.getValue(section).requestFocus() },
+                    exitsTo = FocusDirection.Right,
+                    wrap = {
+                        if (it == FocusDirection.Up) deviceSettings.requestFocus()
+                        else sidebar.getValue(SidebarSections.first().section).requestFocus()
+                    },
+                ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             SidebarSections.forEach { entry ->
@@ -213,11 +263,14 @@ fun SettingsScreen(
                     icon = ImageVector.vectorResource(entry.icon),
                     label = stringResource(entry.label),
                     selected = entry.section == section,
+                    dot = entry.section == SettingsSection.ABOUT && state.update.release != null,
                     onClick = { firstRow.requestFocus() },
                     modifier = Modifier
                         .focusRequester(sidebar.getValue(entry.section))
                         .onFocusChanged {
-                            if (it.isFocused) {
+                            if (it.isFocused && area.lostRow) {
+                                // The system put it here, not the user: the section stays, and takes it back.
+                            } else if (it.isFocused) {
                                 area.sidebarSection = entry.section
                                 if (entry.section != section) onSection(entry.section)
                             } else if (area.sidebarSection == entry.section) {
@@ -232,7 +285,7 @@ fun SettingsScreen(
                 icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
                 label = stringResource(R.string.settings_device_settings),
                 onClick = onDeviceSettings,
-                modifier = Modifier.testTag(SettingsTags.DEVICE_SETTINGS),
+                modifier = Modifier.focusRequester(deviceSettings).testTag(SettingsTags.DEVICE_SETTINGS),
             )
         }
 
@@ -243,18 +296,34 @@ fun SettingsScreen(
                 .screenGroup(
                     enter = { firstRow.requestFocus() },
                     exitsTo = FocusDirection.Left,
-                    onFocus = { area.inPanel = it },
+                    wrap = {
+                        // With Black, the backgrounds are the only row: there is no other end.
+                        val oneRow = section == SettingsSection.BACKGROUND && state.settings.background == Background.BLACK
+                        if (!oneRow) (if (it == FocusDirection.Up) lastRow else firstRow).requestFocus()
+                    },
+                    // ←, Back and a sheet leave by asking; a row that goes away asks nothing.
+                    leaving = { area.leavingPanel = true },
+                    onFocus = {
+                        area.lostRow = area.inPanel && !it && !area.leavingPanel
+                        if (area.lostRow) rowsLost++
+                        area.leavingPanel = false
+                        area.inPanel = it
+                    },
                 ),
         ) {
             when (section) {
-                SettingsSection.HOME -> SectionHome(state.settings, state.homeCount, firstRow, onUpdate, openSheet)
-                SettingsSection.BACKGROUND -> SectionBackground(state.settings, firstRow, onUpdate, openSheet)
+                SettingsSection.HOME -> SectionHome(state.settings, state.homeCount, firstRow, lastRow, onUpdate, openSheet)
+                SettingsSection.BACKGROUND -> SectionBackground(state.settings, firstRow, lastRow, onUpdate, openSheet)
                 SettingsSection.ICONS ->
                     SectionIcons(
-                        state.settings, state.iconPacks, state.iconPreview, firstRow, onUpdate, onOpenPack, openSheet,
+                        state.settings, state.iconPacks, state.iconPreview, state.packUpdate, firstRow, lastRow,
+                        onUpdate, onOpenPack, openSheet,
                     )
-                SettingsSection.SCREENSAVER -> SectionScope(firstRow, openSheet).screensaver()
-                SettingsSection.ABOUT -> SectionAbout(state.about, firstRow, openSheet)
+                SettingsSection.SCREENSAVER -> SectionScope(firstRow, lastRow, openSheet).screensaver()
+                SettingsSection.ABOUT ->
+                    SectionAbout(
+                        state.about, state.settings, state.update, updateActions, firstRow, lastRow, onUpdate, openSheet,
+                    )
             }
         }
 

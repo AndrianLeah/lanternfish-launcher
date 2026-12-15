@@ -11,6 +11,7 @@ import io.github.andrianleah.lanternfish.core.apps.HomeList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -48,6 +49,14 @@ class SettingsStore(
         )
     }.map { it.toSettings() }
 
+    /** The stored settings, read once; null when the storage fails, where a default would be a guess. */
+    suspend fun read(): LauncherSettings? = try {
+        dataStore.data.first().toSettings()
+    } catch (e: IOException) {
+        onError(e)
+        null
+    }
+
     suspend fun update(transform: (LauncherSettings) -> LauncherSettings) {
         try {
             dataStore.edit { prefs -> prefs.write(transform(prefs.toSettings())) }
@@ -74,6 +83,7 @@ class SettingsStore(
         val portraits = stringPreferencesKey("portraits")
         val captions = booleanPreferencesKey("captions")
         val nightClockOnly = booleanPreferencesKey("night_clock_only")
+        val checkUpdates = booleanPreferencesKey("check_updates")
 
         /** The removed "Stile" choice: still read, and dropped on the next write. */
         val legacyIconStyle = stringPreferencesKey("icon_style")
@@ -101,6 +111,7 @@ class SettingsStore(
             portraits = enumOr(this[Keys.portraits], d.portraits),
             captions = this[Keys.captions] ?: d.captions,
             nightClockOnly = this[Keys.nightClockOnly] ?: d.nightClockOnly,
+            checkUpdates = this[Keys.checkUpdates] ?: d.checkUpdates,
         )
     }
 
@@ -123,6 +134,7 @@ class SettingsStore(
         this[Keys.portraits] = s.portraits.name
         this[Keys.captions] = s.captions
         this[Keys.nightClockOnly] = s.nightClockOnly
+        this[Keys.checkUpdates] = s.checkUpdates
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrianleah.lanternfish.core.data.PhotoRepository
@@ -44,18 +45,22 @@ internal fun SettingsRoute(
     val iconPacks by vm.iconPacks.collectAsStateWithLifecycle()
     val about by vm.about.collectAsStateWithLifecycle()
     val iconPreview by vm.iconPreview.collectAsStateWithLifecycle()
+    val update by vm.updates.state.collectAsStateWithLifecycle()
+    val packUpdate by vm.updates.packUpdate.collectAsStateWithLifecycle()
+    val updateActions = remember(vm) { UpdateActions(vm.updates::check, vm.updates::install, vm.updates::allowInstalls) }
     val photoPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         screensaverVm.onPermissionResult()
     }
     SettingsScreen(
         section = screen.section,
-        state = SettingsUiState(settings, iconPacks, about, iconPreview, homeCount = homeCount),
+        state = SettingsUiState(settings, iconPacks, about, iconPreview, homeCount, update, packUpdate?.toString()),
         homeSignal = homeSignal,
         // Keeps the stored home focus: Back from the settings sets its own.
         onSection = { navigator.navigate(Screen.Settings(it), homeFocus) },
         onUpdate = vm::update,
         onDeviceSettings = vm::openSystemSettings,
         onOpenPack = vm::openIconPack,
+        updateActions = updateActions,
         onBack = { navigator.navigate(Screen.Home, HomeFocus.SettingsButton) },
         screensaver = {
             // Collected only while Screensaver shows, so that each visit reads the folder again.

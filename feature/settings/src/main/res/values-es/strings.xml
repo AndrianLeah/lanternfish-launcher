@@ -113,6 +113,34 @@
     <string name="settings_licenses">Licencias</string>
     <string name="settings_licenses_value">Iconos, fuentes, código</string>
 
+    <!-- Ajustes · acerca de · actualizaciones. %1$s es un número de versión, como 0.2.0. -->
+    <string name="settings_updates">Actualizaciones</string>
+    <string name="settings_updates_auto">Buscar actualizaciones automáticamente</string>
+    <string name="settings_updates_auto_value">Una vez al día</string>
+    <string name="updates_installed">Versión instalada %1$s</string>
+    <string name="updates_up_to_date">Al día</string>
+    <string name="updates_up_to_date_details">Las nuevas versiones llegan desde las publicaciones de GitHub.</string>
+    <string name="updates_checking">Buscando en GitHub…</string>
+    <string name="updates_check_failed">No se pudo conectar con GitHub</string>
+    <string name="updates_check_failed_details">Revisa la conexión de este dispositivo y vuelve a intentarlo.</string>
+    <string name="updates_available">%1$s disponible</string>
+    <string name="updates_downloading">Descargando %1$s</string>
+    <!-- Cuánto se ha descargado: 1,2 MB de 2,7 MB. -->
+    <string name="updates_downloading_details">%1$s de %2$s</string>
+    <string name="updates_download_failed">La descarga no terminó</string>
+    <string name="updates_download_failed_details">Revisa la conexión de este dispositivo. La versión %1$s sigue disponible.</string>
+    <string name="updates_allow">Permitir que el launcher instale apps</string>
+    <string name="updates_allow_details">Activa Lanternfish Launcher en la lista de Android. El inicio puede reiniciarse: luego vuelve aquí para instalar.</string>
+    <string name="updates_installing">Instalando %1$s</string>
+    <string name="updates_installing_details">Android te pide que confirmes. Si después aparece otra app, pulsa el botón de inicio.</string>
+    <string name="updates_install_failed">La actualización no se instaló</string>
+    <string name="updates_install_failed_details">Android no la aceptó. La versión %1$s sigue disponible.</string>
+    <!-- El botón de la hoja de actualizaciones. -->
+    <string name="updates_button_check">Buscar actualizaciones</string>
+    <string name="updates_button_install">Instalar</string>
+    <string name="updates_button_allow">Permitir</string>
+    <string name="updates_button_try_again">Reintentar</string>
+
     <!-- Licencias -->
     <string name="licenses_title">Licencias</string>
     <string name="licenses_launcher">Lanternfish Launcher: software libre con licencia GNU GPL 3.0.</string>

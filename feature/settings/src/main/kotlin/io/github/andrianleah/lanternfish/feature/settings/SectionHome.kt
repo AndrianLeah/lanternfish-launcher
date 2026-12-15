@@ -23,6 +23,7 @@ internal fun SectionHome(
     settings: LauncherSettings,
     homeCount: Int,
     firstRow: FocusRequester,
+    lastRow: FocusRequester,
     onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
     openSheet: OpenSheet,
 ) {
@@ -93,7 +94,7 @@ internal fun SectionHome(
             kind = RowKind.SWITCH,
             checked = settings.showSystemApps,
             onClick = { onUpdate { it.copy(showSystemApps = !it.showSystemApps) } },
-            modifier = Modifier.testTag(SettingsTags.SYSTEM_APPS),
+            modifier = Modifier.focusRequester(lastRow).testTag(SettingsTags.SYSTEM_APPS),
         )
     }
 }

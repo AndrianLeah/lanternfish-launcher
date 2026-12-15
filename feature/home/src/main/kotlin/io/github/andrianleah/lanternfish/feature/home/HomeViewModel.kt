@@ -16,6 +16,7 @@ import io.github.andrianleah.lanternfish.core.settings.ClockFormat
 import io.github.andrianleah.lanternfish.core.settings.HomeLayout
 import io.github.andrianleah.lanternfish.core.text.LastUsed
 import io.github.andrianleah.lanternfish.core.ui.dayTicker
+import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
 import io.github.andrianleah.lanternfish.designsystem.toColors
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,7 @@ class HomeViewModel internal constructor(
     private val appActions: AppActions,
     currentSettings: CurrentSettings,
     launcherLifecycle: LauncherLifecycle,
+    updates: LauncherUpdates,
     private val now: () -> ZonedDateTime,
 ) : ViewModel() {
     @Inject constructor(
@@ -53,7 +55,10 @@ class HomeViewModel internal constructor(
         appActions: AppActions,
         currentSettings: CurrentSettings,
         launcherLifecycle: LauncherLifecycle,
-    ) : this(homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, ZonedDateTime::now)
+        updates: LauncherUpdates,
+    ) : this(
+        homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, updates, ZonedDateTime::now,
+    )
 
     private val lastUsed = MutableStateFlow<Map<String, Long>>(emptyMap())
 
@@ -74,6 +79,11 @@ class HomeViewModel internal constructor(
     val layout: StateFlow<Pair<HomeLayout, Int>> = currentSettings.settings
         .map { it.homeLayout to it.gridColumns }
         .stateIn(viewModelScope, SharingStarted.Eagerly, currentSettings.settings.value.let { it.homeLayout to it.gridColumns })
+
+    /** Whether a newer launcher is out: the Settings button then has a dot. */
+    val updateAvailable: StateFlow<Boolean> = updates.state
+        .map { it.release != null }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, updates.state.value.release != null)
 
     init {
         viewModelScope.launch {

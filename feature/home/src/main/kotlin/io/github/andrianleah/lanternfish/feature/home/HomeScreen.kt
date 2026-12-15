@@ -51,6 +51,7 @@ fun HomeScreen(
     onFocusChanged: (HomeCard?, centre: Offset?) -> Unit,
     layout: HomeLayout = HomeLayout.ROW,
     columns: Int = 6,
+    updateAvailable: Boolean = false,
 ) {
     val keys = cards.map { it.packageName }
     val state = rememberHomeState(initialFocus, homeSignal, keys)
@@ -101,6 +102,7 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 96.dp, end = 116.dp),
+            updateAvailable = updateAvailable,
         )
 
         if (cards.isEmpty()) {

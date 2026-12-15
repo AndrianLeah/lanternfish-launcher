@@ -16,9 +16,13 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.testing.FakeAppActions
 import io.github.andrianleah.lanternfish.core.testing.FakeAppIcons
 import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
+import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
+import io.github.andrianleah.lanternfish.core.update.Release
+import io.github.andrianleah.lanternfish.core.update.UpdateState
+import io.github.andrianleah.lanternfish.core.update.Version
 import io.github.andrianleah.lanternfish.designsystem.NeutralAppColors
 import io.github.andrianleah.lanternfish.designsystem.toColors
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +62,7 @@ class HomeViewModelTest {
     private val usage = FakeUsageStatsSource()
     private val appActions = FakeAppActions()
     private val launcherLifecycle = LauncherLifecycle()
+    private val updates = FakeLauncherUpdates()
 
     /** The time the view model reads; a test may move it. */
     private var now = ZonedDateTime.of(2026, 12, 13, 12, 0, 0, 0, ZoneId.of("Europe/Rome"))
@@ -96,7 +101,7 @@ class HomeViewModelTest {
         val brandColors = BrandColors(homeAppsStore, appIcons, backgroundScope)
         val factory = viewModelFactory {
             initializer {
-                HomeViewModel(homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle) { now }
+                HomeViewModel(homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, updates) { now }
             }
         }
         return ViewModelProvider(store, factory)[HomeViewModel::class.java]
@@ -243,5 +248,20 @@ class HomeViewModelTest {
         val vm = create(listOf(A), LauncherSettings(clock = ClockFormat.H12))
         // Not the default for a frame: the settings were loaded at app start, long before the home opened.
         assertEquals(ClockFormat.H12, vm.clock.value)
+    }
+
+    @Test
+    fun updateAvailableFollowsTheUpdater() = test {
+        val vm = start(listOf(A))
+        assertFalse(vm.updateAvailable.value)
+        val release = Release(Version(0, 2, 0), emptyList(), "u", 1)
+        for (state in listOf(UpdateState.Available(release), UpdateState.Downloading(release, 0, 1), UpdateState.InstallFailed(release))) {
+            updates.state.value = state
+            runCurrent()
+            assertTrue(vm.updateAvailable.value)
+        }
+        updates.state.value = UpdateState.UpToDate
+        runCurrent()
+        assertFalse(vm.updateAvailable.value)
     }
 }

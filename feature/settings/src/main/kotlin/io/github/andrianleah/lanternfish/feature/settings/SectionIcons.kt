@@ -23,13 +23,18 @@ import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 
-/** Icons: a strip of icons as they look now, then the icon pack and the fallback. */
+/**
+ * Icons: a strip of icons as they look now, then the icon pack and the fallback. [packUpdate] is the version
+ * Lanternfish's own pack can update to, from its own screen.
+ */
 @Composable
 internal fun SectionIcons(
     settings: LauncherSettings,
     iconPacks: List<Pair<String, String>>,
     iconPreview: List<IconSource>,
+    packUpdate: String?,
     firstRow: FocusRequester,
+    lastRow: FocusRequester,
     onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onOpenPack: () -> Unit,
     openSheet: OpenSheet,
@@ -54,7 +59,8 @@ internal fun SectionIcons(
             SettingRow(
                 label = stringResource(R.string.settings_open_pack),
                 // The row has no second line: its description is the value, shown after the label.
-                value = stringResource(R.string.settings_open_pack_description),
+                value = packUpdate?.let { stringResource(R.string.updates_available, it) }
+                    ?: stringResource(R.string.settings_open_pack_description),
                 kind = RowKind.VALUE,
                 onClick = onOpenPack,
                 modifier = Modifier.focusRequester(firstRow).testTag(SettingsTags.OPEN_PACK),
@@ -85,7 +91,7 @@ internal fun SectionIcons(
             selected = settings.missingIcon,
             onSelect = { missing -> onUpdate { it.copy(missingIcon = missing) } },
             openSheet = openSheet,
-            modifier = Modifier.testTag(SettingsTags.MISSING_ICON),
+            modifier = Modifier.focusRequester(lastRow).testTag(SettingsTags.MISSING_ICON),
         )
     }
 }

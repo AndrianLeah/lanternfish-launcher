@@ -13,6 +13,7 @@ import io.github.andrianleah.lanternfish.core.data.HomeApps
 import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
+import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +40,8 @@ class SettingsViewModel @Inject constructor(
     catalogStore: CatalogStore,
     private val appActions: AppActions,
     private val deviceInfo: DeviceInfo,
+    /** The launcher's updates, which outlive this screen. */
+    val updates: LauncherUpdates,
 ) : ViewModel() {
     /** The stored settings, already loaded when the screen first draws. */
     val settings: StateFlow<LauncherSettings> = currentSettings.settings

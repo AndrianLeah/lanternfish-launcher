@@ -26,6 +26,8 @@ import io.github.andrianleah.lanternfish.core.navigation.LauncherNavigator
 import io.github.andrianleah.lanternfish.core.navigation.Screen
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
+import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
+import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.feature.screensaver.ScreensaverSettingsLink
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -59,6 +61,7 @@ class MainActivityTest {
     @Inject lateinit var navigator: LauncherNavigator
     @Inject lateinit var currentSettings: CurrentSettings
     @Inject lateinit var settingsStore: SettingsStore
+    @Inject lateinit var updates: LauncherUpdates
 
     @Before fun setUp() {
         // Declared in the merged manifest by androidx.core; AppRepository's receiver needs it granted.
@@ -278,6 +281,15 @@ class MainActivityTest {
                 assertEquals(HomeFocus.First, navigator.homeFocus.value)
                 assertEquals(signal + 1, navigator.homeSignal.value)
             }
+        }
+    }
+
+    /** The updater must know when another app is in front: Android's installer never opens over it. */
+    @Test
+    fun theUpdaterFollowsTheActivity() {
+        Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
+            controller.pause().resume()
+            assertEquals(listOf("resume", "pause", "resume"), (updates as FakeLauncherUpdates).calls)
         }
     }
 }

@@ -110,6 +110,34 @@
     <string name="settings_licenses">Licenties</string>
     <string name="settings_licenses_value">Iconen, lettertypen, code</string>
 
+    <!-- Instellingen · over · updates. %1$s is een versienummer, zoals 0.2.0. -->
+    <string name="settings_updates">Updates</string>
+    <string name="settings_updates_auto">Automatisch naar updates zoeken</string>
+    <string name="settings_updates_auto_value">Eén keer per dag</string>
+    <string name="updates_installed">Geïnstalleerde versie %1$s</string>
+    <string name="updates_up_to_date">Bijgewerkt</string>
+    <string name="updates_up_to_date_details">Nieuwe versies komen van de releases op GitHub.</string>
+    <string name="updates_checking">GitHub wordt gecontroleerd…</string>
+    <string name="updates_check_failed">GitHub is niet bereikbaar</string>
+    <string name="updates_check_failed_details">Controleer de verbinding van dit apparaat en probeer het opnieuw.</string>
+    <string name="updates_available">%1$s beschikbaar</string>
+    <string name="updates_downloading">%1$s wordt gedownload</string>
+    <!-- Hoeveel er gedownload is: 1,2 MB van 2,7 MB. -->
+    <string name="updates_downloading_details">%1$s van %2$s</string>
+    <string name="updates_download_failed">Het downloaden is niet voltooid</string>
+    <string name="updates_download_failed_details">Controleer de verbinding van dit apparaat. Versie %1$s is nog steeds beschikbaar.</string>
+    <string name="updates_allow">De launcher toestaan apps te installeren</string>
+    <string name="updates_allow_details">Zet Lanternfish Launcher aan in de lijst van Android. Het startscherm kan opnieuw opstarten: kom daarna hier terug om te installeren.</string>
+    <string name="updates_installing">%1$s wordt geïnstalleerd</string>
+    <string name="updates_installing_details">Android vraagt je om te bevestigen. Druk op Home als daarna een andere app verschijnt.</string>
+    <string name="updates_install_failed">De update is niet geïnstalleerd</string>
+    <string name="updates_install_failed_details">Android heeft deze niet geaccepteerd. Versie %1$s is nog steeds beschikbaar.</string>
+    <!-- De knop van het updatevenster. -->
+    <string name="updates_button_check">Updates zoeken</string>
+    <string name="updates_button_install">Installeren</string>
+    <string name="updates_button_allow">Toestaan</string>
+    <string name="updates_button_try_again">Opnieuw proberen</string>
+
     <!-- Licenties -->
     <string name="licenses_title">Licenties</string>
     <string name="licenses_launcher">Lanternfish Launcher: vrije software onder de GNU GPL 3.0.</string>

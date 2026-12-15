@@ -110,6 +110,34 @@
     <string name="settings_licenses">Licences</string>
     <string name="settings_licenses_value">Icons, fonts, code</string>
 
+    <!-- Settings · about · updates. %1$s is a version number, such as 0.2.0. -->
+    <string name="settings_updates">Updates</string>
+    <string name="settings_updates_auto">Check for updates automatically</string>
+    <string name="settings_updates_auto_value">Once a day</string>
+    <string name="updates_installed">Installed version %1$s</string>
+    <string name="updates_up_to_date">Up to date</string>
+    <string name="updates_up_to_date_details">New versions come from the releases on GitHub.</string>
+    <string name="updates_checking">Checking GitHub…</string>
+    <string name="updates_check_failed">Couldn’t reach GitHub</string>
+    <string name="updates_check_failed_details">Check this device’s connection, then try again.</string>
+    <string name="updates_available">%1$s available</string>
+    <string name="updates_downloading">Downloading %1$s</string>
+    <!-- How much is downloaded: 1.2 MB of 2.7 MB. -->
+    <string name="updates_downloading_details">%1$s of %2$s</string>
+    <string name="updates_download_failed">The download didn’t finish</string>
+    <string name="updates_download_failed_details">Check this device’s connection. Version %1$s is still available.</string>
+    <string name="updates_allow">Allow the launcher to install apps</string>
+    <string name="updates_allow_details">Turn on Lanternfish Launcher in Android’s list. The home may restart: then come back here to install.</string>
+    <string name="updates_installing">Installing %1$s</string>
+    <string name="updates_installing_details">Android asks you to confirm. If another app shows up afterwards, press Home.</string>
+    <string name="updates_install_failed">The update didn’t install</string>
+    <string name="updates_install_failed_details">Android didn’t accept it. Version %1$s is still available.</string>
+    <!-- The button of the Updates sheet. -->
+    <string name="updates_button_check">Check for updates</string>
+    <string name="updates_button_install">Install</string>
+    <string name="updates_button_allow">Allow</string>
+    <string name="updates_button_try_again">Try again</string>
+
     <!-- Licences -->
     <string name="licenses_title">Licences</string>
     <string name="licenses_launcher">Lanternfish Launcher: free software under the GNU GPL 3.0.</string>

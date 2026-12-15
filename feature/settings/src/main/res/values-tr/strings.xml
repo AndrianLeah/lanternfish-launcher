@@ -110,6 +110,34 @@
     <string name="settings_licenses">Lisanslar</string>
     <string name="settings_licenses_value">Simgeler, yazı tipleri, kod</string>
 
+    <!-- Ayarlar · hakkında · güncellemeler. %1$s bir sürüm numarasıdır, örneğin 0.2.0. -->
+    <string name="settings_updates">Güncellemeler</string>
+    <string name="settings_updates_auto">Güncellemeleri otomatik denetle</string>
+    <string name="settings_updates_auto_value">Günde bir kez</string>
+    <string name="updates_installed">Kurulu sürüm %1$s</string>
+    <string name="updates_up_to_date">Güncel</string>
+    <string name="updates_up_to_date_details">Yeni sürümler GitHub’daki yayınlardan gelir.</string>
+    <string name="updates_checking">GitHub denetleniyor…</string>
+    <string name="updates_check_failed">GitHub’a ulaşılamadı</string>
+    <string name="updates_check_failed_details">Bu cihazın bağlantısını denetleyin, sonra yeniden deneyin.</string>
+    <string name="updates_available">%1$s kullanılabilir</string>
+    <string name="updates_downloading">%1$s indiriliyor</string>
+    <!-- Ne kadarının indirildiği: 1,2 MB / 2,7 MB. -->
+    <string name="updates_downloading_details">%1$s / %2$s</string>
+    <string name="updates_download_failed">İndirme tamamlanamadı</string>
+    <string name="updates_download_failed_details">Bu cihazın bağlantısını denetleyin. %1$s sürümü hâlâ kullanılabilir.</string>
+    <string name="updates_allow">Başlatıcının uygulama yüklemesine izin ver</string>
+    <string name="updates_allow_details">Android’in listesinde Lanternfish Launcher’ı açın. Ana ekran yeniden başlayabilir: ardından yüklemek için buraya dönün.</string>
+    <string name="updates_installing">%1$s yükleniyor</string>
+    <string name="updates_installing_details">Android onayınızı isteyecek. Ardından başka bir uygulama açılırsa ana ekran düğmesine basın.</string>
+    <string name="updates_install_failed">Güncelleme yüklenemedi</string>
+    <string name="updates_install_failed_details">Android kabul etmedi. %1$s sürümü hâlâ kullanılabilir.</string>
+    <!-- Güncellemeler sayfasının düğmesi. -->
+    <string name="updates_button_check">Güncellemeleri denetle</string>
+    <string name="updates_button_install">Yükle</string>
+    <string name="updates_button_allow">İzin ver</string>
+    <string name="updates_button_try_again">Yeniden dene</string>
+
     <!-- Lisanslar -->
     <string name="licenses_title">Lisanslar</string>
     <string name="licenses_launcher">Lanternfish Launcher: GNU GPL 3.0 lisanslı özgür yazılım.</string>

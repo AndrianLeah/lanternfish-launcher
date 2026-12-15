@@ -22,4 +22,10 @@ object ByteText {
         else gb.toPlainString().replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
         return "$text GB"
     }
+
+    /** MB with one decimal, whose separator is [locale]'s: for a download's progress, where whole MB barely move. */
+    fun megabytes(bytes: Long, locale: Locale): String {
+        val mb = BigDecimal(bytes).divide(BigDecimal(MIB), 1, RoundingMode.HALF_UP)
+        return "${mb.toPlainString().replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)} MB"
+    }
 }

@@ -6,7 +6,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -34,12 +37,17 @@ import io.github.andrianleah.lanternfish.core.settings.ClockFormat
 import io.github.andrianleah.lanternfish.core.testing.FakeAppActions
 import io.github.andrianleah.lanternfish.core.testing.FakeAppIcons
 import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
+import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherNavigator
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
 import io.github.andrianleah.lanternfish.core.ui.minuteTicker
+import io.github.andrianleah.lanternfish.core.update.Release
+import io.github.andrianleah.lanternfish.core.update.UpdateState
+import io.github.andrianleah.lanternfish.core.update.Version
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.components.DOT_TAG
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,6 +87,7 @@ class HomeEntryTest {
     private val settingsStore = inMemorySettingsStore()
     private val installedApps = FakeInstalledApps(listOf(testApp(A, "Alfa"), testApp(B, "Bravo")))
     private val appIcons = FakeAppIcons()
+    private val updates = FakeLauncherUpdates()
 
     @After fun tearDown() {
         store.clear()
@@ -101,6 +110,7 @@ class HomeEntryTest {
             initializer {
                 HomeViewModel(
                     homeAppsStore, brandColors, usage, FakeAppActions(), StoredSettings(settingsStore, scope), LauncherLifecycle(),
+                    updates,
                 )
             }
         }
@@ -242,5 +252,14 @@ class HomeEntryTest {
         // The Add card: no app, no colour, no point.
         press(Key.DirectionRight)
         assertEquals(FocusedAppState(null, null, null), focusedApp.state.value)
+    }
+
+    @Test
+    fun anUpdatePutsADotOnSettings() {
+        show(listOf(A))
+        rule.onNodeWithTag(DOT_TAG, useUnmergedTree = true).assertDoesNotExist()
+        updates.state.value = UpdateState.Available(Release(Version(0, 2, 0), emptyList(), "u", 1))
+        rule.waitForIdle()
+        rule.onNodeWithTag(HomeTags.SETTINGS, useUnmergedTree = true).assert(hasAnyDescendant(hasTestTag(DOT_TAG)))
     }
 }

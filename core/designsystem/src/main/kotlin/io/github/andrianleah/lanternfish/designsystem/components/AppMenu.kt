@@ -4,14 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +25,7 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
@@ -60,6 +64,7 @@ fun AppMenu(
     }
 }
 
+/** One line of a menu or of the settings' sidebar; a [dot] after the label says there is something new behind it. */
 @Composable
 fun MenuItem(
     icon: ImageVector,
@@ -67,6 +72,7 @@ fun MenuItem(
     selected: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dot: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -91,6 +97,8 @@ fun MenuItem(
         ) {
             Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(32.dp))
             Text(label, style = LauncherType.Menu, color = ink, maxLines = 1)
+            // 12 after the label: the row's 18 spacing, less 6.
+            if (dot) Box(Modifier.offset(x = (-6).dp).size(10.dp).background(ink, CircleShape).testTag(DOT_TAG))
         }
     }
 }

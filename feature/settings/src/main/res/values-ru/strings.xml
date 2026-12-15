@@ -116,6 +116,34 @@
     <string name="settings_licenses">Лицензии</string>
     <string name="settings_licenses_value">Значки, шрифты, код</string>
 
+    <!-- Настройки · сведения · обновления. %1$s — номер версии, например 0.2.0. -->
+    <string name="settings_updates">Обновления</string>
+    <string name="settings_updates_auto">Проверять обновления автоматически</string>
+    <string name="settings_updates_auto_value">Раз в день</string>
+    <string name="updates_installed">Установлена версия %1$s</string>
+    <string name="updates_up_to_date">Последняя версия</string>
+    <string name="updates_up_to_date_details">Новые версии выходят в релизах на GitHub.</string>
+    <string name="updates_checking">Проверка на GitHub…</string>
+    <string name="updates_check_failed">Не удалось подключиться к GitHub</string>
+    <string name="updates_check_failed_details">Проверьте подключение устройства и попробуйте снова.</string>
+    <string name="updates_available">Версия %1$s доступна</string>
+    <string name="updates_downloading">Загрузка версии %1$s</string>
+    <!-- Сколько уже загружено: 1,2 МБ из 2,7 МБ. -->
+    <string name="updates_downloading_details">%1$s из %2$s</string>
+    <string name="updates_download_failed">Загрузка не завершилась</string>
+    <string name="updates_download_failed_details">Проверьте подключение устройства. Версия %1$s всё ещё доступна.</string>
+    <string name="updates_allow">Разрешить лаунчеру установку приложений</string>
+    <string name="updates_allow_details">Включите Lanternfish Launcher в списке Android. Главный экран может перезапуститься: потом вернитесь сюда, чтобы установить.</string>
+    <string name="updates_installing">Установка версии %1$s</string>
+    <string name="updates_installing_details">Android попросит подтвердить установку. Если потом появится другое приложение, нажмите кнопку «Домой».</string>
+    <string name="updates_install_failed">Обновление не установлено</string>
+    <string name="updates_install_failed_details">Android его не принял. Версия %1$s всё ещё доступна.</string>
+    <!-- Кнопка листа «Обновления». -->
+    <string name="updates_button_check">Проверить обновления</string>
+    <string name="updates_button_install">Установить</string>
+    <string name="updates_button_allow">Разрешить</string>
+    <string name="updates_button_try_again">Повторить</string>
+
     <!-- Лицензии -->
     <string name="licenses_title">Лицензии</string>
     <string name="licenses_launcher">Lanternfish Launcher: свободное ПО по лицензии GNU GPL 3.0.</string>

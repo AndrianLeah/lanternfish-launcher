@@ -83,7 +83,7 @@ internal fun ActionSheet(
 
 /** A sheet's rows: D-pad focus stays among them. */
 @Composable
-private fun SheetRows(rows: @Composable ColumnScope.() -> Unit) {
+internal fun SheetRows(rows: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .focusProperties { onExit = { if (requestedFocusDirection in DpadDirections) cancelFocusChange() } }

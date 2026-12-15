@@ -110,6 +110,34 @@
     <string name="settings_licenses">Lizenzen</string>
     <string name="settings_licenses_value">Icons, Schriften, Code</string>
 
+    <!-- Einstellungen · Info · Updates. %1$s ist eine Versionsnummer, etwa 0.2.0. -->
+    <string name="settings_updates">Updates</string>
+    <string name="settings_updates_auto">Automatisch nach Updates suchen</string>
+    <string name="settings_updates_auto_value">Einmal am Tag</string>
+    <string name="updates_installed">Installierte Version %1$s</string>
+    <string name="updates_up_to_date">Auf dem neuesten Stand</string>
+    <string name="updates_up_to_date_details">Neue Versionen kommen aus den Releases auf GitHub.</string>
+    <string name="updates_checking">Prüfe GitHub…</string>
+    <string name="updates_check_failed">GitHub ist nicht erreichbar</string>
+    <string name="updates_check_failed_details">Prüfe die Verbindung dieses Geräts und versuche es dann erneut.</string>
+    <string name="updates_available">%1$s verfügbar</string>
+    <string name="updates_downloading">%1$s wird heruntergeladen</string>
+    <!-- Wie viel heruntergeladen ist: 1,2 MB von 2,7 MB. -->
+    <string name="updates_downloading_details">%1$s von %2$s</string>
+    <string name="updates_download_failed">Der Download wurde nicht abgeschlossen</string>
+    <string name="updates_download_failed_details">Prüfe die Verbindung dieses Geräts. Version %1$s ist weiterhin verfügbar.</string>
+    <string name="updates_allow">Dem Launcher erlauben, Apps zu installieren</string>
+    <string name="updates_allow_details">Schalte Lanternfish Launcher in der Android-Liste ein. Der Startbildschirm kann neu starten: Komm dann hierher zurück, um zu installieren.</string>
+    <string name="updates_installing">%1$s wird installiert</string>
+    <string name="updates_installing_details">Android bittet dich um Bestätigung. Wenn danach eine andere App erscheint, drücke die Home-Taste.</string>
+    <string name="updates_install_failed">Das Update wurde nicht installiert</string>
+    <string name="updates_install_failed_details">Android hat es nicht angenommen. Version %1$s ist weiterhin verfügbar.</string>
+    <!-- Die Schaltfläche des Updates-Fensters. -->
+    <string name="updates_button_check">Nach Updates suchen</string>
+    <string name="updates_button_install">Installieren</string>
+    <string name="updates_button_allow">Erlauben</string>
+    <string name="updates_button_try_again">Erneut versuchen</string>
+
     <!-- Lizenzen -->
     <string name="licenses_title">Lizenzen</string>
     <string name="licenses_launcher">Lanternfish Launcher: freie Software unter der GNU GPL 3.0.</string>

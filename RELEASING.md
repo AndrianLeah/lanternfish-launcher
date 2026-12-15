@@ -4,6 +4,8 @@ The [Release workflow](.github/workflows/release.yml) tests the tagged commit, s
 
 ## Cut a release
 
+People read the notes on their TV, in **Settings › About › Updates**: write up to six short bullets about what changes for them.
+
 Wait for CI to pass on `main`. Write the release notes in `notes.md`, then create and push an annotated tag for that commit. For example, for version `0.1.0`:
 
 ```sh

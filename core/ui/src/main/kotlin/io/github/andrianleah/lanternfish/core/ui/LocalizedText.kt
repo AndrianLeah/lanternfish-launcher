@@ -61,6 +61,9 @@ class LocalizedText(val locale: Locale, private val resources: Resources) {
 
     /** "1.5 GB" or "1,5 GB". */
     fun bytes(n: Long): String = ByteText.format(n, locale)
+
+    /** "2.7 MB" or "2,7 MB", for a download's progress. */
+    fun megabytes(n: Long): String = ByteText.megabytes(n, locale)
 }
 
 /**

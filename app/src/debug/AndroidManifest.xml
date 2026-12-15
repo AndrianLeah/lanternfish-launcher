@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- A debug build can try an update from a local server (docs/development.md), which has no certificate. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

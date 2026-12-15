@@ -64,6 +64,7 @@ class SectionScreensaverTest {
                     onUpdate = { settings = it(settings) },
                     onDeviceSettings = {},
                     onOpenPack = {},
+                    updateActions = UpdateActions({}, {}, {}),
                     onBack = {},
                     screensaver = {
                         SectionScreensaver(

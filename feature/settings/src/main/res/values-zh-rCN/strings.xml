@@ -107,6 +107,34 @@
     <string name="settings_licenses">许可证</string>
     <string name="settings_licenses_value">图标、字体、代码</string>
 
+    <!-- 更新相关文字。%1$s 是版本号，例如 0.2.0。 -->
+    <string name="settings_updates">更新</string>
+    <string name="settings_updates_auto">自动检查更新</string>
+    <string name="settings_updates_auto_value">每天一次</string>
+    <string name="updates_installed">已安装版本 %1$s</string>
+    <string name="updates_up_to_date">已是最新版本</string>
+    <string name="updates_up_to_date_details">新版本来自 GitHub 上的发布页面。</string>
+    <string name="updates_checking">正在检查 GitHub…</string>
+    <string name="updates_check_failed">无法连接 GitHub</string>
+    <string name="updates_check_failed_details">请检查本设备的网络连接，然后重试。</string>
+    <string name="updates_available">%1$s 可用</string>
+    <string name="updates_downloading">正在下载 %1$s</string>
+    <!-- How much is downloaded: 1.2 MB of 2.7 MB. -->
+    <string name="updates_downloading_details">%1$s / %2$s</string>
+    <string name="updates_download_failed">下载未完成</string>
+    <string name="updates_download_failed_details">请检查本设备的网络连接。版本 %1$s 仍可用。</string>
+    <string name="updates_allow">允许启动器安装应用</string>
+    <string name="updates_allow_details">请在 Android 的列表中开启 Lanternfish Launcher。主屏幕可能会重新启动，然后回到这里进行安装。</string>
+    <string name="updates_installing">正在安装 %1$s</string>
+    <string name="updates_installing_details">Android 会要求确认。如果之后出现其他应用，请按主屏幕键。</string>
+    <string name="updates_install_failed">更新未能安装</string>
+    <string name="updates_install_failed_details">Android 未接受此更新。版本 %1$s 仍可用。</string>
+    <!-- The button of the Updates sheet. -->
+    <string name="updates_button_check">检查更新</string>
+    <string name="updates_button_install">安装</string>
+    <string name="updates_button_allow">允许</string>
+    <string name="updates_button_try_again">重试</string>
+
     <!-- 许可证 -->
     <string name="licenses_title">许可证</string>
     <string name="licenses_launcher">Lanternfish Launcher：自由软件，采用 GNU GPL 3.0 许可证。</string>

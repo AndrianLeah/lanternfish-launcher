@@ -34,6 +34,7 @@ private val Choices = listOf(
 internal fun SectionBackground(
     settings: LauncherSettings,
     firstRow: FocusRequester,
+    lastRow: FocusRequester,
     onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
     openSheet: OpenSheet,
 ) {
@@ -77,7 +78,7 @@ internal fun SectionBackground(
                 kind = RowKind.SWITCH,
                 checked = settings.tintFromApp,
                 onClick = { onUpdate { it.copy(tintFromApp = !it.tintFromApp) } },
-                modifier = Modifier.testTag(SettingsTags.TINT),
+                modifier = Modifier.focusRequester(lastRow).testTag(SettingsTags.TINT),
             )
         }
     }

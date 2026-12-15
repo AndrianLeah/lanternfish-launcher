@@ -1,6 +1,6 @@
 # Lanternfish Launcher: updates from inside the app
 
-Date: 2026-12-15. Status: waiting for Andrian's approval.
+Date: 2026-12-15. Status: approved by Andrian on 2026-12-15 and built the same day.
 
 Mockups: `design/lanternfish-launcher.figcraft`, page Screens, the frames "Home · update available", "Settings · about" and "Settings · icons · pack update".
 
@@ -43,7 +43,7 @@ Version 0.1.0 is public, and each new one has to be downloaded and installed by 
 
 ## Design
 
-- **`:core:update`** (Android library, depends on `:core:domain`): `Version`, `Release`, `GitHubReleases` (the repository is a parameter: launcher or pack), `ApkDownloader`, `UpdateInstaller`, `UpdateInstallReceiver`, `Updater`, `UpdateStore`.
+- **`:core:update`** (Android library, depends on `:core:data` for the settings and the process's scope): `Version`, `Release`, `GitHubReleases` (the repository is a parameter: launcher or pack), `ApkDownloader`, `UpdateInstaller`, `UpdateInstallReceiver`, `Updater`, `UpdateStore`.
 - **`Updater`** is one per app, in the application's scope, so a download goes on when the sheet or Settings closes. Its states are the pack's: not checked, checking, up to date, check failed, available, downloading, download failed, needs permission, installing, install failed.
 - **When it checks:** each time the launcher comes to the front, if the switch is on and the last successful check is a day old. After a failed check it waits an hour. A failed automatic check stays silent; only a check asked for in the sheet shows "Couldn't reach GitHub".
 - **`UpdateStore`** keeps the time of the last check and the newest release of the launcher and of the pack. A stored release that is no longer newer than the installed version is ignored.
@@ -60,6 +60,15 @@ Version 0.1.0 is public, and each new one has to be downloaded and installed by 
   - it is still the default home;
   - the home list and the settings are kept.
 - **The real path** is the first update between two published versions (0.2.0 to the next one), because only GitHub has the release key.
+
+## Found while building
+
+- **The home doesn't come back by itself on Android 11.** When the launcher is replaced, Android shows the app that was open before it, and Android 11 doesn't let an app in the background open a screen. From Android 12 the home app may (AOSP, `isHomeApp`). So the new version asks to come back after an update the user confirmed (`UpdatedReceiver`), and the sheet says to press Home if another app shows up. An update installed from a PC never takes the screen.
+- **Android TV's permission screen is a list**, with the icon pack above the launcher when both can install. The sheet says which one to turn on.
+- **Android's question never opens over another app.** If the launcher isn't in front when the download ends, the offer stays for later.
+- **Android's installer closes before the install ends**, so the launcher is back in front when a refusal arrives. The sheet says "Installing" for up to 20 seconds and then offers the update again; a failure is told whenever it comes.
+- **Install asks GitHub again first.** The stored offer may be a day old; the newest release is the one installed.
+- **The download names the launcher, not the device.** The platform's own User-Agent holds the device's model.
 
 ## Left to the builder
 

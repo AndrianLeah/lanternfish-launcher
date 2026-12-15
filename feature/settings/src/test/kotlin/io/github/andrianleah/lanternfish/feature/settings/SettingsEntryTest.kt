@@ -25,12 +25,16 @@ import io.github.andrianleah.lanternfish.core.testing.FakeAppActions
 import io.github.andrianleah.lanternfish.core.testing.FakeAppIcons
 import io.github.andrianleah.lanternfish.core.testing.FakeDeviceInfo
 import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
+import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherNavigator
 import io.github.andrianleah.lanternfish.core.testing.FakePhotos
 import io.github.andrianleah.lanternfish.core.testing.FakeSystemScreensaver
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
+import io.github.andrianleah.lanternfish.core.update.Release
+import io.github.andrianleah.lanternfish.core.update.UpdateState
+import io.github.andrianleah.lanternfish.core.update.Version
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +67,7 @@ class SettingsEntryTest {
     private val installedApps = FakeInstalledApps(listOf(testApp("app.a", "Alfa"), testApp("app.b", "Bravo")))
     private val appActions = FakeAppActions()
     private val appIcons = FakeAppIcons()
+    private val updates = FakeLauncherUpdates()
 
     /** A folder with a photo: an empty one hides Start now. */
     private val photos = FakePhotos(indexed = listOf(Photo(1, "content://photo/1", 1920, 1080, null)))
@@ -80,6 +85,7 @@ class SettingsEntryTest {
         val factory = viewModelFactory {
             initializer { SettingsViewModel(
                     settingsStore, StoredSettings(settingsStore, scope), homeAppsStore, catalogStore, appActions, FakeDeviceInfo(),
+                    updates,
                 ) }
             initializer { ScreensaverSettingsViewModel(photos, FakeSystemScreensaver(), appActions, Dispatchers.Main.immediate) }
         }
@@ -153,10 +159,27 @@ class SettingsEntryTest {
     fun startNowGoesThroughTheScreensaverViewModel() {
         show(SettingsSection.SCREENSAVER)
         press(Key.DirectionRight)
-        // The rows of Screensaver, down to the last one: Start now.
-        repeat(10) { press(Key.DirectionDown) }
+        // ↑ from the first row of Screensaver goes around to the last one: Start now.
+        press(Key.DirectionUp)
         rule.onNodeWithTag(SettingsTags.START_NOW).assertIsFocused()
         press(Key.DirectionCenter)
         assertEquals(1, appActions.screensaverStarts)
+    }
+
+    @Test
+    fun theUpdatesSheetReachesTheUpdater() {
+        show(SettingsSection.ABOUT)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        rule.onNodeWithTag(SettingsTags.UPDATE_STEP).assertIsFocused()
+        press(Key.DirectionCenter)
+        val release = Release(Version(0, 2, 0), emptyList(), "u", 1)
+        updates.state.value = UpdateState.Available(release)
+        rule.waitForIdle()
+        press(Key.DirectionCenter)
+        updates.state.value = UpdateState.NeedsPermission(release)
+        rule.waitForIdle()
+        press(Key.DirectionCenter)
+        assertEquals(listOf("check", "install", "allow"), updates.calls)
     }
 }

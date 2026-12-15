@@ -15,6 +15,16 @@ Press Home on the remote and choose Lanternfish Launcher when Android TV asks wh
 
 The public APK uses a different signing key from development builds. To install it over a debug-signed build of the same app, first uninstall that build. Uninstalling clears its launcher settings.
 
+## Try an update
+
+A debug build can look for launcher updates on your computer instead of GitHub. Give both builds a version, which requires a signing key in the environment (any PKCS12 key with the alias `lanternfish-launcher`; debug builds still use the debug certificate):
+
+```sh
+./gradlew :app:assembleDebug -Planternfish.version=0.2.0 -Planternfish.releases=http://127.0.0.1:8765/latest.json
+```
+
+Serve a `latest.json` shaped like [GitHub’s latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) (`tag_name`, `body`, and `assets` with `name`, `size` and `browser_download_url`) beside the newer APK, and forward the port with `adb reverse tcp:8765 tcp:8765`.
+
 ## Checks
 
 ```sh

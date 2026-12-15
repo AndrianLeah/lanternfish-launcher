@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
+    implementation(project(":core:update"))
     implementation(project(":core:navigation"))
     implementation(project(":feature:home"))
     implementation(project(":feature:apps"))

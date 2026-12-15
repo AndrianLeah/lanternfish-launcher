@@ -129,7 +129,8 @@ internal fun SectionScope.SectionScreensaver(
             kind = RowKind.SWITCH,
             checked = settings.nightClockOnly,
             onClick = { onUpdate { it.copy(nightClockOnly = !it.nightClockOnly) } },
-            modifier = Modifier.testTag(SettingsTags.NIGHT_CLOCK),
+            // Last when the folder is empty: there is nothing to start.
+            modifier = (if (empty) Modifier.focusRequester(lastRow) else Modifier).testTag(SettingsTags.NIGHT_CLOCK),
         )
         if (!empty) {
             SettingRow(
@@ -137,7 +138,7 @@ internal fun SectionScope.SectionScreensaver(
                 value = null,
                 kind = RowKind.VALUE,
                 onClick = onStartNow,
-                modifier = Modifier.testTag(SettingsTags.START_NOW),
+                modifier = Modifier.focusRequester(lastRow).testTag(SettingsTags.START_NOW),
             )
         }
     }

@@ -9,6 +9,12 @@ class ByteTextTest {
     fun megabytes() = assertEquals("656 MB", ByteText.format(687_865_856, Locale.ITALIAN))
 
     @Test
+    fun progressHasOneDecimal() {
+        assertEquals("2.7 MB", ByteText.megabytes(2_797_072, Locale.US))
+        assertEquals("0,0 MB", ByteText.megabytes(0, Locale.ITALIAN))
+    }
+
+    @Test
     fun zero() = assertEquals("0 MB", ByteText.format(0, Locale.ITALIAN))
 
     @Test

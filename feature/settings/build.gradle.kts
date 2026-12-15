@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:update"))
     // The permission launcher of the Screensaver section, and Back through the dispatcher.
     implementation(libs.activity.compose)
 }

@@ -29,6 +29,8 @@ Lanternfish requires Android TV 11 or later and follows your TV’s language, wi
 1. [Download the APK](https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk) and install it on the TV with an APK installer or `adb install -r lanternfish-launcher.apk`.
 2. Press Home and choose Lanternfish Launcher when Android TV asks which launcher to use.
 
+From then on it updates itself: a dot on the gear means a new version, and **Settings › About › Updates** installs it. The launcher connects only to GitHub, once a day, to look for new versions of itself and of Lanternfish Icon Pack. You can turn that off in the same place.
+
 See the [development guide](docs/development.md) to build from source.
 
 [GPL-3.0](LICENSE) · Screensaver photo by [Luca Micheli](https://unsplash.com/photos/ruWkmt3nU58)

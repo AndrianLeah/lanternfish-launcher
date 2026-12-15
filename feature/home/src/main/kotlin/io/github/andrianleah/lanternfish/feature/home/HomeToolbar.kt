@@ -16,13 +16,17 @@ import io.github.andrianleah.lanternfish.designsystem.components.Toolbar
 import io.github.andrianleah.lanternfish.designsystem.components.ToolbarItem
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
-/** The home's toolbar, All apps and Settings: focus enters on the item focused last and leaves only by ↓. */
+/**
+ * The home's toolbar, All apps and Settings: focus enters on the item focused last and leaves only by ↓. With an
+ * [updateAvailable], Settings has a dot.
+ */
 @Composable
 internal fun HomeToolbar(
     state: HomeState,
     onAllApps: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    updateAvailable: Boolean = false,
 ) {
     Toolbar(
         modifier
@@ -53,6 +57,7 @@ internal fun HomeToolbar(
                 .focusRequester(state.settings)
                 .onFocusChanged { if (it.isFocused) state.lastToolbar = state.settings }
                 .testTag(HomeTags.SETTINGS),
+            dot = updateAvailable,
         )
     }
 }

@@ -15,6 +15,7 @@ import io.github.andrianleah.lanternfish.core.navigation.LauncherLifecycle
 import io.github.andrianleah.lanternfish.core.navigation.LauncherNavigator
 import io.github.andrianleah.lanternfish.core.navigation.Screen
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
+import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.ui.LauncherRoot
 import javax.inject.Inject
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var launcherLifecycle: LauncherLifecycle
     @Inject lateinit var currentSettings: CurrentSettings
     @Inject lateinit var catalogStore: CatalogStore
+    @Inject lateinit var updates: LauncherUpdates
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +57,12 @@ class MainActivity : ComponentActivity() {
         launcherLifecycle.onResume()
         // The held catalogue reads the last-used times again for the Recenti order, before any grid exists.
         catalogStore.refreshUsage()
+        updates.onResume()
+    }
+
+    override fun onPause() {
+        updates.onPause()
+        super.onPause()
     }
 
     /** Opens the settings on the section named by [EXTRA_SETTINGS_SECTION]; an unknown name is ignored. */

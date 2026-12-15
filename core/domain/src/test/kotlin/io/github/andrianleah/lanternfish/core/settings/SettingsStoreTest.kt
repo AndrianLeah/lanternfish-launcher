@@ -57,9 +57,22 @@ class SettingsStoreTest {
             portraits = PortraitMode.SINGLE,
             captions = false,
             nightClockOnly = false,
+            checkUpdates = false,
         )
         store.update { all }
         assertEquals(all, store.settings.first())
+    }
+
+    @Test
+    fun readingOnceGivesTheStoredSettingsOrNothing() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        SettingsStore(ds).update { it.copy(checkUpdates = false) }
+        assertEquals(false, SettingsStore(ds).read()?.checkUpdates)
+        val broken = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow { throw IOException("broken") }
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = throw IOException("broken")
+        }
+        assertNull(SettingsStore(broken).read())
     }
 
     @Test

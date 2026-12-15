@@ -50,6 +50,7 @@ internal fun HomeRoute(
     val cards by vm.cards.collectAsStateWithLifecycle()
     val clock by vm.clock.collectAsStateWithLifecycle()
     val layout by vm.layout.collectAsStateWithLifecycle()
+    val updateAvailable by vm.updateAvailable.collectAsStateWithLifecycle()
     val h24 = clockUses24Hour(clock)
     val text = rememberLocalizedText()
     val homeFocus by navigator.homeFocus.collectAsStateWithLifecycle()
@@ -74,6 +75,7 @@ internal fun HomeRoute(
         onFocusChanged = { card, centre -> focusedApp.set(FocusedAppState(card?.packageName, card?.brand, centre)) },
         layout = layout.first,
         columns = layout.second,
+        updateAvailable = updateAvailable,
     )
 }
 
