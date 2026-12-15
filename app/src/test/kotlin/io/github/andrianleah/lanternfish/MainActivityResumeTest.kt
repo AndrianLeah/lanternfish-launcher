@@ -1,6 +1,8 @@
 package io.github.andrianleah.lanternfish
 
+import android.content.Context
 import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.Module
 import dagger.Provides
@@ -41,6 +43,7 @@ import io.github.andrianleah.lanternfish.core.testing.FakePhotos
 import io.github.andrianleah.lanternfish.core.testing.FakeSystemScreensaver
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
+import io.github.andrianleah.lanternfish.core.testing.stillAnimations
 import io.github.andrianleah.lanternfish.core.testing.testApp
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +52,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +72,9 @@ import javax.inject.Singleton
 @Config(qualifiers = "w960dp-h540dp-xhdpi", application = HiltTestApplication::class)
 class MainActivityResumeTest {
     @get:Rule val hilt = HiltAndroidRule(this)
+
+    /** The stage turns its shape for as long as it is there, and the looper would never be idle. */
+    @Before fun still() = ApplicationProvider.getApplicationContext<Context>().stillAnimations()
 
     @Module
     @InstallIn(SingletonComponent::class)
@@ -103,7 +110,7 @@ class MainActivityResumeTest {
 
     @BindValue @JvmField
     val settingsStore: SettingsStore =
-        // On black: an animated background draws forever, and the looper would never be idle.
+        // On black, for the same reason: an animated background draws forever.
         inMemorySettingsStore(LauncherSettings(allAppsOrder = AllAppsOrder.RECENT, background = Background.BLACK))
 
     @Inject lateinit var homeAppsStore: HomeAppsStore
