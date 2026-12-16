@@ -21,7 +21,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 import io.github.andrianleah.lanternfish.designsystem.components.PhotoOption
@@ -57,8 +56,8 @@ internal fun PhotoPicker(
         LazyVerticalGrid(
             columns = GridCells.Fixed(COLUMNS),
             state = grid,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(SheetContentTokens.PhotoGap),
+            verticalArrangement = Arrangement.spacedBy(SheetContentTokens.PhotoGap),
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)

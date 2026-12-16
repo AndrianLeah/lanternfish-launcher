@@ -25,9 +25,8 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R
 import kotlin.math.PI
 import kotlin.math.cos
@@ -40,23 +39,19 @@ const val START_SCREEN_TAG = "start"
 /** How long the start screen takes to open the home, in seconds, once it is asked to. */
 const val START_OPENING_SECONDS = 0.85f
 
-/** The logo's side: 102.4 dp on a TV's 960 dp wide screen, as in `start_window`, is this on the 1920 px design. */
-private val LogoSize = 204.8.dp
 
 /** The light at the end of the lure in `ic_start`, whose side is 24 units, and its amber. */
 private val Lure = Offset(19.4f, 9f)
 private const val LIGHT_UNITS = 2.6f
 private const val LOGO_UNITS = 24f
-private val LureLight = Color(0xFFFFD27A)
 
 /** How long the light keeps each of its shapes, in seconds, and how far it turns with each, in degrees. */
 private const val SHAPE_SECONDS = 0.62f
 private const val SHAPE_TURN = 52f
 
-/** The opening: the light first draws in, then grows; the ring at its widest, in design px. */
+/** The opening: the light first draws in, then grows, into a ring as wide as [StartScreenTokens.RingWidth]. */
 private const val DRAW_IN_SECONDS = 0.16f
 private const val GROW_FROM_SECONDS = 0.13f
-private val RingWidth = 74.dp
 
 /** The opening shape's radius at its shallowest, as a part of the one at its deepest: the hole must clear the corners. */
 private const val SHALLOWEST = 0.84f
@@ -76,7 +71,8 @@ fun StartScreen(modifier: Modifier = Modifier, opening: () -> Float = { 0f }) {
         val start = withInfiniteAnimationFrameMillis { it }
         while (true) withInfiniteAnimationFrameMillis { seconds = (it - start) / 1000f }
     }
-    Canvas(modifier.fillMaxSize().testTag(START_SCREEN_TAG)) { start(logo, shapes, seconds, opening()) }
+    val background = LauncherTheme.neutral.background
+    Canvas(modifier.fillMaxSize().testTag(START_SCREEN_TAG)) { start(logo, shapes, seconds, opening(), background) }
 }
 
 /** The light's shapes, made once: from each of the loading ones to the next, and from each to the opening one. */
@@ -86,21 +82,21 @@ private class StartShapes {
     val open = loading.map { Morph(it, IconShapes.opening) }
 }
 
-private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, opening: Float) {
-    val unit = LogoSize.toPx() / LOGO_UNITS
+private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, opening: Float, background: Color) {
+    val unit = StartScreenTokens.LogoSize.toPx() / LOGO_UNITS
     val awake = smooth(seconds / 0.5f)
     val wave = sin(seconds / 2.4f * 2f * PI.toFloat()) * awake
     val away = smooth(opening / 0.5f)
     val grow = easeInOut((opening - GROW_FROM_SECONDS) / (START_OPENING_SECONDS - GROW_FROM_SECONDS))
 
     // The fish swims around the middle, and drifts back as its light leaves.
-    val sway = Offset(0f, -10.dp.toPx() * wave + 16.dp.toPx() * away)
+    val sway = Offset(0f, -StartScreenTokens.Sway.toPx() * wave + StartScreenTokens.DriftBack.toPx() * away)
     val tilt = -3.4f * wave + 6f * away
     val light = rotated(center + (Lure - Offset(12f, 12f)) * unit, tilt, around = center) + sway
 
     // The light: a spring into each shape, and a turn with it.
     val step = (seconds / SHAPE_SECONDS).toInt()
-    val spring = spring(seconds / SHAPE_SECONDS - step)
+    val spring = overshoot(seconds / SHAPE_SECONDS - step)
     val index = step % shapes.next.size
     val turn = (step + spring) * SHAPE_TURN * awake
     val drawIn = if (opening < DRAW_IN_SECONDS) 1f - 0.26f * sin(opening / DRAW_IN_SECONDS * PI.toFloat() / 2f) else 0.74f
@@ -118,9 +114,9 @@ private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, 
             addRect(Rect(Offset.Zero, this@start.size))
             addPath(hole)
         },
-        LauncherColors.Background,
+        background,
     )
-    val side = LogoSize.toPx()
+    val side = StartScreenTokens.LogoSize.toPx()
     val glow = side * 0.62f + radius * 1.25f
     val strength = 0.34f * awake * (1f - grow)
     val fading = 1f - smooth((opening - 0.25f) / 0.3f)
@@ -128,9 +124,9 @@ private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, 
         if (strength > 0f) {
             drawCircle(
                 Brush.radialGradient(
-                    0f to LureLight.copy(alpha = strength),
-                    0.4f to LureLight.copy(alpha = strength * 0.3f),
-                    1f to LureLight.copy(alpha = 0f),
+                    0f to StartScreenTokens.Lure.copy(alpha = strength),
+                    0.4f to StartScreenTokens.Lure.copy(alpha = strength * 0.3f),
+                    1f to StartScreenTokens.Lure.copy(alpha = 0f),
                     center = light,
                     radius = glow,
                 ),
@@ -150,7 +146,7 @@ private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, 
         }
     }
 
-    val ring = size * drawIn * (1f - grow) + RingWidth.toPx() * sin(grow * PI.toFloat())
+    val ring = size * drawIn * (1f - grow) + StartScreenTokens.RingWidth.toPx() * sin(grow * PI.toFloat())
     if (grow < 1f && ring > 0f) {
         val shape = Path().apply { fillType = PathFillType.EvenOdd }
         if (grow > 0f) {
@@ -159,7 +155,7 @@ private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, 
         } else {
             shape.add(shapes.next[index], spring, matrix(light, ring, turn))
         }
-        drawPath(shape, LureLight)
+        drawPath(shape, StartScreenTokens.Lure)
     }
 }
 
@@ -184,4 +180,4 @@ private fun easeInOut(x: Float) = x.coerceIn(0f, 1f).let {
 }
 
 /** A spring from 0 to 1 that goes a little past it: [x] is the time, at rest a little after 1. */
-private fun spring(x: Float) = if (x <= 0f) 0f else 1f - exp(-6.2f * x) * cos(7.5f * x)
+private fun overshoot(x: Float) = if (x <= 0f) 0f else 1f - exp(-6.2f * x) * cos(7.5f * x)

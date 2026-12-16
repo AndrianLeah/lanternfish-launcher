@@ -83,7 +83,7 @@ const blend = (from, to, t) => (t <= 0 ? from : t >= 1 ? to : `color-mix(in srgb
 
 /** What an app looks like here: its name, hue and shape, and how large its name is on the stage, a block and a tile. */
 const HOME = ["spotify", "youtube", "stremio", "plex", "prime_video", "geforce_now", "twitch", "vlc"];
-const NAME_SIZE = { block: [94, 78, 86, 104, 104, 82, 102, 104], wide: [76, 62, 68, 96, 92, 64, 80, 96], large: [96, 96, 96, 96, 80, 68, 96, 96] };
+const NAME_SIZE = { block: [94, 78, 86, 104, 104, 82, 102, 104], wide: [62, 62, 62, 62, 62, 62, 62, 62], large: [96, 96, 96, 96, 80, 68, 96, 96] };
 /** The colour of each one's icon, which the backgrounds are tinted with. */
 const BRAND = ["#1ed760", "#ff0000", "#7b5bf5", "#e5a00d", "#1a98ff", "#76b900", "#a970ff", "#ff8800"];
 const USED = ["21:40", "19:05", "18:30", "17:15", "20:10", "16:45", "15:20", "14:05"];
@@ -190,13 +190,13 @@ class StageScene extends Scene {
     this.grown = this.spring(1, 150, 0.5);
     this.icons = this.apps.map((one, i) => ({ mark: this.glyph(one.id), size: this.spring(i === this.at ? 1 : 0, 260, 0.55) }));
     this.clock = this.text(({ hour, minute }) => `${hour}:${minute}`, 116, 149, 64, { large: true, spacing: -0.035 });
-    this.date = this.text(({ date }) => date, 0, 148, 26);
+    this.date = this.text(({ date }) => date, 0, 148, 28);
     this.toolbar();
     this.title = svgElement("g", {}, this.svg);
     this.slide = this.spring(0, 260, 0.75);
     this.shown = 1;
     this.chip = this.rect({ x: 116, y: 722, height: 60, rx: 30 });
-    this.used = this.text("", 142, 761, 26, { weight: 600 });
+    this.used = this.text("", 142, 761, 28, { weight: 600 });
     this.dock = [...this.apps, { id: "plus", shape: 3 }].map((one, i) => ({ plate: this.path(), mark: this.glyph(one.id), blob: new Blob(one.shape), open: this.spring(i === this.at ? 1 : 0) }));
     this.write();
   }
@@ -283,7 +283,7 @@ class BlocksScene extends Scene {
       this.ready = this.backdrop.show(this.kind).catch((error) => this.keep(error));
     }
     this.text(({ hour, minute }) => `${hour}:${minute}`, 96, 187, 124, { large: true, spacing: -0.035, fill: "#ededf0" });
-    this.text(({ date }) => date, 96, 261, 30, { fill: "#a8a8b0" });
+    this.text(({ date }) => date, 96, 261, 32, { fill: "#a8a8b0" });
     this.toolbar();
     this.blocks = [...this.apps, { id: "plus", shape: 9, hue: null }].map((app, i) => {
       const clip = this.path({}, svgElement("clipPath", { id: `${this.own}-${i}` }, this.svg));
@@ -292,7 +292,7 @@ class BlocksScene extends Scene {
       if (!app.hue) return block;
       block.name = this.name(app, app.block, 0.9, inside);
       block.chip = svgElement("g", {}, inside);
-      block.chip.append(this.rect({ y: 628, height: 60, rx: 30 }), this.text(`Today, ${app.used}`, 26, 667, 26, { weight: 600 }));
+      block.chip.append(this.rect({ y: 628, height: 60, rx: 30 }), this.text(`Today, ${app.used}`, 26, 667, 28, { weight: 600 }));
       return block;
     });
     this.blobs = this.blocks.map((block) => block.blob);
@@ -382,7 +382,7 @@ class BlocksScene extends Scene {
     this.blocks.forEach(({ app, clip, plate, shape, mark, blob, width, swell, name, chip }, i) => {
       const p = within(width.at);
       const wide = mix(150, 744, p);
-      const corner = mix(75, 60, p);
+      const corner = mix(75, 64, p);
       blob.step(seconds, i === this.at ? 0.11 : 0);
       const tone = (rest, open, grey) => (app.hue ? blend(Hue.tone(app.hue, rest), Hue.tone(app.hue, open), p) : grey);
       clip.setAttribute("d", `M${x + corner} 584h${wide - 2 * corner}a${corner} ${corner} 0 0 1 ${corner} ${corner}v${400 - 2 * corner}a${corner} ${corner} 0 0 1-${corner} ${corner}h${2 * corner - wide}a${corner} ${corner} 0 0 1-${corner}-${corner}v${2 * corner - 400}a${corner} ${corner} 0 0 1 ${corner}-${corner}z`);
@@ -428,7 +428,7 @@ class BoardScene extends Scene {
       const inside = svgElement("g", { "clip-path": `url(#${this.own}-${i})` }, this.svg);
       const kind = app.cell[2] * app.cell[3] === 1 ? "small" : app.cell[3] === 1 ? "wide" : "large";
       const tile = { app, kind, clip, inside, plate: this.rect({}, inside), shape: this.path({}, inside), mark: this.glyph(app.id, inside), blob: new Blob(app.shape), on: this.spring(i === this.at ? 1 : 0), swell: this.spring(i === this.at ? 1 : 0, 210, 0.62) };
-      if (app.hue) tile.name = kind === "small" ? this.text(app.name, 0, 0, 26, { weight: 600, anchor: "middle" }, inside) : this.name(app, app[kind], 0.9, inside);
+      if (app.hue) tile.name = kind === "small" ? this.text(app.name, 0, 0, 28, { weight: 600, anchor: "middle" }, inside) : this.name(app, app[kind], 0.9, inside);
       return tile;
     });
     this.blobs = this.tiles.map((tile) => tile.blob);
@@ -480,7 +480,7 @@ class BoardScene extends Scene {
       const { app, kind, clip, plate: ground, shape, mark, blob, on, swell, name } = tile;
       const p = within(on.at);
       const [x, y, w, h] = (tile.box = place(app.cell));
-      const corner = Math.min(mix(60, kind === "small" ? 100 : 84, p), w / 2, h / 2);
+      const corner = Math.min(mix(64, 96, p), w / 2, h / 2);
       for (const element of [clip, ground]) Object.entries({ x, y, width: Math.max(1, w), height: Math.max(1, h), rx: corner }).forEach((pair) => element.setAttribute(...pair));
       blob.step(seconds, i === this.at ? 0.11 : 0);
       // Where the shape is, at rest and in focus, as ShapeSpot says: always clear of the name.
@@ -588,7 +588,7 @@ class OpeningScene extends SaverScene {
     this.dark = this.rect({ ...full, fill: `url(#${this.own}-shade)` });
     this.badge = this.path();
     this.time = this.text(({ hour, minute }) => `${hour}:${minute}`, 0, 850.4, 132, { large: true, spacing: -0.012, anchor: "middle" });
-    this.dates = ["start", "end"].map((anchor) => this.text(({ date }) => date, anchor === "start" ? 556 : 1364, 819.5, 36, { anchor, fill: "#fff" }));
+    this.dates = ["start", "end"].map((anchor) => this.text(({ date }) => date, anchor === "start" ? 556 : 1364, 819.5, 32, { anchor, fill: "#fff" }));
     this.blob = new Blob(4, 0.06);
     this.opener = new Blob(4);
     this.blobs = [this.blob, this.opener];
@@ -676,7 +676,7 @@ class WindowScene extends SaverScene {
     this.images = this.photos.map((name, i) => ({ image: this.photo(name, this.frame, { x: -820, y: -560, width: 1640, height: 1120 }), seen: i ? 0 : 1 }));
     this.hour = this.text(({ hour }) => hour, 0, 474, 430, { large: true, spacing: -0.012 });
     this.minute = this.text(({ minute }) => minute, 0, 801, 430, { large: true, spacing: -0.012 });
-    this.date = this.text(({ date }) => date, 0, 898.5, 36);
+    this.date = this.text(({ date }) => date, 0, 898.5, 32);
     this.ready = this.images[0].image.ready;
     this.blob = new Blob(3);
     this.blobs = [this.blob];

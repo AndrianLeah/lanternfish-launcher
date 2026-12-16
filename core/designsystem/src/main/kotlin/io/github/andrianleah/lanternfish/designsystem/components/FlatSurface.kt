@@ -1,9 +1,9 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -13,7 +13,6 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Glow
 import androidx.tv.material3.Surface
-import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 
 /**
  * The tv-material Surface with the launcher's rules: no scale, border or glow on focus, and one
@@ -30,8 +29,9 @@ internal fun FlatSurface(
     onLongClick: (() -> Unit)? = null,
     body: @Composable BoxScope.() -> Unit,
 ) {
-    val fill by animateColorAsState(container, tween(LauncherMotion.COLOR_FADE_MS), label = "fill")
-    val ink by animateColorAsState(content, tween(LauncherMotion.COLOR_FADE_MS), label = "ink")
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val fill by animateColorAsState(container, fade, label = "fill")
+    val ink by animateColorAsState(content, fade, label = "ink")
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,

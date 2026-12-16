@@ -12,6 +12,6 @@ import kotlin.math.roundToInt
  */
 fun Modifier.byDigits(size: Dp): Modifier = layout { measurable, constraints ->
     val text = measurable.measure(constraints)
-    val above = text[FirstBaseline] - size.toPx() * LauncherType.DIGIT_HEIGHT
+    val above = text[FirstBaseline] - size.toPx() * HeroType.DIGIT_HEIGHT
     layout(text.width, text.height) { text.place(0, -above.roundToInt()) }
 }

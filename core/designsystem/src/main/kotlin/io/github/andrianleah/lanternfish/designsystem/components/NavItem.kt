@@ -1,6 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import androidx.compose.ui.unit.sp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -26,22 +26,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.AppTones
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
 /**
- * A section of the settings, in its own colour [tones]: solid with the focus, dark while it is the [selected] one and
+ * A section of the settings, in its own colours [scheme]: solid with the focus, dark while it is the [selected] one and
  * focus is among its rows. A [dot] after the name says there is something new behind it.
  */
 @Composable
 fun NavItem(
     icon: ImageVector,
     label: String,
-    tones: AppTones,
+    scheme: AppColorScheme,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
@@ -49,32 +47,36 @@ fun NavItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val corner by animateDpAsState(if (focused || selected) 46.dp else 24.dp, LauncherMotion.settle(), label = "corner")
-    val ink = if (focused) tones.ink else if (selected) tones.onLabel else LauncherColors.ContentPrimary
+    val corner by animateDpAsState(if (focused || selected) NavItemTokens.FocusCorner else NavItemTokens.RestCorner, LauncherMotion.settle(), label = "corner")
+    val colors = scheme.colors
+    val ink = if (focused) colors.onPrimary else if (selected) colors.onSecondaryContainer else LauncherTheme.neutral.onSurface
     FlatSurface(
         onClick = onClick,
         shape = RoundedCornerShape(corner),
-        container = if (focused) tones.solid else if (selected) tones.dim else LauncherColors.Background.copy(alpha = 0f),
+        container = if (focused) colors.primary else if (selected) colors.primaryContainer else LauncherTheme.neutral.background.copy(alpha = 0f),
         content = ink,
         interactionSource = interaction,
-        modifier = modifier.semantics { this.selected = selected }.width(430.dp).height(92.dp),
+        modifier = modifier.semantics { this.selected = selected }.width(NavItemTokens.Width).height(NavItemTokens.Height),
     ) {
         Row(
-            Modifier.fillMaxSize().padding(start = 18.dp, end = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            Modifier.fillMaxSize().padding(start = NavItemTokens.PaddingStart, end = NavItemTokens.PaddingEnd),
+            horizontalArrangement = Arrangement.spacedBy(NavItemTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ShapeBadge(icon, label, Modifier.size(58.dp), tones)
+            ShapeBadge(icon, label, Modifier.size(NavItemTokens.BadgeSize), scheme)
             // A long name, as Device settings is in some languages, takes two lines.
             Text(
                 label,
-                style = LauncherType.Row.copy(lineHeight = 33.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = NavItemTokens.LabelLineHeight),
                 color = ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            if (dot) Box(Modifier.offset(x = (-6).dp).size(12.dp).background(ink, CircleShape).testTag(DOT_TAG))
+            if (dot) {
+                val dot = Modifier.offset(x = NavItemTokens.DotGap - NavItemTokens.Gap).size(NavItemTokens.DotSize)
+                Box(dot.background(ink, CircleShape).testTag(DOT_TAG))
+            }
         }
     }
 }

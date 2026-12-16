@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,14 +21,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.components.BlockAdd
 import io.github.andrianleah.lanternfish.designsystem.components.BlockCard
 import io.github.andrianleah.lanternfish.designsystem.components.Clock
@@ -163,9 +162,10 @@ private fun BlocksHome(
 ) {
     Box(Modifier.fillMaxSize()) {
         val frame = entrance?.frame() ?: Modifier
-        Clock(time, date, frame.padding(start = HomeMargin, top = 70.dp))
-        HomeToolbar(state, actions.allApps, actions.settings, frame.align(Alignment.TopEnd).padding(top = 84.dp, end = HomeMargin), updateAvailable)
-        if (shown.isEmpty()) HomeHint(R.string.home_empty_hint, top = 500.dp)
+        Clock(time, date, frame.padding(start = HomeMargin, top = HomeScreenTokens.ClockTop))
+        val toolbar = frame.align(Alignment.TopEnd).padding(top = HomeScreenTokens.ToolbarTop, end = HomeMargin)
+        HomeToolbar(state, actions.allApps, actions.settings, toolbar, updateAvailable)
+        if (shown.isEmpty()) HomeHint(R.string.home_empty_hint, top = HomeScreenTokens.EmptyHintTop)
         val text = rememberLocalizedText()
         HomeRow(
             state = state,
@@ -179,7 +179,7 @@ private fun BlocksHome(
                 name = card.label,
                 lastUsed = card.lastUsed?.let { used -> text.lastUsed(used, h24).replaceFirstChar { it.titlecase(text.locale) } },
                 icon = card.icon,
-                tones = card.tones,
+                scheme = card.tones,
                 open = state.open == key,
                 moving = state.move?.packageName == key,
                 onClick = { actions.launch(key) },
@@ -188,7 +188,7 @@ private fun BlocksHome(
                 modifier = modifier,
             )
         }
-        if (state.move != null) HomeHint(R.string.home_move_hint, top = 1010.dp)
+        if (state.move != null) HomeHint(R.string.home_move_hint, top = HomeScreenTokens.MoveHintTop)
     }
 }
 
@@ -197,8 +197,8 @@ private fun BlocksHome(
 internal fun HomeHint(text: Int, top: Dp, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(text),
-        style = LauncherType.Secondary.overBackground(),
-        color = LauncherColors.ContentToolbar,
-        modifier = modifier.padding(start = HomeMargin + 8.dp, top = top).widthIn(max = 1400.dp),
+        style = MaterialTheme.typography.bodySmall.overBackground(),
+        color = ComponentColors.ToolbarIcon,
+        modifier = modifier.padding(start = HomeMargin + HomeScreenTokens.HintIndent, top = top).widthIn(max = HomeScreenTokens.HintMaxWidth),
     )
 }

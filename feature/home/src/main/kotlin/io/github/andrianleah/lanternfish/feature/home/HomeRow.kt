@@ -25,9 +25,9 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import io.github.andrianleah.lanternfish.designsystem.components.BlockAddOpenWidth
 import io.github.andrianleah.lanternfish.designsystem.components.BlockClosedWidth
 import io.github.andrianleah.lanternfish.designsystem.components.BlockHeight
@@ -37,13 +37,13 @@ import io.github.andrianleah.lanternfish.designsystem.components.DockHeight
 import io.github.andrianleah.lanternfish.designsystem.components.DockOpenWidth
 
 /** The home's own margin: closer to the edge than the other screens', as its tiles are large. */
-internal val HomeMargin = 96.dp
+internal val HomeMargin = LayoutTokens.MarginHorizontal
 
 /** Where a row of the home is, and its items' widths: closed, open, and the Add item's when open. */
 internal class RowLook(val top: Dp, val height: Dp, val closed: Dp, val open: Dp, val addOpen: Dp, val gap: Dp) {
     companion object {
-        val Blocks = RowLook(584.dp, BlockHeight, BlockClosedWidth, BlockOpenWidth, BlockAddOpenWidth, 14.dp)
-        val Dock = RowLook(852.dp, DockHeight, DockClosedWidth, DockOpenWidth, DockOpenWidth, 16.dp)
+        val Blocks = RowLook(HomeScreenTokens.BlocksTop, BlockHeight, BlockClosedWidth, BlockOpenWidth, BlockAddOpenWidth, HomeScreenTokens.BlocksGap)
+        val Dock = RowLook(HomeScreenTokens.DockTop, DockHeight, DockClosedWidth, DockOpenWidth, DockOpenWidth, HomeScreenTokens.DockGap)
     }
 }
 

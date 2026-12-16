@@ -1,8 +1,9 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,22 +22,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.screensaver.BurnInGuard
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
-import io.github.andrianleah.lanternfish.designsystem.color
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Ember = Hue(0.045f, 0.0779f)
-private val Line = Ember.color(0.24f, 0.8f)
-private val Digits = Ember.color(0.5f)
-private val Date = Ember.color(0.4f, 0.8f)
-
 internal val NightShapes = intArrayOf(3, 6, 1, 2, 5, 8)
-private const val STROKE = 16f
 
 /**
  * The clock on its own, for the night and for when there are no photos: warm and dim on black, as a large light in a dark
@@ -61,41 +53,38 @@ internal fun NightClock(time: ZonedDateTime, words: SaverWords, now: () -> Zoned
     val y = remember { Animatable(dy.toFloat()) }
     LaunchedEffect(minute) {
         launch { shape.become(kind) }
-        launch { x.animateTo(dx.toFloat(), tween(DRIFT_MS)) }
-        y.animateTo(dy.toFloat(), tween(DRIFT_MS))
+        launch { x.animateTo(dx.toFloat(), NightClockTokens.Drift) }
+        y.animateTo(dy.toFloat(), NightClockTokens.Drift)
     }
     Box(
         Modifier.fillMaxSize().testTag(ScreensaverTags.CLOCK).drawBehind {
             val centre = center + Offset(x.value.dp.toPx(), y.value.dp.toPx())
             with(shape) {
-                drawOutline(centre, NIGHT_RING.dp.toPx(), -QUARTER, Line, STROKE.dp.toPx())
-                drawOutline(centre, NIGHT_RING.dp.toPx(), -QUARTER, Digits, STROKE.dp.toPx(), part = (second + 1) / 60f)
+                val ring = NightClockTokens.Ring.toPx()
+                val stroke = NightClockTokens.Stroke.toPx()
+                drawOutline(centre, ring, -QUARTER, NightClockTokens.Line, stroke)
+                drawOutline(centre, ring, -QUARTER, NightClockTokens.Digits, stroke, part = (second + 1) / 60f)
             }
         },
     ) {
-        val middle = LauncherType.NightDigits.copy(textAlign = TextAlign.Center)
+        val middle = HeroType.NightDigits.copy(textAlign = TextAlign.Center)
         BasicText(
             words.time,
-            Modifier.fillMaxWidth().offset { IntOffset(x.value.dp.roundToPx(), (420f + y.value).dp.roundToPx()) }.byDigits(NIGHT_DIGITS.dp),
+            Modifier.fillMaxWidth().offset { IntOffset(x.value.dp.roundToPx(), (NightClockTokens.DigitsTop + y.value.dp).roundToPx()) }
+                .byDigits(HeroType.NightDigits.fontSize.value.dp),
             style = middle,
             maxLines = 1,
-            color = { Digits },
+            color = { NightClockTokens.Digits },
         )
         BasicText(
             words.date,
-            Modifier.fillMaxWidth().offset { IntOffset(x.value.dp.roundToPx(), (648f + y.value).dp.roundToPx()) },
-            style = LauncherType.SaverDate.copy(textAlign = TextAlign.Center),
+            Modifier.fillMaxWidth().offset { IntOffset(x.value.dp.roundToPx(), (NightClockTokens.DateTop + y.value.dp).roundToPx()) },
+            style = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.Center),
             maxLines = 1,
-            color = { Date },
+            color = { NightClockTokens.Date },
         )
     }
 }
-
-private const val DRIFT_MS = 4_000
-
-/** How large the shape is, and the digits in it: each of its shapes has room for any time. */
-internal const val NIGHT_RING = 470f
-internal const val NIGHT_DIGITS = 250f
 
 /** A quarter of a turn: the seconds start at the top. */
 private const val QUARTER = 1.5707964f

@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.core.text.ClockText
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.components.ShapeTable
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,11 +46,12 @@ class ClockRoomTest {
 
     @Test
     fun theOpeningClockFitsItsShape() {
-        val half = widest(LauncherType.Digits, BADGE_DIGITS) / 2
-        val tall = BADGE_DIGITS * LauncherType.DIGIT_HEIGHT / 2
+        val digits = OpeningSaverTokens.BadgeDigits.value
+        val half = widest(HeroType.Digits, digits) / 2
+        val tall = digits * HeroType.DIGIT_HEIGHT / 2
         for (kind in OpeningShapes) {
             for (step in 0 until 360 step 3) {
-                val room = room(kind, BADGE, Math.toRadians(step.toDouble()), -tall, tall)
+                val room = room(kind, OpeningSaverTokens.Badge.value, Math.toRadians(step.toDouble()), -tall, tall)
                 assertTrue("shape $kind at $step: $half in $room", room - half >= 4f)
             }
         }
@@ -58,9 +59,11 @@ class ClockRoomTest {
 
     @Test
     fun theNightClockFitsItsShape() {
-        val half = widest(LauncherType.NightDigits, NIGHT_DIGITS) / 2
+        val digits = HeroType.NightDigits.fontSize.value
+        val half = widest(HeroType.NightDigits, digits) / 2
+        val top = NightClockTokens.DigitsTop.value - 540f
         for (kind in NightShapes) {
-            val room = room(kind, NIGHT_RING, -PI / 2, 420f - 540f, 420f - 540f + NIGHT_DIGITS * LauncherType.DIGIT_HEIGHT)
+            val room = room(kind, NightClockTokens.Ring.value, -PI / 2, top, top + digits * HeroType.DIGIT_HEIGHT)
             assertTrue("shape $kind: $half in $room", room - half >= 20f)
         }
     }

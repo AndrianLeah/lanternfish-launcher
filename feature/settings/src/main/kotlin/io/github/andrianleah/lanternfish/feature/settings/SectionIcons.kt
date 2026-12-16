@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
 import io.github.andrianleah.lanternfish.designsystem.components.SegmentRow
@@ -18,10 +19,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.components.IconPreview
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
@@ -49,10 +48,10 @@ internal fun SectionIcons(
     ) {
         Row(
             Modifier
-                .size(SettingRowWidth, 132.dp)
-                .background(LauncherColors.Tile, RoundedCornerShape(44.dp))
-                .padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(28.dp),
+                .size(SettingRowWidth, IconStripTokens.Height)
+                .background(LauncherTheme.neutral.surfaceContainer, RoundedCornerShape(IconStripTokens.Corner))
+                .padding(IconStripTokens.Padding),
+            horizontalArrangement = Arrangement.spacedBy(IconStripTokens.Gap),
         ) {
             iconPreview.forEach { IconPreview(it) }
         }

@@ -1,14 +1,13 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -22,9 +21,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
@@ -32,8 +31,6 @@ import kotlinx.coroutines.launch
 
 /** The shapes the photos come in, one after the other: numbers of the app icons' shapes. */
 private val WindowShapes = intArrayOf(3, 6, 1, 8, 5, 11, 4)
-
-private const val DIGITS = 430f
 
 /**
  * Each photo inside a shape that fills the height of the screen, beside the time in digits as large; everything else is
@@ -53,30 +50,43 @@ internal fun WindowSaver(show: Show, words: SaverWords) {
     val fills = rememberFills(photo, show.index)
     LaunchedEffect(show.index) {
         launch { shape.become(WindowShapes[show.index % WindowShapes.size]) }
-        launch { side.animateTo(if (right) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 40f)) }
+        launch { side.animateTo(if (right) 1f else 0f, WindowSaverTokens.Crossing) }
         if (show.index == 0) return@LaunchedEffect
-        launch { turned.animateTo(turned.value + 1.4f, spring(dampingRatio = 0.7f, stiffness = 60f)) }
-        swell.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 70f), initialVelocity = -2.9f)
+        launch { turned.animateTo(turned.value + 1.4f, WindowSaverTokens.Turn) }
+        swell.animateTo(1f, WindowSaverTokens.Swell, initialVelocity = -2.9f)
     }
     Box(
         Modifier.fillMaxSize().drawBehind {
-            val centre = Offset((650f + 620f * side.value).dp.toPx(), size.height / 2)
-            val radius = 520.dp.toPx() * swell.value
+            val centre = Offset((WindowSaverTokens.ShapeLeft + WindowSaverTokens.ShapeTravel * side.value).toPx(), size.height / 2)
+            val radius = WindowSaverTokens.ShapeRadius.toPx() * swell.value
             val angle = turn() + turned.value
             drawRect(colours.night.value)
             with(shape) { drawShape(centre, radius * 1.3f, -0.7f * angle, colours.nightShape.value) }
-            val box = Rect(centre - Offset(820.dp.toPx(), 560.dp.toPx()), Size(1640.dp.toPx(), 1120.dp.toPx()))
+            val half = Offset(WindowSaverTokens.FrameHalfWidth.toPx(), WindowSaverTokens.FrameHalfHeight.toPx())
+            val box = Rect(centre - half, Size(half.x * 2, half.y * 2))
             fills.draw { fill, alpha -> with(shape) { drawShape(centre, radius, angle, fill.shader(box), alpha) } }
         },
     ) {
         // From the left to the right of the shape, as it goes the other way.
         @Composable
-        fun Modifier.beside(top: Float, inset: Float = 0f) = offset { IntOffset((1290f - 1178f * side.value + inset).dp.roundToPx(), top.dp.roundToPx()) }
-        val digits = LauncherType.Digits.copy(fontSize = DIGITS.sp)
-        BasicText(words.hour, Modifier.beside(186f).byDigits(DIGITS.dp), style = digits, maxLines = 1, softWrap = false, color = { colours.title.value })
-        BasicText(words.minute, Modifier.beside(186f + DIGITS * 0.76f).byDigits(DIGITS.dp), style = digits, maxLines = 1, softWrap = false, color = { colours.solidShape.value })
-        BasicText(words.date, Modifier.beside(862f, 10f), style = LauncherType.SaverDate, maxLines = 1, softWrap = false, color = { colours.onLabel.value })
-        words.taken(photo)?.let { Chip(it, colours.label.value, colours.onLabel.value, Modifier.beside(932f, 10f)) }
+        fun Modifier.beside(top: Dp, inset: Dp = 0.dp) = offset {
+            IntOffset((WindowSaverTokens.WordsRight - WindowSaverTokens.WordsTravel * side.value + inset).roundToPx(), top.roundToPx())
+        }
+        val digits = HeroType.Digits.copy(fontSize = WindowSaverTokens.Digits)
+        val size = WindowSaverTokens.Digits.value.dp
+        BasicText(words.hour, Modifier.beside(WindowSaverTokens.HourTop).byDigits(size), style = digits, maxLines = 1, softWrap = false, color = { colours.title.value })
+        BasicText(words.minute, Modifier.beside(WindowSaverTokens.MinuteTop).byDigits(size), style = digits, maxLines = 1, softWrap = false, color = { colours.solidShape.value })
+        BasicText(
+            words.date,
+            Modifier.beside(WindowSaverTokens.DateTop, WindowSaverTokens.WordsInset),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            softWrap = false,
+            color = { colours.onLabel.value },
+        )
+        words.taken(photo)?.let {
+            Chip(it, colours.label.value, colours.onLabel.value, Modifier.beside(WindowSaverTokens.ChipTop, WindowSaverTokens.WordsInset))
+        }
     }
 }
 
@@ -94,7 +104,7 @@ internal class Fills(first: ImageBitmap) {
         fade.snapTo(0f)
         last = now
         now = PhotoFill(to)
-        fade.animateTo(1f, tween(FADE_MS, easing = LinearEasing))
+        fade.animateTo(1f, WindowSaverTokens.PhotoFade)
         // The photo that went is let go: it is several megabytes.
         last = null
     }
@@ -103,10 +113,6 @@ internal class Fills(first: ImageBitmap) {
         val arrived = fade.value
         last?.let { one(it, 1f) }
         one(now, if (last == null) 1f else arrived)
-    }
-
-    companion object {
-        const val FADE_MS = 900
     }
 }
 

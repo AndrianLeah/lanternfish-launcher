@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.andrianleah.lanternfish.core.color.BackgroundTint
 import io.github.andrianleah.lanternfish.core.settings.Background
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
 /** Test tags of the background layer. */
 internal object BackgroundTags {
@@ -42,7 +42,7 @@ fun BackgroundLayer(
             factory = { BackgroundView(it, kind) },
             modifier = modifier
                 .fillMaxSize()
-                .then(if (running) Modifier else Modifier.background(LauncherColors.Background))
+                .then(if (running) Modifier else Modifier.background(LauncherTheme.neutral.background))
                 .testTag(BackgroundTags.VIEW),
             update = { view ->
                 view.renderer.setTint(tint)

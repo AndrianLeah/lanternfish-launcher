@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,16 +36,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 import io.github.andrianleah.lanternfish.core.ui.LongPressOkGate
 import io.github.andrianleah.lanternfish.core.ui.MenuOverlay
-import io.github.andrianleah.lanternfish.designsystem.Dimens
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import io.github.andrianleah.lanternfish.designsystem.components.GridTile
 import kotlinx.coroutines.flow.first
 import kotlin.math.min
@@ -61,11 +60,11 @@ internal object AppsTags {
 }
 
 private const val COLUMNS = 8
-private val Margin = 96.dp
-private val TileWidth = 204.dp
-private val MenuOffsetX = 24.dp
-private val MenuOffsetY = 40.dp
-private val MenuRightLimit = 1800.dp
+private val Margin = LayoutTokens.MarginHorizontal
+private val TileWidth = AppGridTokens.TileWidth
+private val MenuOffsetX = AppGridTokens.MenuOffsetX
+private val MenuOffsetY = AppGridTokens.MenuOffsetY
+private val MenuRightLimit = AppGridTokens.MenuRightLimit
 private val OkKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /** Which tile has focus, and which one last had it; plain fields, as nothing draws from them. */
@@ -156,28 +155,28 @@ internal fun AppGrid(
     ) {
         Text(
             title,
-            style = LauncherType.SettingsTitle,
-            color = LauncherColors.ContentPrimary,
-            modifier = Modifier.padding(start = Margin, top = 84.dp),
+            style = MaterialTheme.typography.displayMediumEmphasized,
+            color = LauncherTheme.neutral.onSurface,
+            modifier = Modifier.padding(start = Margin, top = AppGridTokens.Top),
         )
         Text(
             subtitle,
-            style = LauncherType.Secondary,
-            color = LauncherColors.ContentSecondary,
-            modifier = Modifier.padding(start = Margin + 4.dp, top = 190.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = LauncherTheme.neutral.onSurfaceVariant,
+            modifier = Modifier.padding(start = Margin + AppGridTokens.SubtitleIndent, top = AppGridTokens.SubtitleTop),
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(COLUMNS),
             state = gridState,
             modifier = Modifier
-                .padding(start = Margin, top = 256.dp)
-                .width(TileWidth * COLUMNS + Dimens.Gap * (COLUMNS - 1))
+                .padding(start = Margin, top = AppGridTokens.GridTop)
+                .width(TileWidth * COLUMNS + AppGridTokens.Gap * (COLUMNS - 1))
                 .fillMaxHeight()
                 .focusProperties { onExit = { if (menuFor != null && requestedFocusDirection in DpadDirections) cancelFocusChange() } }
                 .focusGroup(),
-            contentPadding = PaddingValues(bottom = 40.dp),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+            contentPadding = PaddingValues(bottom = AppGridTokens.GridBottom),
+            horizontalArrangement = Arrangement.spacedBy(AppGridTokens.Gap),
+            verticalArrangement = Arrangement.spacedBy(AppGridTokens.Gap),
         ) {
             items(items, key = { it.packageName }) { item ->
                 val key = item.packageName

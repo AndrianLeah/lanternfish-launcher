@@ -4,7 +4,6 @@ import android.graphics.Shader
 import android.graphics.Paint
 import android.graphics.Canvas
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +57,7 @@ class LiveShape(index: Int) {
         to = outline(next)
         index = next
         progress.snapTo(0f)
-        progress.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 120f))
+        progress.animateTo(1f, AppShapeTokens.Morph)
     }
 
     private fun now(): FloatArray {
@@ -81,7 +80,7 @@ class LiveShape(index: Int) {
     fun DrawScope.drawShape(centre: Offset, radius: Float, turned: Float, fill: Shader, alpha: Float = 1f) {
         if (radius < 1f) return
         mesh.fill(place(centre, radius, turned), centre.x, centre.y, pixel = 1f)
-        drawMesh(Color.White.copy(alpha = alpha.coerceIn(0f, 1f)), fill)
+        drawMesh(AppShapeTokens.Untinted.copy(alpha = alpha.coerceIn(0f, 1f)), fill)
     }
 
     /** Draws its outline with a line [width] wide and round at its ends, [part] of the way around. */

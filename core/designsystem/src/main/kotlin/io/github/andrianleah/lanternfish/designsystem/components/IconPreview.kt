@@ -7,15 +7,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
 @Composable
 fun IconPreview(icon: IconSource, modifier: Modifier = Modifier) {
+    val disc = LauncherTheme.neutral.surfaceContainerHighest
     Box(
-        modifier.size(92.dp).background(LauncherColors.TileShape, CircleShape),
+        modifier.size(IconPreviewTokens.Size).background(disc, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        AppIcon(icon, 46.dp, LauncherColors.ContentIcon, LauncherColors.TileShape)
+        AppIcon(icon, IconPreviewTokens.IconSize, ComponentColors.TileIcon, disc)
     }
 }

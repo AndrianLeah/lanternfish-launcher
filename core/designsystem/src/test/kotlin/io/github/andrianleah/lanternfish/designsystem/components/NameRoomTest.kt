@@ -26,10 +26,10 @@ class NameRoomTest {
 
     @Test
     fun onABlock() {
-        val right = BlockShape.NameStart.px + BlockShape.NameWidth.px
+        val right = BlockCardTokens.NameStart.px + BlockCardTokens.NameWidth.px
         assertTrue("$right", right >= 260f)
-        val shape = ShapeSpot(androidx.compose.ui.geometry.Offset(BlockOpenWidth.px - BlockShape.FromRight.px, BlockHeight.px / 2), BlockShape.Radius.px)
-        assertClear("block", Rect(BlockShape.NameStart.px, 0f, right, BlockHeight.px), shape)
+        val shape = ShapeSpot(androidx.compose.ui.geometry.Offset(BlockOpenWidth.px - BlockCardTokens.ShapeFromRight.px, BlockHeight.px / 2), BlockCardTokens.OpenShapeRadius.px)
+        assertClear("block", Rect(BlockCardTokens.NameStart.px, 0f, right, BlockHeight.px), shape)
     }
 
     /** In every size a tile takes: at rest beside a focused one, focused, and the tall one of a home with one app. */
@@ -37,14 +37,14 @@ class NameRoomTest {
     fun onEveryTileOfTheBoard() {
         for (width in listOf(500f, 510f, 560f, 620f, 675f)) {
             for (height in listOf(510f, 560f, 624f, 640f, 912f)) {
-                val top = height - TileName.Bottom.px - TileName.LargeHeight.px
-                val name = Rect(TileName.Start.px, top, TileName.Start.px + TileName.LargeWidth.px, height - TileName.Bottom.px)
+                val top = height - BoardTileTokens.NameBottom.px - BoardTileTokens.LargeNameHeight.px
+                val name = Rect(BoardTileTokens.NameStart.px, top, BoardTileTokens.NameStart.px + BoardTileTokens.LargeNameWidth.px, height - BoardTileTokens.NameBottom.px)
                 for (focused in listOf(false, true)) {
                     assertClear("large $width x $height $focused", name, ShapeSpot.of(TileSize.LARGE, Size(width, height), focused, 1f))
                 }
             }
             for (height in listOf(249f, 293f, 381f)) {
-                val name = Rect(TileName.Start.px, 0f, TileName.Start.px + TileName.WideWidth.px, height)
+                val name = Rect(BoardTileTokens.NameStart.px, 0f, BoardTileTokens.NameStart.px + BoardTileTokens.WideNameWidth.px, height)
                 val rest = ShapeSpot.of(TileSize.WIDE, Size(width, height), focused = false, 1f)
                 assertClear("wide $width x $height", name, rest)
             }
@@ -55,6 +55,6 @@ class NameRoomTest {
             assertTrue("$focused", shape.centre.x - shape.radius >= 0f && shape.centre.y - shape.radius >= 0f)
         }
         // A focused wide tile has two wide columns and a tall row.
-        assertClear("wide, focused", Rect(TileName.Start.px, 0f, TileName.Start.px + TileName.WideWidth.px, 381f), ShapeSpot.of(TileSize.WIDE, Size(675f, 381f), focused = true, 1f))
+        assertClear("wide, focused", Rect(BoardTileTokens.NameStart.px, 0f, BoardTileTokens.NameStart.px + BoardTileTokens.WideNameWidth.px, 381f), ShapeSpot.of(TileSize.WIDE, Size(675f, 381f), focused = true, 1f))
     }
 }

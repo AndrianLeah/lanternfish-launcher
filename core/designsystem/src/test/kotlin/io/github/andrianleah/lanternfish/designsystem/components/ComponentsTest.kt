@@ -7,6 +7,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.sp
@@ -16,8 +17,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
+import io.github.andrianleah.lanternfish.designsystem.AppTheme
+import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import android.content.Context
@@ -63,7 +66,7 @@ class ComponentsTest {
         name = name,
         lastUsed = "Yesterday",
         icon = IconSource.Letter("A"),
-        tones = AppTones.Grey,
+        scheme = AppColorScheme.Grey,
         open = open,
         moving = false,
         onClick = {},
@@ -103,12 +106,54 @@ class ComponentsTest {
         return found.single()
     }
 
+    /** Whether a text shows whole: no line of it ends in an ellipsis. */
+    private fun TextLayoutResult.whole() = (0 until lineCount).none(::isLineEllipsized)
+
+    /**
+     * An app's name in All apps keeps the two lines it needs, and a name a little narrower than the tile stays on one:
+     * neither ends in an ellipsis.
+     */
+    @Test
+    fun gridTileNamesShowWhole() {
+        rule.setContent {
+            LauncherTheme {
+                Row {
+                    GridTile("Lanternfish Icon Pack", IconSource.Letter("L"), {}, {})
+                    GridTile("Google Play Store", IconSource.Letter("G"), {}, {})
+                }
+            }
+        }
+        val twoLines = fitted("Lanternfish Icon Pack")
+        assertEquals(2, twoLines.lineCount)
+        assertTrue(twoLines.whole())
+        val oneLine = fitted("Google Play Store")
+        assertEquals(1, oneLine.lineCount)
+        assertTrue(oneLine.whole())
+    }
+
+    /** A name too long for the app menu's header ends in an ellipsis, rather than losing words without a sign. */
+    @Test
+    fun appMenuTitleEndsInAnEllipsisWhenLong() {
+        val name = "Lanternfish Launcher Companion for Every Television"
+        rule.setContent { LauncherTheme { AppMenu(name, IconSource.Letter("L")) {} } }
+        assertTrue(fitted(name).isLineEllipsized(0))
+    }
+
+    /** A row drawn in an app's colours keeps the launcher's own white for its label: only the app's roles change. */
+    @Test
+    fun settingRowLabelStaysNeutral() {
+        rule.setContent {
+            LauncherTheme { AppTheme(AppColorScheme.Own) { SettingRow("Clock", "24-hour", RowKind.VALUE, info()) } }
+        }
+        assertEquals(NeutralColorScheme.onSurface, fitted("Clock").layoutInput.style.color)
+    }
+
     /** A name is as large as it can be in two lines, and no word of it is broken to get there. */
     @Test
     fun aNameShrinksRatherThanBreakAWord() {
         val names = listOf("Plex", "Prime Video", "Crunchyroll Premium", "Android TV Remote Service")
         var name by mutableStateOf(names[0])
-        rule.setContent { LauncherTheme { FittingText(name, LauncherType.BlockName, 440.dp, 44.sp, { Color.White }) } }
+        rule.setContent { LauncherTheme { FittingText(name, HeroType.BlockName, 440.dp, 44.sp, { Color.White }) } }
         for (each in names) {
             name = each
             rule.waitForIdle()
@@ -116,10 +161,10 @@ class ComponentsTest {
             assertTrue(each, layout.lineCount <= 2 && !layout.hasVisualOverflow)
             for (line in 0 until layout.lineCount - 1) assertEquals("$each is broken", ' ', each[layout.getLineEnd(line) - 1])
         }
-        assertTrue(fitted(names.last()).layoutInput.style.fontSize.value < LauncherType.BlockName.fontSize.value)
+        assertTrue(fitted(names.last()).layoutInput.style.fontSize.value < HeroType.BlockName.fontSize.value)
         name = "Plex"
         rule.waitForIdle()
-        assertEquals(LauncherType.BlockName.fontSize, fitted("Plex").layoutInput.style.fontSize)
+        assertEquals(HeroType.BlockName.fontSize, fitted("Plex").layoutInput.style.fontSize)
     }
 
     @Test

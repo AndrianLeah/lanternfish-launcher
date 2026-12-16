@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
@@ -23,8 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.sp
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import kotlin.math.roundToInt
 
 /**
@@ -40,12 +39,13 @@ internal sealed interface IconArt {
 @Composable
 internal fun rememberIconArt(source: IconSource): IconArt {
     val measurer = rememberTextMeasurer()
-    return remember(source) {
+    val letter = MaterialTheme.typography.bodySmall
+    return remember(source, letter) {
         when (source) {
             is IconSource.Glyph -> GlyphArt(source.vector)
             is IconSource.Picture -> PictureArt(source.bitmap)
             is IconSource.Letter -> LetterArt(
-                measurer.measure(source.letter, LauncherType.Secondary.copy(fontWeight = FontWeight.Bold, fontSize = LETTER.sp)),
+                measurer.measure(source.letter, letter.copy(fontWeight = FontWeight.Bold, fontSize = AppIconTokens.LetterMeasure)),
             )
         }
     }
@@ -106,14 +106,11 @@ private class PictureArt(private val bitmap: ImageBitmap) : IconArt {
     }
 }
 
-/** The size the letter is measured at; it is scaled from there. */
-private const val LETTER = 100f
-
 private class LetterArt(private val letter: TextLayoutResult) : IconArt {
     override fun DrawScope.drawIcon(centre: Offset, size: Float, ink: Color, back: Color) {
         if (size <= 0f) return
         drawCircle(ink, size / 2, centre)
-        val scale = size * 0.45f / (LETTER * density)
+        val scale = size * AppIconTokens.LETTER_SHARE / (AppIconTokens.LetterMeasure.value * density)
         withTransform({ scale(scale, scale, centre) }) {
             drawText(letter, back, centre - Offset(letter.size.width / 2f, letter.size.height / 2f))
         }

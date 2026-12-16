@@ -17,13 +17,13 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.PhotoOrder
 import io.github.andrianleah.lanternfish.core.settings.PortraitMode
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** A photo ready to draw, with the [tones] of its own colour for what is around it. */
-internal class LoadedPhoto(val photo: Photo, val bitmap: ImageBitmap, val tones: AppTones) {
+internal class LoadedPhoto(val photo: Photo, val bitmap: ImageBitmap, val tones: AppColorScheme) {
     val isPortrait: Boolean get() = bitmap.height > bitmap.width
 }
 
@@ -80,7 +80,7 @@ internal class SlideSource(
             val decoded = slides[position++].photos().filter { it.uri !in failed }.mapNotNull { photo ->
                 val bitmap = decoder.decode(photo.uri)
                 if (bitmap == null) failed += photo.uri
-                bitmap?.let { LoadedPhoto(photo, it, AppTones(colourOf(it))) }
+                bitmap?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
             }
             if (decoded.isNotEmpty()) return LoadedSlide(decoded)
         }
@@ -129,7 +129,7 @@ internal class AlbumSource(
             )
             waiting -= photo
             val loaded = (beside + shown).firstOrNull { it.photo.uri == photo.uri }
-                ?: decoder.decode(photo.uri)?.let { LoadedPhoto(photo, it, AppTones(colourOf(it))) }
+                ?: decoder.decode(photo.uri)?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
                 ?: continue
             waiting += photo
             times[photo.uri] = (times[photo.uri] ?: 0) + 1

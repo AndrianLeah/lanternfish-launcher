@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,7 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 
 @Composable
 fun AppIcon(source: IconSource, size: Dp, glyphColor: Color, backColor: Color, modifier: Modifier = Modifier) {
@@ -39,7 +39,7 @@ fun AppIcon(source: IconSource, size: Dp, glyphColor: Color, backColor: Color, m
             Text(
                 text = source.letter,
                 color = backColor,
-                style = LauncherType.Secondary.copy(fontWeight = FontWeight.Bold, fontSize = (size.value * 0.45f).sp),
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, fontSize = (size.value * AppIconTokens.LETTER_SHARE).sp),
             )
         }
     }

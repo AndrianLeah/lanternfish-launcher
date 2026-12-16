@@ -1,6 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.core.color.Hue
 import androidx.lifecycle.ViewModel
@@ -130,7 +130,7 @@ class HomeViewModel internal constructor(
                 packageName = app.packageName,
                 label = app.label,
                 icon = home.icons.getValue(app.packageName),
-                tones = brand?.let { AppTones(Hue.of(it)) } ?: AppTones.Grey,
+                tones = brand?.let { AppColorScheme(Hue.of(it)) } ?: AppColorScheme.Grey,
                 brand = brand,
                 lastUsed = used[app.packageName]
                     ?.takeIf { s.showLastUsed }

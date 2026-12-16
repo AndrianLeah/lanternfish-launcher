@@ -9,7 +9,7 @@ import androidx.compose.runtime.key
 import io.github.andrianleah.lanternfish.core.text.LastUsed
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
@@ -64,7 +64,7 @@ class HomeScreenTest {
     private var shellBacks = 0
 
     private fun card(pkg: String, label: String) =
-        HomeCard(pkg, label, IconSource.Letter(label.take(1)), AppTones.Grey, brand = null, lastUsed = null)
+        HomeCard(pkg, label, IconSource.Letter(label.take(1)), AppColorScheme.Grey, brand = null, lastUsed = null)
 
     private val four = listOf(
         card("app.a", "Alfa"),

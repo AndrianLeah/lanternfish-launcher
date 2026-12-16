@@ -16,7 +16,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.text.LastUsed
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import java.time.LocalTime
@@ -46,7 +46,7 @@ class HomeLanguagesFitTest(private val language: String) {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val apps = listOf("Plex", "Prime Video", "Crunchyroll", "Android TV Remote Service").mapIndexed { i, name ->
-        HomeCard("app.$i", name, IconSource.Letter(name.take(1)), AppTones.Grey, null, LastUsed.Yesterday(LocalTime.of(21, 40)))
+        HomeCard("app.$i", name, IconSource.Letter(name.take(1)), AppColorScheme.Grey, null, LastUsed.Yesterday(LocalTime.of(21, 40)))
     }
     private val idle = HomeActions({}, {}, {}, {}, { _, _ -> }, {}, {}, { _, _ -> })
     private var scene by mutableStateOf(Scene(HomeStyle.STAGE, HomeFocus.First, apps))

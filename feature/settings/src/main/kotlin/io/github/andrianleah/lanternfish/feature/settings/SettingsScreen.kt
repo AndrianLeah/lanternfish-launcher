@@ -2,14 +2,17 @@ package io.github.andrianleah.lanternfish.feature.settings
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.AppTheme
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
 import io.github.andrianleah.lanternfish.designsystem.components.NavItem
-import io.github.andrianleah.lanternfish.designsystem.components.LocalTones
+import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.color
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
-import io.github.andrianleah.lanternfish.core.color.Hue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -52,7 +55,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
@@ -61,8 +63,6 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 import io.github.andrianleah.lanternfish.core.ui.wrapVertically
 import io.github.andrianleah.lanternfish.core.update.UpdateState
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
@@ -125,15 +125,13 @@ internal typealias SheetContent = @Composable (close: () -> Unit) -> Unit
 internal typealias OpenSheet = (origin: FocusRequester, content: SheetContent) -> Unit
 
 /** The space between a panel's groups of rows. */
-internal val PanelGap = 18.dp
+internal val PanelGap = SettingsScreenTokens.PanelGap
 
 /**
  * Where the rows begin, and what stays free above and under the focused one as a long section scrolls: above, as much as
  * the first row has at the top, with the section's name and description, so that the way back to it goes all the way.
  */
-private val PanelTop = 84.dp
-private val RoomAbove = 340.dp
-private val RoomUnder = 110.dp
+private val PanelTop = SettingsScreenTokens.Top
 
 /**
  * What a section filled in from outside the screen gets: the target of →, the last row, for ↑ from the first, and the
@@ -147,17 +145,17 @@ class SectionScope internal constructor(
 
 private class OpenedSheet(val origin: FocusRequester, val content: SheetContent)
 
-private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int, val tones: AppTones)
+private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int, val tones: AppColorScheme)
 
 private val SidebarSections = listOf(
-    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home, AppTones.Own),
-    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, AppTones(Hue(-0.1126f, 0.065f))),
-    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, AppTones(Hue(0.0181f, 0.1287f))),
-    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, AppTones(Hue(-0.0727f, -0.1078f))),
-    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, AppTones(Hue(0.1158f, 0.059f))),
+    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home, AppColorScheme.Own),
+    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, SettingsScreenTokens.Background),
+    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, SettingsScreenTokens.Icons),
+    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, SettingsScreenTokens.Screensaver),
+    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, SettingsScreenTokens.About),
 )
 
-internal val SettingsSection.tones: AppTones get() = SidebarSections.first { it.section == this }.tones
+internal val SettingsSection.tones: AppColorScheme get() = SidebarSections.first { it.section == this }.tones
 
 /**
  * Where focus is: in the panel (for Back), and on which section's sidebar item (so that a section
@@ -276,19 +274,19 @@ fun SettingsScreen(
         if (area.inPanel) sidebar.getValue(section).requestFocus() else onBack()
     }
 
-    CompositionLocalProvider(LocalTones provides section.tones) {
+    AppTheme(section.tones) {
     Box(Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.settings_title),
-            style = LauncherType.SettingsTitle,
-            color = LauncherColors.ContentPrimary,
-            modifier = Modifier.padding(start = 96.dp, top = PanelTop),
+            style = MaterialTheme.typography.displayMediumEmphasized,
+            color = LauncherTheme.neutral.onSurface,
+            modifier = Modifier.padding(start = LayoutTokens.MarginHorizontal, top = PanelTop),
         )
 
         Column(
             Modifier
-                .padding(start = 96.dp, top = 214.dp)
-                .width(430.dp)
+                .padding(start = LayoutTokens.MarginHorizontal, top = SettingsScreenTokens.SidebarTop)
+                .width(SettingsScreenTokens.SidebarWidth)
                 .screenGroup(
                     enter = { sidebar.getValue(section).requestFocus() },
                     exitsTo = FocusDirection.Right,
@@ -297,13 +295,13 @@ fun SettingsScreen(
                         else sidebar.getValue(entries.first().section).requestFocus()
                     },
                 ),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(SettingsScreenTokens.SidebarGap),
         ) {
             entries.forEach { entry ->
                 NavItem(
                     icon = ImageVector.vectorResource(entry.icon),
                     label = stringResource(entry.label),
-                    tones = entry.tones,
+                    scheme = entry.tones,
                     selected = entry.section == section,
                     dot = entry.section == SettingsSection.ABOUT && state.update.release != null,
                     onClick = { firstRow.requestFocus() },
@@ -326,7 +324,7 @@ fun SettingsScreen(
             NavItem(
                 icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
                 label = stringResource(R.string.settings_device_settings),
-                tones = AppTones.Grey,
+                scheme = AppColorScheme.Grey,
                 onClick = onDeviceSettings,
                 modifier = Modifier.focusRequester(deviceSettings).testTag(SettingsTags.DEVICE_SETTINGS),
             )
@@ -334,11 +332,11 @@ fun SettingsScreen(
 
         val scroll = remember(section) { ScrollState(0) }
         val density = LocalDensity.current
-        val room = remember(density) { with(density) { Room(RoomAbove.toPx(), RoomUnder.toPx()) } }
+        val room = remember(density) { with(density) { Room(SettingsScreenTokens.RoomAbove.toPx(), SettingsScreenTokens.RoomUnder.toPx()) } }
         CompositionLocalProvider(LocalBringIntoViewSpec provides room) {
         Box(
             Modifier
-                .padding(start = 610.dp)
+                .padding(start = SettingsScreenTokens.PanelStart)
                 .width(SettingRowWidth)
                 .fillMaxHeight()
                 .screenGroup(
@@ -359,7 +357,7 @@ fun SettingsScreen(
                     },
                 )
                 .verticalScroll(scroll)
-                .padding(top = PanelTop, bottom = 84.dp),
+                .padding(top = PanelTop, bottom = SettingsScreenTokens.PanelBottom),
         ) {
             when (section) {
                 SettingsSection.HOME ->
@@ -428,12 +426,12 @@ internal fun SettingsPanel(
     Column(verticalArrangement = Arrangement.spacedBy(PanelGap)) {
         Text(
             title,
-            style = LauncherType.SettingsTitle,
-            color = (LocalTones.current ?: AppTones.Own).hue.color(0.9f, 0.5f),
+            style = MaterialTheme.typography.displayMediumEmphasized,
+            color = (LocalAppColorScheme.current ?: AppColorScheme.Own).heading,
             modifier = Modifier.testTag(SettingsTags.TITLE),
         )
         description()
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(SettingsScreenTokens.DescriptionGap))
         rows()
     }
 }
@@ -441,19 +439,19 @@ internal fun SettingsPanel(
 /** A panel's description line, under its title. */
 @Composable
 internal fun PanelDescription(text: String) {
-    Text(text, style = LauncherType.Secondary, color = LauncherColors.ContentSecondary)
+    Text(text, style = MaterialTheme.typography.bodySmall, color = LauncherTheme.neutral.onSurfaceVariant)
 }
 
 /** The line between the sections and Device settings. */
 @Composable
 private fun SidebarDivider() {
-    Box(Modifier.width(430.dp).height(21.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.width(SettingsScreenTokens.SidebarWidth).height(SettingsScreenTokens.DividerHeight), contentAlignment = Alignment.Center) {
         Box(
             Modifier
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = SettingsScreenTokens.DividerInset)
                 .fillMaxWidth()
-                .height(1.5.dp)
-                .background(LauncherColors.SurfaceShape),
+                .height(SettingsScreenTokens.DividerThickness)
+                .background(LauncherTheme.neutral.surfaceContainerHigh),
         )
     }
 }
