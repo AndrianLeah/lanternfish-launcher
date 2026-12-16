@@ -110,7 +110,7 @@ The background's GL view moves out of the Compose tree into the host's underlay:
 - The root already paints nothing over a running background (`LauncherRoot`), so the 4K layer is transparent there and the background shows through.
 - The background fills the root, and the root fills the window, so the card's centre that the home reports keeps meaning the same point.
 - Buffer sizes:
-  - The shape backgrounds (Mosaic, Badges, Rings, Shape) draw at 1920 × 1080 × the scale: 3840 × 2160 on the Shield.
+  - The shape backgrounds (Mosaic, Badges, Rings, Shape) draw at the window's pixels × the scale, which is the display's own size: 3840 × 2160 on the Shield. (Corrected in Task 8: a fixed 1920 × 1080 × the scale made the buffer twice the display on the emulator's 960 × 540 window, and would on any window not 1920 wide.)
   - Aurora, Nebula and Matrix stay at 960 × 540.
   - Every other frame is drawn, as today.
   - `BackgroundLayer` reads the scale from the host's composition local. A new scale makes a new view, as a new kind does today.

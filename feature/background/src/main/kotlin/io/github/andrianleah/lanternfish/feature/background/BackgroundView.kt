@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.opengl.GLSurfaceView
 import android.view.Choreographer
+import androidx.compose.ui.unit.IntSize
 import io.github.andrianleah.lanternfish.core.settings.Background
 
 /**
@@ -39,7 +40,9 @@ class BackgroundView(context: Context, kind: Background, scale: Float = 1f) : GL
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 0, 0, 0)
-        val size = BackgroundSize.of(kind, scale)
+        // The window's pixels, the same metrics the display scale is measured against: times the scale, the display's.
+        val window = context.resources.displayMetrics.let { IntSize(it.widthPixels, it.heightPixels) }
+        val size = BackgroundSize.of(kind, scale, window)
         holder.setFixedSize(size.width, size.height)
         // Back on the home, the shaders need no new compile.
         preserveEGLContextOnPause = true
