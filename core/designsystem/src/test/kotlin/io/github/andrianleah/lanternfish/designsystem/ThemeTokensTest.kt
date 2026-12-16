@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -89,6 +90,62 @@ class ThemeTokensTest {
         assertEquals(Color(0xFFB4B4BC), ComponentColors.TileIcon)
         assertEquals(Color(0xFFA8A8B0), ComponentColors.ToolbarIcon)
         assertEquals(Color(0xFFD2D2D8), ComponentColors.FocusShape)
+    }
+
+    /**
+     * Every colour role but the error ones and the scrim takes one of the launcher's own greys: none is left at
+     * Material's baseline, whose violet would show wherever a Material component reads it.
+     */
+    @Test
+    fun neutralSchemeLeavesNoMaterialBaseline() {
+        val baseline = darkColorScheme()
+        val roles: Map<String, (ColorScheme) -> Color> = mapOf(
+            "primary" to { it.primary },
+            "onPrimary" to { it.onPrimary },
+            "primaryContainer" to { it.primaryContainer },
+            "onPrimaryContainer" to { it.onPrimaryContainer },
+            "inversePrimary" to { it.inversePrimary },
+            "secondary" to { it.secondary },
+            "onSecondary" to { it.onSecondary },
+            "secondaryContainer" to { it.secondaryContainer },
+            "onSecondaryContainer" to { it.onSecondaryContainer },
+            "tertiary" to { it.tertiary },
+            "onTertiary" to { it.onTertiary },
+            "tertiaryContainer" to { it.tertiaryContainer },
+            "onTertiaryContainer" to { it.onTertiaryContainer },
+            "background" to { it.background },
+            "onBackground" to { it.onBackground },
+            "surface" to { it.surface },
+            "onSurface" to { it.onSurface },
+            "surfaceVariant" to { it.surfaceVariant },
+            "onSurfaceVariant" to { it.onSurfaceVariant },
+            "surfaceTint" to { it.surfaceTint },
+            "inverseSurface" to { it.inverseSurface },
+            "inverseOnSurface" to { it.inverseOnSurface },
+            "outline" to { it.outline },
+            "outlineVariant" to { it.outlineVariant },
+            "surfaceBright" to { it.surfaceBright },
+            "surfaceDim" to { it.surfaceDim },
+            "surfaceContainer" to { it.surfaceContainer },
+            "surfaceContainerHigh" to { it.surfaceContainerHigh },
+            "surfaceContainerHighest" to { it.surfaceContainerHighest },
+            "surfaceContainerLow" to { it.surfaceContainerLow },
+            "surfaceContainerLowest" to { it.surfaceContainerLowest },
+            "primaryFixed" to { it.primaryFixed },
+            "primaryFixedDim" to { it.primaryFixedDim },
+            "onPrimaryFixed" to { it.onPrimaryFixed },
+            "onPrimaryFixedVariant" to { it.onPrimaryFixedVariant },
+            "secondaryFixed" to { it.secondaryFixed },
+            "secondaryFixedDim" to { it.secondaryFixedDim },
+            "onSecondaryFixed" to { it.onSecondaryFixed },
+            "onSecondaryFixedVariant" to { it.onSecondaryFixedVariant },
+            "tertiaryFixed" to { it.tertiaryFixed },
+            "tertiaryFixedDim" to { it.tertiaryFixedDim },
+            "onTertiaryFixed" to { it.onTertiaryFixed },
+            "onTertiaryFixedVariant" to { it.onTertiaryFixedVariant },
+        )
+        val leftAtBaseline = roles.filter { (_, role) -> role(NeutralColorScheme) == role(baseline) }.keys
+        assertEquals(emptySet<String>(), leftAtBaseline)
     }
 
     @Test
