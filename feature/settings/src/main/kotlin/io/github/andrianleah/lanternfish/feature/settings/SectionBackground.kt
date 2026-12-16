@@ -33,24 +33,26 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MINUTES_A_DAY
 import io.github.andrianleah.lanternfish.core.settings.ONE_PHOTO
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
+import io.github.andrianleah.lanternfish.designsystem.components.PreviewLandscape
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
-private class BackgroundChoice(val background: Background, @StringRes val label: Int, @DrawableRes val preview: Int)
+/** A background in the picker, and its [preview] picture: none for the photo, whose preview is the launcher's own landscape, drawn. */
+internal class BackgroundChoice(val background: Background, @StringRes val label: Int, @DrawableRes val preview: Int?)
 
-private val Choices = listOf(
+internal val Choices = listOf(
     BackgroundChoice(Background.BLACK, R.string.settings_background_black, DsR.drawable.thumb_black),
     BackgroundChoice(Background.MOSAIC, R.string.settings_background_mosaic, DsR.drawable.thumb_mosaic),
     BackgroundChoice(Background.BADGES, R.string.settings_background_badges, DsR.drawable.thumb_badges),
     BackgroundChoice(Background.RINGS, R.string.settings_background_rings, DsR.drawable.thumb_rings),
     BackgroundChoice(Background.SHAPE, R.string.settings_background_shape, DsR.drawable.thumb_shape),
-    BackgroundChoice(Background.PHOTO, R.string.settings_background_photo, DsR.drawable.thumb_photo),
+    BackgroundChoice(Background.PHOTO, R.string.settings_background_photo, null),
     BackgroundChoice(Background.AURORA, R.string.settings_background_aurora, DsR.drawable.thumb_aurora),
     BackgroundChoice(Background.NEBULA, R.string.settings_background_nebula, DsR.drawable.thumb_nebula),
     BackgroundChoice(Background.MATRIX, R.string.settings_background_matrix, DsR.drawable.thumb_matrix),
 )
 
-private const val CHOICES_A_ROW = 5
+internal const val CHOICES_A_ROW = 5
 
 /**
  * Background: the backgrounds, then what the chosen one can change. Black has nothing, an animated one its intensity
@@ -90,7 +92,14 @@ internal fun SectionBackground(
                             modifier = Modifier
                                 .then(if (selected) Modifier.focusRequester(firstRow) else Modifier)
                                 .testTag(SettingsTags.background(choice.background)),
-                        ) { Image(painterResource(choice.preview), contentDescription = null, contentScale = ContentScale.Crop, modifier = it) }
+                        ) {
+                            val picture = choice.preview
+                            if (picture == null) {
+                                PreviewLandscape(it)
+                            } else {
+                                Image(painterResource(picture), contentDescription = null, contentScale = ContentScale.Crop, modifier = it)
+                            }
+                        }
                     }
                 }
             }
