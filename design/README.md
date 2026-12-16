@@ -1,7 +1,7 @@
 # Design
 
 - `lanternfish-launcher.figcraft`: the launcher's design system (FigCraft) and every screen and state of it, as the app draws them; the [design spec](../docs/superpowers/specs/2026-12-12-shield-launcher-design.md) names its frames.
-- `landing.figcraft`: the website in [`site/`](../site) as a design system, at 1440, 2560 × 1440, 1440 × 2560 and 390 wide. Its variables are the tokens at the top of `site/style-v4.css`: Material 3 Expressive's colour roles, corner scale and spacing grid at the web's size, and the text styles of its type roles; the Viewport collection holds what follows the window.
+- `landing.figcraft`: the website in [`site/`](../site) as a design system, at 1440, 2560 × 1440, 1440 × 2560 and 390 wide. Its variables are the tokens at the top of `site/style-v5.css`: Material 3 Expressive's colour roles, corner scale and spacing grid at the web's size, and the text styles of its type roles; the Viewport collection holds what follows the window.
 - Both have the pages Foundations, Components, Screens and States, and use Bricolage Grotesque and Rethink Sans: install the fonts in `core/designsystem/src/main/res/font`, or load them in FigCraft, before opening them. When the look changes, change the file before the code.
 - `social-preview.svg`: the 1280 × 640 social card, with live text in the repository's fonts. The website serves its [WebP export](../docs/images/social-preview-v3.webp).
 - `icons/`: the launcher's own interface icons (`ui_*.svg`) and its app icon (`launcher.svg`): filled, monochrome, one shape on a 24 × 24 grid, content inside 2–22. The launcher tints them.

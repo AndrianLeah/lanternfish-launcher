@@ -43,7 +43,7 @@ class ScreensaverContentTest {
     private fun landscape(id: Long) = Photo(id, "content://media/external/images/media/$id", 1920, 1080, null)
     private fun portrait(id: Long) = Photo(id, "content://media/external/images/media/$id", 1080, 1920, null)
 
-    private val decodes = PhotoDecoder { ImageBitmap(4, 4) }
+    private val decodes = PhotoDecoder { _, _ -> ImageBitmap(4, 4) }
 
     private val slideMs = LauncherSettings().photoSeconds * 1000L
 
@@ -135,7 +135,7 @@ class ScreensaverContentTest {
     @Test
     fun skipsUndecodablePhoto() {
         var calls = 0
-        val firstFails = PhotoDecoder { if (calls++ == 0) null else ImageBitmap(4, 4) }
+        val firstFails = PhotoDecoder { _, _ -> if (calls++ == 0) null else ImageBitmap(4, 4) }
         show(listOf(landscape(1), landscape(2)), decoder = firstFails)
         rule.onAllNodesWithTag(ScreensaverTags.PHOTO).assertCountEquals(1)
         rule.onNodeWithTag(ScreensaverTags.CLOCK).assertDoesNotExist()
@@ -157,7 +157,7 @@ class ScreensaverContentTest {
     @Test
     fun preloadsNextSlideAndAdvancesAfterPhotoSeconds() {
         val decoded = mutableListOf<String>()
-        show(listOf(landscape(1), landscape(2)), decoder = PhotoDecoder { decoded += it; ImageBitmap(4, 4) })
+        show(listOf(landscape(1), landscape(2)), decoder = PhotoDecoder { uri, _ -> decoded += uri; ImageBitmap(4, 4) })
         // The slide on screen and the next one, decoded ahead; nothing more.
         assertEquals(2, decoded.size)
         assertPhotos(1)
@@ -175,7 +175,7 @@ class ScreensaverContentTest {
     @Test
     fun showsClockWhenEveryPhotoFails() {
         var calls = 0
-        show(listOf(landscape(1), portrait(2), portrait(3)), decoder = PhotoDecoder { calls++; null })
+        show(listOf(landscape(1), portrait(2), portrait(3)), decoder = PhotoDecoder { _, _ -> calls++; null })
         assertClockOnly()
         assertEquals(3, calls)
     }

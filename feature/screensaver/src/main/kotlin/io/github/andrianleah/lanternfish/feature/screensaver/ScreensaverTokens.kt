@@ -25,6 +25,9 @@ internal object AlbumSaverTokens {
     /** The shape in the held tile stays this far inside it. */
     val ShapeInset = 18.dp
 
+    /** The long edge a photo is decoded for: the largest tile's, 1330, with the 3 % a photo is drawn over its tile. */
+    val PhotoEdge = 1370.dp
+
     /** The digits in the clock's tile, stacked in a tall one and on a line in a wide one, and the date under them. */
     val TallDigitsStart = 34.dp
     val WideDigitsStart = 60.dp

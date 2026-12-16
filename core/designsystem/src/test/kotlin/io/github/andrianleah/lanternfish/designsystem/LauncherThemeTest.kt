@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.tv.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -52,4 +53,20 @@ class LauncherThemeTest {
         rule.waitForIdle()
         assertEquals(IntSize(50, 50), rule.onNodeWithTag("box").fetchSemanticsNode().size)
     }
+
+    private fun densityAt(scale: Float): Float {
+        var density = 0f
+        rule.setContent {
+            CompositionLocalProvider(LocalDisplayScale provides scale) {
+                LauncherTheme { density = LocalDensity.current.density }
+            }
+        }
+        rule.waitForIdle()
+        return density
+    }
+
+    // The window is 1920 pixels wide; under a host that draws at the display's resolution the grid spans the display.
+    @Test fun withoutAHostTheGridFillsTheWindow() = assertEquals(1f, densityAt(1f), 0.001f)
+
+    @Test fun underAHostTheGridFillsTheDisplay() = assertEquals(2f, densityAt(2f), 0.001f)
 }

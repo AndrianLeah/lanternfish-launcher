@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import io.github.andrianleah.lanternfish.core.ui.fullres.FullResolutionHost
+import android.view.ViewGroup
 import org.junit.Before
 import io.github.andrianleah.lanternfish.core.testing.stillAnimations
 import android.content.Context
@@ -73,5 +75,15 @@ class ScreensaverActivityTest {
         val start = Intent(AppLauncher.ACTION_START_SCREENSAVER).setPackage(context.packageName)
         val resolved = context.packageManager.resolveActivity(start, 0)
         assertEquals(ScreensaverActivity::class.java.name, resolved?.activityInfo?.name)
+    }
+
+    @Test
+    fun drawsThroughTheFullResolutionHost() {
+        ActivityScenario.launch(ScreensaverActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val root = activity.findViewById<ViewGroup>(android.R.id.content)
+                assertTrue(root.getChildAt(0) is FullResolutionHost)
+            }
+        }
     }
 }

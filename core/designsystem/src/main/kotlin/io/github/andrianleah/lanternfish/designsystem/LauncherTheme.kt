@@ -23,7 +23,8 @@ import androidx.tv.material3.darkColorScheme as tvDarkColorScheme
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LauncherTheme(content: @Composable () -> Unit) {
-    val widthPx = LocalConfiguration.current.screenWidthDp * LocalDensity.current.density
+    // Under a host that draws at the display's resolution, the grid is laid out across the display.
+    val widthPx = LocalConfiguration.current.screenWidthDp * LocalDensity.current.density * LocalDisplayScale.current
     val tvScheme = tvDarkColorScheme(
         background = NeutralColorScheme.background,
         surface = NeutralColorScheme.surface,

@@ -6,16 +6,18 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.opengl.GLSurfaceView
 import android.view.Choreographer
+import androidx.compose.ui.unit.IntSize
 import io.github.andrianleah.lanternfish.core.settings.Background
 
 /**
- * The GL surface of one background. The scenes are drawn at 960 × 540 and stretched to the screen; the shapes have crisp
- * edges, and are drawn as large as a TV's interface is. It starts paused and hidden; while running it draws a frame on
+ * The GL surface of one background, its buffer as large as [BackgroundSize] says for its kind at the display [scale]:
+ * the scenes small and stretched to the screen, the shapes with their crisp edges as large as the display shows them.
+ * It starts paused and hidden; while running it draws a frame on
  * every second vsync (30 fps), and on every one while a shape turns into another. Its surface
  * lies under the window, so it shows only where the views above it are transparent.
  */
 @SuppressLint("ViewConstructor")
-class BackgroundView(context: Context, kind: Background) : GLSurfaceView(context) {
+class BackgroundView(context: Context, kind: Background, scale: Float = 1f) : GLSurfaceView(context) {
     val renderer = BackgroundRenderer(
         context.assets,
         kind,
@@ -38,8 +40,10 @@ class BackgroundView(context: Context, kind: Background) : GLSurfaceView(context
     init {
         setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 0, 0, 0)
-        val scale = if (kind.hasShapes) 2 else 1
-        holder.setFixedSize(RENDER_WIDTH * scale, RENDER_HEIGHT * scale)
+        // The window's pixels, the same metrics the display scale is measured against: times the scale, the display's.
+        val window = context.resources.displayMetrics.let { IntSize(it.widthPixels, it.heightPixels) }
+        val size = BackgroundSize.of(kind, scale, window)
+        holder.setFixedSize(size.width, size.height)
         // Back on the home, the shaders need no new compile.
         preserveEGLContextOnPause = true
         setRenderer(renderer)
@@ -87,10 +91,5 @@ class BackgroundView(context: Context, kind: Background) : GLSurfaceView(context
         if (!isAttachedToWindow) return
         choreographer.removeFrameCallback(everyOtherVsync)
         choreographer.postFrameCallback(everyOtherVsync)
-    }
-
-    private companion object {
-        const val RENDER_WIDTH = 960
-        const val RENDER_HEIGHT = 540
     }
 }

@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.background
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,9 +9,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.screensaver.PhotoRotation
@@ -50,7 +53,7 @@ class PhotoLayerTest {
 
     private fun show() {
         rule.setContent {
-            PhotoLayer(settings, visible, running, photos, { uri -> decoded += uri; white.takeIf { uri !in broken } }, { now })
+            PhotoLayer(settings, visible, running, photos, { uri, _ -> decoded += uri; white.takeIf { uri !in broken } }, { now })
         }
         rule.waitForIdle()
     }
@@ -97,6 +100,26 @@ class PhotoLayerTest {
         rule.waitForIdle()
         assertShows(due())
         assertEquals(listOf(due().uri), decoded)
+    }
+
+    /**
+     * The screen grows to the display's size, as when the TV goes back to 4K: the photo is decoded again at its new
+     * width. Decoded once at the smaller size, it stayed soft until the launcher was stopped.
+     */
+    @Test
+    fun aLargerScreenDecodesThePhotoAgainAtItsSize() {
+        val edges = mutableListOf<Int>()
+        var density by mutableStateOf(Density(1f))
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides density) {
+                PhotoLayer(settings, visible, running, photos, { _, edge -> edges += edge; white }, { now })
+            }
+        }
+        rule.waitForIdle()
+        density = Density(2f)
+        rule.waitForIdle()
+        assertEquals(listOf(1920, 3840), edges)
+        assertShows(due())
     }
 
     /** Paused under a panel of the system's, the launcher still shows its photo. */

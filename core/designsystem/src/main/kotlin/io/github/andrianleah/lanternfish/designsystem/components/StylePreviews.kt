@@ -14,28 +14,25 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.R
 import io.github.andrianleah.lanternfish.designsystem.color
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 private val Violet = AppColorScheme.Own
 private val Red = AppColorScheme(Hue(0.1515f, 0.0772f))
@@ -118,7 +115,6 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
     val time = remember(h24) { PreviewTime(h24) }
     val digits = rememberTextMeasurer()
     val shape = remember { PreviewShapes() }
-    val photo = ImageBitmap.imageResource(R.drawable.thumb_photo)
     val scheme = remember { AppColorScheme(Hue(0.09f, -0.06f)) }
     val neutral = LauncherTheme.neutral
     Spacer(
@@ -128,14 +124,14 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
                     ScreensaverStyle.WINDOW -> {
                         drawRect(scheme.colors.surface, size = SCREEN)
                         shape.draw(this, 3, Offset(1290f, 540f), 680f, scheme.colors.surfaceContainerHigh)
-                        clipPath(shape.path(3, Offset(1290f, 540f), 520f)) { photo(photo, Rect(740f, 20f, 1840f, 1060f)) }
+                        clipPath(shape.path(3, Offset(1290f, 540f), 520f)) { landscape(Rect(740f, 20f, 1840f, 1060f)) }
                         digits(digits, time.hour, Offset(100f, 200f), 440f, scheme.colors.onSurface)
                         digits(digits, time.minute, Offset(100f, 550f), 440f, scheme.shapeInFocus)
                     }
                     ScreensaverStyle.OPENING -> {
                         drawRect(Blue.colors.surfaceContainerHigh, size = SCREEN)
                         shape.draw(this, 4, Offset(330f, 780f), 1330f, scheme.colors.primary)
-                        clipPath(shape.path(4, Offset(330f, 780f), 1130f)) { photo(photo, Rect(Offset.Zero, SCREEN)) }
+                        clipPath(shape.path(4, Offset(330f, 780f), 1130f)) { landscape(Rect(Offset.Zero, SCREEN)) }
                         shape.draw(this, 4, Offset(330f, 780f), 250f, scheme.colors.primary)
                         digits(digits, time.whole, Offset(330f, 722f), 170f, scheme.colors.onPrimary, centred = true)
                     }
@@ -145,12 +141,12 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
                         fun frame(x: Float, y: Float, w: Float, h: Float, r: Float) {
                             window.rewind()
                             window.addRoundRect(RoundRect(Rect(x, y, x + w, y + h), CornerRadius(r)))
-                            clipPath(window) { photo(photo, Rect(x, y, x + w, y + h)) }
+                            clipPath(window) { landscape(Rect(x, y, x + w, y + h)) }
                         }
                         frame(48f, 48f, 1040f, 984f, 90f)
                         frame(1112f, 48f, 360f, 984f, 180f)
                         tile(scheme.colors.surfaceContainerHigh, 1496f, 48f, 376f, 480f, 90f)
-                        clipPath(shape.path(6, Offset(1684f, 288f), 160f)) { photo(photo, Rect(1500f, 100f, 1868f, 476f)) }
+                        clipPath(shape.path(6, Offset(1684f, 288f), 160f)) { landscape(Rect(1500f, 100f, 1868f, 476f)) }
                         tile(scheme.colors.primary, 1496f, 552f, 376f, 480f, 90f)
                         digits(digits, time.hour, Offset(1540f, 620f), 220f, scheme.colors.onPrimary)
                         digits(digits, time.minute, Offset(1540f, 805f), 220f, scheme.colors.onPrimary)
@@ -174,17 +170,58 @@ private fun DrawScope.tile(color: Color, x: Float, y: Float, w: Float, h: Float,
     }
 }
 
-private fun DrawScope.photo(photo: ImageBitmap, into: Rect) {
-    val scale = max(into.width / photo.width, into.height / photo.height)
-    val w = (into.width / scale).roundToInt()
-    val h = (into.height / scale).roundToInt()
-    drawImage(
-        photo,
-        IntOffset((photo.width - w) / 2, (photo.height - h) / 2),
-        IntSize(w, h),
-        IntOffset(into.left.roundToInt(), into.top.roundToInt()),
-        IntSize(into.width.roundToInt(), into.height.roundToInt()),
+/**
+ * The launcher's own picture for a photo: mountains at dusk under a low sun. It is drawn rather than a picture, so it is
+ * as sharp as everything around it at any size: a small picture, stretched to the previews of a 4K screen, was soft.
+ */
+@Composable
+fun PreviewLandscape(modifier: Modifier = Modifier) = Spacer(modifier.drawBehind { landscape(Rect(Offset.Zero, size)) })
+
+/** The landscape covering [into], as a photo fills its frame: centred, its sides or its top and bottom cut. */
+private fun DrawScope.landscape(into: Rect) {
+    val scale = max(into.width / SCREEN.width, into.height / SCREEN.height)
+    clipRect(into.left, into.top, into.right, into.bottom) {
+        translate(into.center.x - SCREEN.width * scale / 2, into.center.y - SCREEN.height * scale / 2) {
+            scale(scale, scale, Offset.Zero) {
+                drawRect(Landscape.sky, size = SCREEN)
+                drawCircle(Landscape.SUN, 105f, Offset(1297f, 471f))
+                drawPath(Landscape.backRange, Landscape.BACK_RANGE)
+                drawPath(Landscape.frontRange, Landscape.FRONT_RANGE)
+                drawRect(Landscape.GROUND, Offset(0f, 972f), Size(SCREEN.width, SCREEN.height - 972f))
+            }
+        }
+    }
+}
+
+/** The landscape's colours and ridges, in the pixels of a 1920 × 1080 photo. */
+private object Landscape {
+    val SUN = Color(0xFFFFE1AA)
+    val BACK_RANGE = Color(0xFF4A3E6F)
+    val FRONT_RANGE = Color(0xFF252243)
+    val GROUND = Color(0xFF161527)
+    val sky = Brush.verticalGradient(
+        0f to Color(0xFF2B2557),
+        0.114f to Color(0xFF453165),
+        0.229f to Color(0xFF614278),
+        0.343f to Color(0xFF7C5188),
+        0.429f to Color(0xFF925A8F),
+        0.5f to Color(0xFFA7678F),
+        0.571f to Color(0xFFBF7A8C),
+        0.643f to Color(0xFFD28E8A),
+        0.686f to Color(0xFFE0947B),
+        startY = 0f,
+        endY = SCREEN.height,
     )
+    val backRange = ridge(0f to 779f, 263f to 579f, 418f to 656f, 774f to 332f, 1006f to 548f, 1146f to 478f, 1502f to 717f, 1734f to 609f, 1920f to 733f)
+    val frontRange = ridge(0f to 887f, 372f to 764f, 805f to 910f, 1270f to 741f, 1641f to 887f, 1920f to 795f)
+
+    /** A range whose crest runs through [crest], filled down to the bottom of the photo. */
+    private fun ridge(vararg crest: Pair<Float, Float>) = Path().apply {
+        moveTo(0f, SCREEN.height)
+        crest.forEach { (x, y) -> lineTo(x, y) }
+        lineTo(SCREEN.width, SCREEN.height)
+        close()
+    }
 }
 
 /** [text] with the top left corner of its first digit [at] a pixel of the screen, or the middle of its top when [centred], in this [size]. */

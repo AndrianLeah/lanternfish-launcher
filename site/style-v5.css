@@ -23,6 +23,22 @@
 @property --a { syntax: "<number>"; inherits: true; initial-value: -.1452; }
 @property --b { syntax: "<number>"; inherits: true; initial-value: .0884; }
 
+/* The roles made from them are registered as colours too: while --a and --b glide, Chrome redraws text and shapes
+   only when their colour comes from a registered property (an index tab that became current kept its light text
+   until the glide ended). site/test_style_colours.py checks that each one is here. */
+@property --md-sys-color-surface { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-surface-container-high { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-primary-container { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-on-primary-container { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-primary-fixed { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-primary { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-on-primary { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-on-surface { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-secondary-container { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --md-sys-color-on-secondary-container { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --shape-at-rest { syntax: "<color>"; inherits: true; initial-value: black; }
+@property --shape-in-focus { syntax: "<color>"; inherits: true; initial-value: black; }
+
 /* ---------------------------------------------------------------- tokens
    Material 3 Expressive at the web's size: one CSS pixel is one of its units. design/landing.figcraft draws the same
    tokens. Every rule further down takes its values from here (site/test_style_tokens.py checks it). */

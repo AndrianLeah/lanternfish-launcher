@@ -91,7 +91,7 @@ class IconRepositoryTest {
     @Test
     fun glyphPackGivesTintedGlyphs() {
         installPack(PACK, FakePackResources(context.resources), glyphs = true)
-        val repo = IconRepository(context)
+        val repo = IconRepository(context, ScreenScale { 1f })
 
         // The pack's own vector, read from its resources, for the card to tint.
         assertEquals(glyph(R.drawable.ic_set_ui_star), repo.source(testApp("app.glyph"), LauncherSettings()))
@@ -100,7 +100,7 @@ class IconRepositoryTest {
     @Test
     fun unmarkedPackGivesPictures() {
         installPack(PACK, FakePackResources(context.resources), glyphs = false)
-        val repo = IconRepository(context)
+        val repo = IconRepository(context, ScreenScale { 1f })
 
         assertTrue(repo.source(testApp("app.glyph"), LauncherSettings()) is IconSource.Picture)
         // A colour pack takes no system table: the settings app is like any other app the pack lacks.
@@ -112,7 +112,7 @@ class IconRepositoryTest {
         installPack(PACK, FakePackResources(context.resources), glyphs = true)
         // Installed, so that its own icon is there: the fallback setting, not the app's icon, decides.
         shadowOf(context.packageManager).addActivityIfNotPresent(ComponentName("app.lost", "app.lost.Main"))
-        val repo = IconRepository(context)
+        val repo = IconRepository(context, ScreenScale { 1f })
 
         // A drawable that is not a vector is drawn as the pack's picture...
         assertTrue(repo.source(testApp("app.broken"), LauncherSettings()) is IconSource.Picture)
@@ -133,7 +133,7 @@ class IconRepositoryTest {
     fun missingPackFallsBack() {
         // A fresh device: the default pack is not installed.
         shadowOf(context.packageManager).addActivityIfNotPresent(ComponentName("app.own", "app.own.Main"))
-        val repo = IconRepository(context)
+        val repo = IconRepository(context, ScreenScale { 1f })
 
         assertNull(repo.pack(PACK))
         assertEquals(
@@ -151,7 +151,7 @@ class IconRepositoryTest {
     @Test
     fun settingsAppUsesSystemIconWithGlyphPack() {
         installPack(PACK, FakePackResources(context.resources), glyphs = true)
-        val repo = IconRepository(context)
+        val repo = IconRepository(context, ScreenScale { 1f })
 
         // The pack does not map it: the launcher's own settings glyph completes the set.
         assertEquals(glyph(R.drawable.ic_set_ui_settings), repo.source(settingsApp, LauncherSettings()))
@@ -160,7 +160,7 @@ class IconRepositoryTest {
     @Test
     fun forgetReadsTheMarkerAgain() {
         installPack(PACK, FakePackResources(context.resources), glyphs = false)
-        val repo = IconRepository(context)
+        val repo = IconRepository(context, ScreenScale { 1f })
         val app = testApp("app.glyph")
         assertTrue(repo.source(app, LauncherSettings()) is IconSource.Picture)
 
@@ -170,6 +170,30 @@ class IconRepositoryTest {
 
         runBlocking { repo.forget(PACK) }
         assertEquals(glyph(R.drawable.ic_set_ui_star), repo.source(app, LauncherSettings()))
+    }
+
+    @Test
+    fun pictureIconsAreTwiceAsLargeAtTheShieldsScale() {
+        // An app's own icon, with no pack installed...
+        shadowOf(context.packageManager).addActivityIfNotPresent(ComponentName("app.own", "app.own.Main"))
+        val own = IconRepository(context, emptyMap(), IconResolver(emptyMap()), ScreenScale { 2f })
+            .source(testApp("app.own", "Own"), LauncherSettings(missingIcon = MissingIcon.APP_ICON))
+        assertEquals(256, (own as IconSource.Picture).bitmap.width)
+
+        // ...and a colour pack's picture.
+        installPack(PACK, FakePackResources(context.resources), glyphs = false)
+        val packed = IconRepository(context, emptyMap(), IconResolver(emptyMap()), ScreenScale { 2f })
+            .source(testApp("app.glyph"), LauncherSettings())
+        assertEquals(256, (packed as IconSource.Picture).bitmap.width)
+    }
+
+    @Test
+    fun pictureIconsOfferALargeCopy() {
+        shadowOf(context.packageManager).addActivityIfNotPresent(ComponentName("app.own", "app.own.Main"))
+        val own = IconRepository(context, emptyMap(), IconResolver(emptyMap()), ScreenScale { 2f })
+            .source(testApp("app.own", "Own"), LauncherSettings(missingIcon = MissingIcon.APP_ICON))
+        val large = runBlocking { (own as IconSource.Picture).large!!.at(780) }
+        assertEquals(780, large!!.width)
     }
 
     private fun glyph(id: Int) =

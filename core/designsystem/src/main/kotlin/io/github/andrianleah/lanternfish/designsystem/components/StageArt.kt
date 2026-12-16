@@ -26,7 +26,7 @@ fun StageArt(
     ink: () -> Color,
     modifier: Modifier = Modifier,
 ) {
-    val art = rememberIconArt(icon)
+    val art = rememberIconArt(icon, large = StageArtTokens.IconSize)
     val shape = remember { LiveShape(ShapeTable.indexFor(shapeKey)) }
     val swell = remember { Animatable(1f) }
     val arrival = remember { Animatable(1f) }

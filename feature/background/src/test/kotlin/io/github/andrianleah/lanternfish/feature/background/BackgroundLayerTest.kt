@@ -2,6 +2,12 @@ package io.github.andrianleah.lanternfish.feature.background
 
 import io.github.andrianleah.lanternfish.designsystem.components.ShapeTable
 import android.content.Context
+import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -9,7 +15,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.core.color.BackgroundTint
 import io.github.andrianleah.lanternfish.core.settings.Background
+import io.github.andrianleah.lanternfish.core.ui.fullres.LocalUnderlay
+import io.github.andrianleah.lanternfish.core.ui.fullres.Underlay
+import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -58,5 +68,60 @@ class BackgroundLayerTest {
         // The shaders count the shapes themselves, and their texture has a row for each.
         assertTrue("const float SHAPES = ${ShapeTable.count}.0;" in read(BackgroundRenderer.SHAPES_FILE))
         assertTrue("common.glsl lacks uGain", "uniform float uGain;" in read(BackgroundRenderer.COMMON_FILE))
+    }
+
+    /** An underlay that keeps what is placed in it, as a host's does. */
+    private class RecordingUnderlay : Underlay {
+        val placed = ArrayList<View>()
+
+        override fun place(view: View): () -> Unit {
+            placed += view
+            return { placed -= view }
+        }
+    }
+
+    @Test
+    fun underAHostTheViewGoesIntoTheUnderlay() {
+        val underlay = RecordingUnderlay()
+        rule.setContent {
+            CompositionLocalProvider(LocalUnderlay provides underlay) {
+                BackgroundLayer(Background.AURORA, BackgroundTint.Default, focus = null, gain = 1f, running = false)
+            }
+        }
+        rule.waitForIdle()
+        assertTrue(underlay.placed.single() is BackgroundView)
+        rule.onNodeWithTag(BackgroundTags.VIEW).assertIsDisplayed()
+    }
+
+    @Test
+    fun leavingRemovesItFromTheUnderlay() {
+        val underlay = RecordingUnderlay()
+        var shown by mutableStateOf(true)
+        rule.setContent {
+            CompositionLocalProvider(LocalUnderlay provides underlay) {
+                if (shown) BackgroundLayer(Background.AURORA, BackgroundTint.Default, focus = null, gain = 1f, running = false)
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(1, underlay.placed.size)
+        shown = false
+        rule.waitForIdle()
+        assertTrue(underlay.placed.isEmpty())
+    }
+
+    @Test
+    fun aNewScaleMakesANewView() {
+        val underlay = RecordingUnderlay()
+        var scale by mutableFloatStateOf(1f)
+        rule.setContent {
+            CompositionLocalProvider(LocalUnderlay provides underlay, LocalDisplayScale provides scale) {
+                BackgroundLayer(Background.MOSAIC, BackgroundTint.Default, focus = null, gain = 1f, running = false)
+            }
+        }
+        rule.waitForIdle()
+        val first = underlay.placed.single()
+        scale = 2f
+        rule.waitForIdle()
+        assertNotSame(first, underlay.placed.single())
     }
 }

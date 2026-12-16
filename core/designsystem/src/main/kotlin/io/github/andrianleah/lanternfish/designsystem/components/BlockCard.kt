@@ -82,7 +82,8 @@ fun BlockCard(
     val swell = animateFloatAsState(if (on) 1f else 0f, LauncherMotion.swell(), label = "swell")
     val turn = rememberSlowTurn(on, APP_SHAPE_TURN)
     val shape = rememberAppShape(shapeKey)
-    val art = rememberIconArt(icon)
+    // Open, the icon is drawn large: a picture is drawn from a copy at that size.
+    val art = rememberIconArt(icon, large = if (on) BlockCardTokens.OpenIconSize else Dp.Unspecified)
     val written by remember { derivedStateOf { width.value > 0.3f } }
     FlatSurface(
         onClick = onClick,
