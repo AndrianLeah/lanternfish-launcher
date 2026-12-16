@@ -97,7 +97,6 @@ class StyleTokensTest(unittest.TestCase):
     def test_comments_and_strings_are_not_read(self):
         self.assertEqual([], [d for d in declarations('/* 16px */ .a { content: "2px"; }') if offends(d)])
 
-    @unittest.expectedFailure  # until the stylesheet is on its tokens (the next commit)
     def test_the_stylesheet_holds_no_values_of_its_own(self):
         css = (SITE / "style-v4.css").read_text(encoding="utf-8")
         self.assertEqual([], [d for d in declarations(css) if offends(d)])
