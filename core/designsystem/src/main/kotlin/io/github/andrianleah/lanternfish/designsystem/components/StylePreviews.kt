@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import java.time.LocalTime
 import io.github.andrianleah.lanternfish.core.text.ClockText
 import androidx.compose.foundation.layout.Spacer
@@ -29,8 +31,6 @@ import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.R
 import io.github.andrianleah.lanternfish.designsystem.color
 import kotlin.math.hypot
@@ -59,51 +59,52 @@ fun HomeStylePreview(style: HomeStyle, h24: Boolean, modifier: Modifier = Modifi
     val time = remember(h24) { PreviewTime(h24) }
     val digits = rememberTextMeasurer()
     val shape = remember { PreviewShapes() }
+    val neutral = LauncherTheme.neutral
     Spacer(
         modifier.drawBehind {
             screen {
                 when (style) {
                     HomeStyle.BLOCKS -> {
-                        drawRect(Color.Black, size = SCREEN)
+                        drawRect(neutral.background, size = SCREEN)
                         // The mosaic, as it is behind the real ones.
                         for (row in 0..3) for (column in 0..6) {
                             val far = hypot(6f - column, row.toFloat()) / 8f
                             val tone = Violet.hue.color((0.36f * (1f - far)).coerceAtLeast(0.03f), 0.6f)
                             shape.draw(this, (column * 2 + row * 3) % 12, Offset(137f + column * 274f, 110f + row * 274f), 124f, tone)
                         }
-                        digits(digits, time.whole, Offset(96f, 110f), 200f, LauncherColors.ContentPrimary)
-                        tile(Violet.solid, 96f, 560f, 720f, 420f, 70f) {
-                            shape.draw(this, 6, Offset(620f, 790f), 250f, Violet.solidShape)
-                            shape.draw(this, 0, Offset(620f, 790f), 90f, Violet.ink)
+                        digits(digits, time.whole, Offset(96f, 110f), 200f, neutral.onSurface)
+                        tile(Violet.colors.primary, 96f, 560f, 720f, 420f, 70f) {
+                            shape.draw(this, 6, Offset(620f, 790f), 250f, Violet.shapeInFocus)
+                            shape.draw(this, 0, Offset(620f, 790f), 90f, Violet.colors.onPrimary)
                         }
-                        listOf(Red to 8, Green to 3, Amber to 11, Blue to 5).forEachIndexed { i, (tones, kind) ->
+                        listOf(Red to 8, Green to 3, Amber to 11, Blue to 5).forEachIndexed { i, (scheme, kind) ->
                             val x = 840f + i * 240f
-                            tile(tones.dim, x, 560f, 216f, 420f, 108f) { shape.draw(this, kind, Offset(x + 108f, 770f), 78f, tones.dimIcon) }
+                            tile(scheme.colors.primaryContainer, x, 560f, 216f, 420f, 108f) { shape.draw(this, kind, Offset(x + 108f, 770f), 78f, scheme.colors.primaryFixed) }
                         }
                     }
                     HomeStyle.STAGE -> {
-                        drawRect(Violet.night, size = SCREEN)
-                        shape.draw(this, 6, Offset(1380f, 430f), 720f, Violet.nightShape)
-                        shape.draw(this, 6, Offset(1380f, 430f), 450f, Violet.solid)
-                        shape.draw(this, 0, Offset(1380f, 430f), 170f, Violet.ink)
-                        tile(Violet.title, 110f, 380f, 620f, 130f, 65f)
-                        tile(Violet.title, 110f, 550f, 420f, 130f, 65f)
-                        tile(LauncherColors.FocusSurface, 110f, 830f, 290f, 160f, 80f)
-                        listOf(8, 3, 11, 5).forEachIndexed { i, kind -> shape.draw(this, kind, Offset(510f + i * 190f, 910f), 80f, Violet.label) }
+                        drawRect(Violet.colors.surface, size = SCREEN)
+                        shape.draw(this, 6, Offset(1380f, 430f), 720f, Violet.colors.surfaceContainerHigh)
+                        shape.draw(this, 6, Offset(1380f, 430f), 450f, Violet.colors.primary)
+                        shape.draw(this, 0, Offset(1380f, 430f), 170f, Violet.colors.onPrimary)
+                        tile(Violet.colors.onSurface, 110f, 380f, 620f, 130f, 65f)
+                        tile(Violet.colors.onSurface, 110f, 550f, 420f, 130f, 65f)
+                        tile(neutral.inverseSurface, 110f, 830f, 290f, 160f, 80f)
+                        listOf(8, 3, 11, 5).forEachIndexed { i, kind -> shape.draw(this, kind, Offset(510f + i * 190f, 910f), 80f, Violet.colors.secondaryContainer) }
                     }
                     HomeStyle.BOARD -> {
-                        drawRect(Color.Black, size = SCREEN)
-                        tile(Violet.night, 90f, 84f, 480f, 590f, 80f)
-                        digits(digits, time.hour, Offset(140f, 150f), 290f, Violet.title)
-                        digits(digits, time.minute, Offset(140f, 385f), 290f, Violet.solidShape)
-                        tile(Violet.solid, 594f, 84f, 620f, 590f, 80f) { shape.draw(this, 6, Offset(980f, 330f), 260f, Violet.solidShape) }
-                        tile(Red.dim, 1238f, 84f, 590f, 283f, 80f) { shape.draw(this, 8, Offset(1400f, 225f), 90f, Red.dimIcon) }
-                        tile(Green.dim, 1238f, 391f, 283f, 283f, 80f) { shape.draw(this, 3, Offset(1380f, 532f), 84f, Green.dimIcon) }
-                        tile(Amber.dim, 1545f, 391f, 283f, 283f, 80f) { shape.draw(this, 11, Offset(1686f, 532f), 84f, Amber.dimIcon) }
-                        tile(LauncherColors.Tile, 90f, 698f, 228f, 298f, 80f)
-                        tile(LauncherColors.Tile, 342f, 698f, 228f, 298f, 80f)
-                        tile(Blue.dim, 594f, 698f, 298f, 298f, 80f) { shape.draw(this, 5, Offset(743f, 847f), 88f, Blue.dimIcon) }
-                        tile(Red.dim, 916f, 698f, 912f, 298f, 80f) { shape.draw(this, 10, Offset(1070f, 847f), 88f, Red.dimIcon) }
+                        drawRect(neutral.background, size = SCREEN)
+                        tile(Violet.colors.surface, 90f, 84f, 480f, 590f, 80f)
+                        digits(digits, time.hour, Offset(140f, 150f), 290f, Violet.colors.onSurface)
+                        digits(digits, time.minute, Offset(140f, 385f), 290f, Violet.shapeInFocus)
+                        tile(Violet.colors.primary, 594f, 84f, 620f, 590f, 80f) { shape.draw(this, 6, Offset(980f, 330f), 260f, Violet.shapeInFocus) }
+                        tile(Red.colors.primaryContainer, 1238f, 84f, 590f, 283f, 80f) { shape.draw(this, 8, Offset(1400f, 225f), 90f, Red.colors.primaryFixed) }
+                        tile(Green.colors.primaryContainer, 1238f, 391f, 283f, 283f, 80f) { shape.draw(this, 3, Offset(1380f, 532f), 84f, Green.colors.primaryFixed) }
+                        tile(Amber.colors.primaryContainer, 1545f, 391f, 283f, 283f, 80f) { shape.draw(this, 11, Offset(1686f, 532f), 84f, Amber.colors.primaryFixed) }
+                        tile(neutral.surfaceContainer, 90f, 698f, 228f, 298f, 80f)
+                        tile(neutral.surfaceContainer, 342f, 698f, 228f, 298f, 80f)
+                        tile(Blue.colors.primaryContainer, 594f, 698f, 298f, 298f, 80f) { shape.draw(this, 5, Offset(743f, 847f), 88f, Blue.colors.primaryFixed) }
+                        tile(Red.colors.primaryContainer, 916f, 698f, 912f, 298f, 80f) { shape.draw(this, 10, Offset(1070f, 847f), 88f, Red.colors.primaryFixed) }
                     }
                 }
             }
@@ -118,27 +119,28 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
     val digits = rememberTextMeasurer()
     val shape = remember { PreviewShapes() }
     val photo = ImageBitmap.imageResource(R.drawable.thumb_photo)
-    val tones = remember { AppColorScheme(Hue(0.09f, -0.06f)) }
+    val scheme = remember { AppColorScheme(Hue(0.09f, -0.06f)) }
+    val neutral = LauncherTheme.neutral
     Spacer(
         modifier.drawBehind {
             screen {
                 when (style) {
                     ScreensaverStyle.WINDOW -> {
-                        drawRect(tones.night, size = SCREEN)
-                        shape.draw(this, 3, Offset(1290f, 540f), 680f, tones.nightShape)
+                        drawRect(scheme.colors.surface, size = SCREEN)
+                        shape.draw(this, 3, Offset(1290f, 540f), 680f, scheme.colors.surfaceContainerHigh)
                         clipPath(shape.path(3, Offset(1290f, 540f), 520f)) { photo(photo, Rect(740f, 20f, 1840f, 1060f)) }
-                        digits(digits, time.hour, Offset(100f, 200f), 440f, tones.title)
-                        digits(digits, time.minute, Offset(100f, 550f), 440f, tones.solidShape)
+                        digits(digits, time.hour, Offset(100f, 200f), 440f, scheme.colors.onSurface)
+                        digits(digits, time.minute, Offset(100f, 550f), 440f, scheme.shapeInFocus)
                     }
                     ScreensaverStyle.OPENING -> {
-                        drawRect(Blue.nightShape, size = SCREEN)
-                        shape.draw(this, 4, Offset(330f, 780f), 1330f, tones.solid)
+                        drawRect(Blue.colors.surfaceContainerHigh, size = SCREEN)
+                        shape.draw(this, 4, Offset(330f, 780f), 1330f, scheme.colors.primary)
                         clipPath(shape.path(4, Offset(330f, 780f), 1130f)) { photo(photo, Rect(Offset.Zero, SCREEN)) }
-                        shape.draw(this, 4, Offset(330f, 780f), 250f, tones.solid)
-                        digits(digits, time.whole, Offset(330f, 722f), 170f, tones.ink, centred = true)
+                        shape.draw(this, 4, Offset(330f, 780f), 250f, scheme.colors.primary)
+                        digits(digits, time.whole, Offset(330f, 722f), 170f, scheme.colors.onPrimary, centred = true)
                     }
                     ScreensaverStyle.ALBUM -> {
-                        drawRect(Color.Black, size = SCREEN)
+                        drawRect(neutral.background, size = SCREEN)
                         val window = Path()
                         fun frame(x: Float, y: Float, w: Float, h: Float, r: Float) {
                             window.rewind()
@@ -147,11 +149,11 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
                         }
                         frame(48f, 48f, 1040f, 984f, 90f)
                         frame(1112f, 48f, 360f, 984f, 180f)
-                        tile(tones.nightShape, 1496f, 48f, 376f, 480f, 90f)
+                        tile(scheme.colors.surfaceContainerHigh, 1496f, 48f, 376f, 480f, 90f)
                         clipPath(shape.path(6, Offset(1684f, 288f), 160f)) { photo(photo, Rect(1500f, 100f, 1868f, 476f)) }
-                        tile(tones.solid, 1496f, 552f, 376f, 480f, 90f)
-                        digits(digits, time.hour, Offset(1540f, 620f), 220f, tones.ink)
-                        digits(digits, time.minute, Offset(1540f, 805f), 220f, tones.ink)
+                        tile(scheme.colors.primary, 1496f, 552f, 376f, 480f, 90f)
+                        digits(digits, time.hour, Offset(1540f, 620f), 220f, scheme.colors.onPrimary)
+                        digits(digits, time.minute, Offset(1540f, 805f), 220f, scheme.colors.onPrimary)
                     }
                 }
             }
@@ -187,10 +189,10 @@ private fun DrawScope.photo(photo: ImageBitmap, into: Rect) {
 
 /** [text] with the top left corner of its first digit [at] a pixel of the screen, or the middle of its top when [centred], in this [size]. */
 private fun DrawScope.digits(measurer: TextMeasurer, text: String, at: Offset, size: Float, color: Color, centred: Boolean = false) {
-    val layout = measurer.measure(text, LauncherType.Digits.copy(fontSize = 100.sp), softWrap = false, maxLines = 1)
+    val layout = measurer.measure(text, HeroType.Digits.copy(fontSize = 100.sp), softWrap = false, maxLines = 1)
     val measured = 100.sp.toPx()
     val scale = size / measured
-    scale(scale, scale, at) { drawText(layout, color, at - Offset(if (centred) layout.size.width / 2f else 0f, layout.firstBaseline - measured * LauncherType.DIGIT_HEIGHT)) }
+    scale(scale, scale, at) { drawText(layout, color, at - Offset(if (centred) layout.size.width / 2f else 0f, layout.firstBaseline - measured * HeroType.DIGIT_HEIGHT)) }
 }
 
 private class PreviewShapes {

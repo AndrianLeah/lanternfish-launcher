@@ -90,8 +90,8 @@
     <string name="settings_photo_seconds_short">%d s</string>
     <string name="settings_photo_order">Ordre</string>
     <string name="settings_photo_order_random">Aléatoire</string>
-    <string name="settings_photo_order_newest">Les plus récentes d’abord</string>
-    <string name="settings_photo_order_oldest">Les plus anciennes d’abord</string>
+    <string name="settings_photo_order_newest">Plus récentes d’abord</string>
+    <string name="settings_photo_order_oldest">Plus anciennes d’abord</string>
     <string name="settings_portraits">Photos en portrait</string>
     <string name="settings_portraits_pair">Deux côte à côte</string>
     <string name="settings_portraits_single">Une à la fois</string>

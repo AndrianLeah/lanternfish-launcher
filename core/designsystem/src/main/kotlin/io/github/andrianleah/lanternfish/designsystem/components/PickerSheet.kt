@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,19 +42,15 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R
-import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
-import io.github.andrianleah.lanternfish.designsystem.stateToolbarItem
 
-private val SheetShape = RoundedCornerShape(topStart = 32.dp, bottomStart = 32.dp)
+private val SheetShape = RoundedCornerShape(topStart = PickerSheetTokens.Corner, bottomStart = PickerSheetTokens.Corner)
 
 /** A full-screen overlay with a side sheet of choices. Back closes it. */
 @Composable
@@ -66,7 +63,8 @@ fun PickerSheet(
     var shown by remember { mutableStateOf(false) }
     var hasFocus by remember { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
-    val slide by animateDpAsState(if (shown) 0.dp else 620.dp, LauncherMotion.spring(), label = "slide")
+    val slide by animateDpAsState(if (shown) 0.dp else PickerSheetTokens.Width, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "slide")
+    val neutral = LauncherTheme.neutral
     // Back arrives on the activity's dispatcher, as a key or, from Android 16, as a callback only.
     BackHandler(onBack = onDismiss)
     LaunchedEffect(Unit) {
@@ -79,7 +77,7 @@ fun PickerSheet(
             .fillMaxSize()
             .onFocusChanged { hasFocus = it.hasFocus }
             .focusGroup()
-            .background(Color.Black.copy(alpha = 0.6f)),
+            .background(neutral.scrim.copy(alpha = PickerSheetTokens.SCRIM_ALPHA)),
     ) {
         // Takes focus when the content has none, so that D-pad keys never reach the screen under the sheet. It is a
         // sibling of the content, not the sheet's own focus target: with a focusable ancestor, a row (a tv Surface)
@@ -89,16 +87,28 @@ fun PickerSheet(
             Modifier
                 .align(Alignment.CenterEnd)
                 .offset { IntOffset(slide.roundToPx(), 0) }
-                .width(620.dp)
+                .width(PickerSheetTokens.Width)
                 .fillMaxHeight()
-                .dropShadow(SheetShape, Shadow(radius = 80.dp, color = Color.Black.copy(alpha = 0.8f), offset = DpOffset((-24).dp, 0.dp)))
-                .background(LauncherColors.SurfaceContainerHigh, SheetShape)
-                .padding(start = 40.dp, top = 96.dp, end = 40.dp, bottom = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .dropShadow(
+                    SheetShape,
+                    Shadow(
+                        radius = PickerSheetTokens.ShadowRadius,
+                        color = neutral.scrim.copy(alpha = PickerSheetTokens.SHADOW_ALPHA),
+                        offset = PickerSheetTokens.ShadowOffset,
+                    ),
+                )
+                .background(neutral.surfaceContainerLow, SheetShape)
+                .padding(
+                    start = PickerSheetTokens.Padding,
+                    top = PickerSheetTokens.PaddingTop,
+                    end = PickerSheetTokens.Padding,
+                    bottom = PickerSheetTokens.Padding,
+                ),
+            verticalArrangement = Arrangement.spacedBy(PickerSheetTokens.Gap),
         ) {
-            Text(title, style = LauncherType.SectionTitle, color = LauncherColors.ContentPrimary)
-            Text(description, style = LauncherType.Secondary, color = LauncherColors.ContentSecondary)
-            Spacer(Modifier.height(20.dp))
+            Text(title, style = MaterialTheme.typography.titleLargeEmphasized, color = neutral.onSurface)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = neutral.onSurfaceVariant)
+            Spacer(Modifier.height(PickerSheetTokens.RowsTop))
             content()
         }
     }
@@ -108,12 +118,12 @@ fun PickerSheet(
 @Composable
 fun ChoiceRow(label: String, checked: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SheetRow(onClick, modifier) { ink ->
-        Canvas(Modifier.size(28.dp)) {
-            val ring = 2.5.dp.toPx()
+        Canvas(Modifier.size(ChoiceRowTokens.IconSize)) {
+            val ring = ChoiceRowTokens.RadioRing.toPx()
             drawCircle(ink, radius = (size.minDimension - ring) / 2, style = Stroke(ring))
-            if (checked) drawCircle(ink, radius = 6.dp.toPx())
+            if (checked) drawCircle(ink, radius = ChoiceRowTokens.RadioDot.toPx())
         }
-        Text(label, style = LauncherType.Menu, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -125,22 +135,22 @@ fun OpenRow(label: String, count: Int, onClick: () -> Unit, modifier: Modifier =
             ImageVector.vectorResource(R.drawable.ic_set_ui_folder),
             contentDescription = null,
             tint = ink,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(ChoiceRowTokens.IconSize),
         )
         Text(
             label,
-            style = LauncherType.Menu,
+            style = MaterialTheme.typography.labelLarge,
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Text(count.toString(), style = LauncherType.Secondary, color = ink, maxLines = 1)
+        Text(count.toString(), style = MaterialTheme.typography.bodySmall, color = ink, maxLines = 1)
         Icon(
             ImageVector.vectorResource(R.drawable.ic_set_ui_chevron),
             contentDescription = null,
             tint = ink,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(ChoiceRowTokens.IconSize),
         )
     }
 }
@@ -149,19 +159,21 @@ fun OpenRow(label: String, count: Int, onClick: () -> Unit, modifier: Modifier =
 private fun SheetRow(onClick: () -> Unit, modifier: Modifier, content: @Composable RowScope.(ink: Color) -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = if (focused) focusInk else LauncherColors.ContentPrimary
-    val corner by animateDpAsState(if (focused) 37.dp else 20.dp, LauncherMotion.settle(), label = "corner")
+    val neutral = LauncherTheme.neutral
+    val ink = if (focused) focusInk else neutral.onSurface
+    val corner by animateDpAsState(if (focused) ChoiceRowTokens.FocusCorner else ChoiceRowTokens.RestCorner, LauncherMotion.settle(), label = "corner")
     FlatSurface(
         onClick = onClick,
         shape = RoundedCornerShape(corner),
-        container = if (focused) focusFill else LauncherColors.SurfaceContainerHigh,
+        container = if (focused) focusFill else neutral.surfaceContainerLow,
         content = ink,
         interactionSource = interaction,
-        modifier = modifier.size(540.dp, 74.dp),
+        modifier = modifier.size(ChoiceRowTokens.Width, ChoiceRowTokens.Height),
     ) {
+        // The row's content is centred in its height, as in the design.
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            Modifier.fillMaxSize().padding(horizontal = ChoiceRowTokens.PaddingHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(ChoiceRowTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             content(ink)

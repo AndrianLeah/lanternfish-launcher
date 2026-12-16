@@ -20,8 +20,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
 /** A photo to choose, in a frame that is bright when focused and grey when [selected]; [image] is null until it loads. */
 @Composable
@@ -34,22 +34,24 @@ fun PhotoOption(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val neutral = LauncherTheme.neutral
     FlatSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(PhotoOptionTokens.Corner),
         container = when {
             focused -> focusFill
-            selected -> LauncherColors.ContentIcon
-            else -> LauncherColors.SurfaceContainerHigh
+            selected -> ComponentColors.TileIcon
+            else -> neutral.surfaceContainerLow
         },
-        content = LauncherColors.ContentPrimary,
+        content = neutral.onSurface,
         interactionSource = interaction,
-        modifier = modifier.fillMaxWidth().height(158.dp).semantics {
+        modifier = modifier.fillMaxWidth().height(PhotoOptionTokens.Height).semantics {
             contentDescription = name
             this.selected = selected
         },
     ) {
-        Box(Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(16.dp)).background(LauncherColors.SurfaceShape)) {
+        val photo = Modifier.fillMaxSize().padding(PhotoOptionTokens.Inset).clip(RoundedCornerShape(PhotoOptionTokens.PhotoCorner))
+        Box(photo.background(neutral.surfaceContainerHigh)) {
             if (image != null) {
                 Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }

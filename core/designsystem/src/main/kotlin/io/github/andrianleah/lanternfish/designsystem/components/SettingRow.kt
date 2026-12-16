@@ -2,7 +2,6 @@ package io.github.andrianleah.lanternfish.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -21,9 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -47,15 +46,15 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.R
 
 /** The fill of a focused row, and what is written on it. */
-internal val focusFill: Color @Composable get() = LocalAppColorScheme.current?.solid ?: LauncherColors.FocusSurface
-internal val focusInk: Color @Composable get() = LocalAppColorScheme.current?.ink ?: LauncherColors.FocusOnSurface
+internal val focusFill: Color @Composable get() = LocalAppColorScheme.current?.colors?.primary ?: LauncherTheme.neutral.inverseSurface
+internal val focusInk: Color @Composable get() = LocalAppColorScheme.current?.colors?.onPrimary ?: LauncherTheme.neutral.inverseOnSurface
 
 enum class RowKind { VALUE, SWITCH, INFO }
 
@@ -69,14 +68,13 @@ enum class RowPlace(internal val top: Boolean, internal val bottom: Boolean) {
 
 private val LocalRowPlace = staticCompositionLocalOf { RowPlace.ONLY }
 
-val SettingRowWidth = 1214.dp
-private val RowHeight = 104.dp
+val SettingRowWidth = SettingRowTokens.Width
 
 /** Rows that belong together, joined. */
 @Composable
 fun RowGroup(modifier: Modifier = Modifier, rows: RowGroupScope.() -> Unit) {
     val all = RowGroupScope().apply(rows).rows
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(SettingRowTokens.GroupGap)) {
         all.forEachIndexed { i, row ->
             val place = when {
                 all.size == 1 -> RowPlace.ONLY
@@ -101,7 +99,10 @@ class RowGroupScope internal constructor() {
 private fun rowShape(focused: Boolean): Shape {
     val place = LocalRowPlace.current
     @Composable
-    fun corner(outer: Boolean) = animateDpAsState(if (focused) 52.dp else if (outer) 44.dp else 14.dp, LauncherMotion.settle(), label = "corner").value
+    fun corner(outer: Boolean): Dp {
+        val target = if (focused) SettingRowTokens.FocusCorner else if (outer) SettingRowTokens.OuterCorner else SettingRowTokens.InnerCorner
+        return animateDpAsState(target, LauncherMotion.settle(), label = "corner").value
+    }
     val top = corner(place.top)
     val bottom = corner(place.bottom)
     return RoundedCornerShape(top, top, bottom, bottom)
@@ -120,8 +121,9 @@ fun SettingRow(
 ) {
     if (kind == RowKind.INFO) {
         Row(
-            modifier.width(SettingRowWidth).height(RowHeight).background(LauncherColors.Tile, rowShape(false)).padding(RowPadding),
-            horizontalArrangement = Arrangement.spacedBy(26.dp),
+            modifier.width(SettingRowWidth).height(SettingRowTokens.Height)
+                .background(LauncherTheme.neutral.surfaceContainer, rowShape(false)).padding(RowPadding),
+            horizontalArrangement = Arrangement.spacedBy(SettingRowTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RowTexts(label, value, icon, focused = false)
@@ -134,8 +136,8 @@ fun SettingRow(
             RowKind.VALUE -> Icon(
                 ImageVector.vectorResource(R.drawable.ic_set_ui_chevron),
                 contentDescription = null,
-                tint = if (focused) focusInk else LauncherColors.ContentIcon,
-                modifier = Modifier.size(32.dp),
+                tint = if (focused) focusInk else ComponentColors.TileIcon,
+                modifier = Modifier.size(SettingRowTokens.ChevronSize),
             )
             RowKind.SWITCH -> LauncherSwitch(checked, focused)
             RowKind.INFO -> Unit
@@ -143,23 +145,24 @@ fun SettingRow(
     }
 }
 
-private val RowPadding = PaddingValues(start = 24.dp, end = 30.dp)
+private val RowPadding = PaddingValues(start = SettingRowTokens.PaddingStart, end = SettingRowTokens.PaddingEnd)
 
 @Composable
 private fun FocusRow(onClick: () -> Unit, modifier: Modifier, content: @Composable RowScope.(focused: Boolean) -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val neutral = LauncherTheme.neutral
     FlatSurface(
         onClick = onClick,
         shape = rowShape(focused),
-        container = if (focused) focusFill else LauncherColors.Tile,
-        content = if (focused) focusInk else LauncherColors.ContentPrimary,
+        container = if (focused) focusFill else neutral.surfaceContainer,
+        content = if (focused) focusInk else neutral.onSurface,
         interactionSource = interaction,
-        modifier = modifier.width(SettingRowWidth).height(RowHeight),
+        modifier = modifier.width(SettingRowWidth).height(SettingRowTokens.Height),
     ) {
         Row(
             Modifier.fillMaxSize().padding(RowPadding),
-            horizontalArrangement = Arrangement.spacedBy(26.dp),
+            horizontalArrangement = Arrangement.spacedBy(SettingRowTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             content(focused)
@@ -170,11 +173,11 @@ private fun FocusRow(onClick: () -> Unit, modifier: Modifier, content: @Composab
 /** The label takes the free width; the value sits right after it, and leaves it room. */
 @Composable
 private fun RowScope.RowTexts(label: String, value: String?, icon: ImageVector, focused: Boolean) {
-    ShapeBadge(icon, label, Modifier.size(64.dp))
+    ShapeBadge(icon, label, Modifier.size(SettingRowTokens.BadgeSize))
     Text(
         label,
-        style = LauncherType.Row,
-        color = if (focused) focusInk else LauncherColors.ContentPrimary,
+        style = MaterialTheme.typography.bodyLarge,
+        color = if (focused) focusInk else LauncherTheme.neutral.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
@@ -182,24 +185,26 @@ private fun RowScope.RowTexts(label: String, value: String?, icon: ImageVector, 
     if (value != null) {
         Text(
             value,
-            style = LauncherType.Date,
-            color = if (focused) focusInk else LauncherColors.ContentToolbar,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (focused) focusInk else ComponentColors.ToolbarIcon,
             maxLines = 1,
             overflow = TextOverflow.StartEllipsis,
-            modifier = Modifier.widthIn(max = 640.dp),
+            modifier = Modifier.widthIn(max = SettingRowTokens.ValueMaxWidth),
         )
     }
 }
 
 /** An [icon] on a shape, which [key] picks, in dark tones of the section's colour. */
 @Composable
-fun ShapeBadge(icon: ImageVector, key: String, modifier: Modifier = Modifier, tones: AppColorScheme = LocalAppColorScheme.current ?: AppColorScheme.Own) {
+fun ShapeBadge(icon: ImageVector, key: String, modifier: Modifier = Modifier, scheme: AppColorScheme = LocalAppColorScheme.current ?: AppColorScheme.Own) {
     val art = rememberIconArt(remember(icon) { IconSource.Glyph(icon) })
     val shape = rememberAppShape(key)
+    val back = scheme.colors.secondaryContainer
+    val ink = scheme.colors.primaryFixed
     Spacer(
         modifier.drawBehind {
-            with(shape) { drawShape(center, size.minDimension / 2, 0f, tones.label) }
-            with(art) { drawIcon(center, size.minDimension * 0.5f, tones.dimIcon, tones.label) }
+            with(shape) { drawShape(center, size.minDimension / 2, 0f, back) }
+            with(art) { drawIcon(center, size.minDimension * 0.5f, ink, back) }
         },
     )
 }
@@ -237,7 +242,7 @@ fun <T> SegmentRow(
         },
     ) { focused ->
         RowTexts(label, null, icon, focused)
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(SegmentTokens.Gap)) {
             options.forEachIndexed { i, (_, text) -> Segment(text, i == at, i == 0, i == options.lastIndex, focused) }
         }
     }
@@ -245,39 +250,39 @@ fun <T> SegmentRow(
 
 @Composable
 private fun Segment(text: String, on: Boolean, first: Boolean, last: Boolean, focused: Boolean) {
-    val tones = LocalAppColorScheme.current ?: AppColorScheme.Own
-    val fade = tween<Color>(LauncherMotion.COLOR_FADE_MS)
+    val scheme = LocalAppColorScheme.current ?: AppColorScheme.Own
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val fill by animateColorAsState(
         when {
-            on -> if (focused) tones.ink else tones.solid
-            focused -> tones.solidShape
-            else -> LauncherColors.TileShape
+            on -> if (focused) scheme.colors.onPrimary else scheme.colors.primary
+            focused -> scheme.shapeInFocus
+            else -> LauncherTheme.neutral.surfaceContainerHighest
         },
         fade,
         label = "fill",
     )
     val ink by animateColorAsState(
         when {
-            on -> if (focused) tones.onLabel else tones.ink
-            focused -> tones.ink
-            else -> LauncherColors.ContentIcon
+            on -> if (focused) scheme.colors.onSecondaryContainer else scheme.colors.onPrimary
+            focused -> scheme.colors.onPrimary
+            else -> ComponentColors.TileIcon
         },
         fade,
         label = "ink",
     )
     @Composable
     fun to(value: Dp) = animateDpAsState(value, LauncherMotion.swell(), label = "segment").value.coerceAtLeast(0.dp)
-    val start = to(if (on || first) 34.dp else 14.dp)
-    val end = to(if (on || last) 34.dp else 14.dp)
+    val start = to(if (on || first) SegmentTokens.RoundCorner else SegmentTokens.InnerCorner)
+    val end = to(if (on || last) SegmentTokens.RoundCorner else SegmentTokens.InnerCorner)
     Box(
         Modifier
             .semantics { selected = on }
-            .height(68.dp)
+            .height(SegmentTokens.Height)
             .background(fill, RoundedCornerShape(start, end, end, start))
-            .defaultMinSize(minWidth = 80.dp)
-            .padding(horizontal = to(if (on) 34.dp else 22.dp)),
+            .defaultMinSize(minWidth = SegmentTokens.MinWidth)
+            .padding(horizontal = to(if (on) SegmentTokens.SelectedPadding else SegmentTokens.Padding)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = LauncherType.Chip, color = ink, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLargeEmphasized, color = ink, maxLines = 1)
     }
 }

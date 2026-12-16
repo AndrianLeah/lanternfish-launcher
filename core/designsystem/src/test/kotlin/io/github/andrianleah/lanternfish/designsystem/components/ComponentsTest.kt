@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
+import io.github.andrianleah.lanternfish.designsystem.AppTheme
+import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import android.content.Context
@@ -101,6 +103,15 @@ class ComponentsTest {
         val found = mutableListOf<TextLayoutResult>()
         val _ = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(found)
         return found.single()
+    }
+
+    /** A row drawn in an app's colours keeps the launcher's own white for its label: only the app's roles change. */
+    @Test
+    fun settingRowLabelStaysNeutral() {
+        rule.setContent {
+            LauncherTheme { AppTheme(AppColorScheme.Own) { SettingRow("Clock", "24-hour", RowKind.VALUE, info()) } }
+        }
+        assertEquals(NeutralColorScheme.onSurface, fitted("Clock").layoutInput.style.color)
     }
 
     /** A name is as large as it can be in two lines, and no word of it is broken to get there. */

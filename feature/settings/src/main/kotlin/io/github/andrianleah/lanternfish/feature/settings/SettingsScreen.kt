@@ -303,7 +303,7 @@ fun SettingsScreen(
                 NavItem(
                     icon = ImageVector.vectorResource(entry.icon),
                     label = stringResource(entry.label),
-                    tones = entry.tones,
+                    scheme = entry.tones,
                     selected = entry.section == section,
                     dot = entry.section == SettingsSection.ABOUT && state.update.release != null,
                     onClick = { firstRow.requestFocus() },
@@ -326,7 +326,7 @@ fun SettingsScreen(
             NavItem(
                 icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
                 label = stringResource(R.string.settings_device_settings),
-                tones = AppColorScheme.Grey,
+                scheme = AppColorScheme.Grey,
                 onClick = onDeviceSettings,
                 modifier = Modifier.focusRequester(deviceSettings).testTag(SettingsTags.DEVICE_SETTINGS),
             )

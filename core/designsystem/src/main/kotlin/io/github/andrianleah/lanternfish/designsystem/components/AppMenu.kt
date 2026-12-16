@@ -1,8 +1,9 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxSize
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -27,19 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
-import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
-private val MenuShape = RoundedCornerShape(32.dp)
+private val MenuShape = RoundedCornerShape(AppMenuTokens.Corner)
 
 /** The long-press menu of an app: its icon and name on top, then the actions. */
 @Composable
@@ -49,21 +44,32 @@ fun AppMenu(
     modifier: Modifier = Modifier,
     items: @Composable ColumnScope.() -> Unit,
 ) {
+    val neutral = LauncherTheme.neutral
+    val shadow = Shadow(
+        radius = AppMenuTokens.ShadowRadius,
+        color = neutral.scrim.copy(alpha = AppMenuTokens.SHADOW_ALPHA),
+        offset = AppMenuTokens.ShadowOffset,
+    )
     Column(
         modifier
-            .width(492.dp)
-            .dropShadow(MenuShape, Shadow(radius = 64.dp, color = Color.Black.copy(alpha = 0.8f), offset = DpOffset(0.dp, 24.dp)))
-            .background(LauncherColors.SurfaceContainerHigh, MenuShape)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .width(AppMenuTokens.Width)
+            .dropShadow(MenuShape, shadow)
+            .background(neutral.surfaceContainerLow, MenuShape)
+            .padding(AppMenuTokens.Padding),
+        verticalArrangement = Arrangement.spacedBy(AppMenuTokens.ItemGap),
     ) {
         Row(
-            Modifier.width(460.dp).height(68.dp).padding(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            Modifier.width(MenuItemTokens.Width).height(AppMenuTokens.HeaderHeight).padding(
+                start = AppMenuTokens.HeaderPaddingHorizontal,
+                top = AppMenuTokens.HeaderPaddingTop,
+                end = AppMenuTokens.HeaderPaddingHorizontal,
+                bottom = AppMenuTokens.HeaderPaddingBottom,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(AppMenuTokens.HeaderGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(icon, 40.dp, LauncherColors.ContentIcon, LauncherColors.SurfaceContainerHigh)
-            Text(title, style = LauncherType.Menu, color = LauncherColors.ContentPrimary, maxLines = 1)
+            AppIcon(icon, AppMenuTokens.HeaderIconSize, ComponentColors.TileIcon, neutral.surfaceContainerLow)
+            Text(title, style = MaterialTheme.typography.labelLarge, color = neutral.onSurface, maxLines = 1)
         }
         items()
     }
@@ -81,12 +87,13 @@ fun MenuItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = if (focused) focusInk else LauncherColors.ContentPrimary
-    val corner by animateDpAsState(if (focused) 35.dp else 20.dp, LauncherMotion.settle(), label = "corner")
+    val neutral = LauncherTheme.neutral
+    val ink = if (focused) focusInk else neutral.onSurface
+    val corner by animateDpAsState(if (focused) MenuItemTokens.FocusCorner else MenuItemTokens.RestCorner, LauncherMotion.settle(), label = "corner")
     val fill = when {
         focused -> focusFill
-        selected -> LauncherColors.SurfaceShape
-        else -> LauncherColors.SurfaceShape.copy(alpha = 0f)
+        selected -> neutral.surfaceContainerHigh
+        else -> neutral.surfaceContainerHigh.copy(alpha = 0f)
     }
     FlatSurface(
         onClick = onClick,
@@ -94,18 +101,21 @@ fun MenuItem(
         container = fill,
         content = ink,
         interactionSource = interaction,
-        modifier = modifier.width(460.dp).height(70.dp),
+        modifier = modifier.width(MenuItemTokens.Width).height(MenuItemTokens.Height),
     ) {
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            Modifier.fillMaxSize().padding(horizontal = MenuItemTokens.PaddingHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(MenuItemTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(32.dp))
+            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(MenuItemTokens.IconSize))
             // A long one, as some are in German, takes two lines.
-            Text(label, style = LauncherType.Menu.copy(lineHeight = 29.sp), color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            // 12 after the label: the row's 18 spacing, less 6.
-            if (dot) Box(Modifier.offset(x = (-6).dp).size(10.dp).background(ink, CircleShape).testTag(DOT_TAG))
+            val style = MaterialTheme.typography.labelLarge.copy(lineHeight = MenuItemTokens.LabelLineHeight)
+            Text(label, style = style, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (dot) {
+                val dot = Modifier.offset(x = MenuItemTokens.DotGap - MenuItemTokens.Gap).size(MenuItemTokens.DotSize)
+                Box(dot.background(ink, CircleShape).testTag(DOT_TAG))
+            }
         }
     }
 }
