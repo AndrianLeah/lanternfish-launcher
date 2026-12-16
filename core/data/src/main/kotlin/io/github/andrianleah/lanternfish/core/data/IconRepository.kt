@@ -42,12 +42,15 @@ class IconRepository(
     /** The launcher's interface icons by name, which the table of system apps names. */
     private val setDrawables: Map<String, Int>,
     private val resolver: IconResolver,
+    /** The display scale picture icons are made for: as large and as detailed as the TV shows them. */
+    private val screenScale: ScreenScale = ScreenScale { 1f },
 ) : AppIcons {
     /** The interface icons and the table of system apps, read from the design system's resources and assets. */
-    @Inject constructor(@ApplicationContext context: Context) : this(
+    @Inject constructor(@ApplicationContext context: Context, screenScale: ScreenScale) : this(
         context,
         IconSet.drawables(context.resources),
         IconResolver(IconSet.systemIcons(context.assets)),
+        screenScale,
     )
 
     /**
@@ -196,8 +199,10 @@ class IconRepository(
         null
     }
 
-    private fun packPicture(res: Resources, id: Int): IconSource =
-        IconSource.Picture(res.getDrawable(id, null).toImage())
+    private fun packPicture(res: Resources, id: Int): IconSource {
+        val scale = screenScale.current()
+        return IconSource.Picture(loadPicture(Picture.Pack(res, id), scale).toImage(scale))
+    }
 
     /** The icon for an app the pack has none for, by the fallback setting [missing]. */
     private fun fallback(app: AppEntry, missing: MissingIcon, locale: Locale): IconSource = when (missing) {
@@ -210,15 +215,53 @@ class IconRepository(
     private fun letter(app: AppEntry, locale: Locale): IconSource = IconSource.Letter(Monogram.of(app.label, locale))
 
     private fun appPicture(app: AppEntry): IconSource? = try {
-        val icon = context.packageManager.getActivityIcon(
-            android.content.ComponentName(app.packageName, app.activityName),
-        )
-        IconSource.Picture(icon.toImage())
+        val scale = screenScale.current()
+        val component = android.content.ComponentName(app.packageName, app.activityName)
+        IconSource.Picture(loadPicture(Picture.App(component), scale).toImage(scale))
     } catch (_: Exception) {
         null
     }
 
-    private fun Drawable.toImage(): ImageBitmap = toBitmap(ICON_PX, ICON_PX).asImageBitmap()
+    /** Where a picture icon's drawable comes from: a pack's drawable [id], or an app activity's own icon. */
+    private sealed interface Picture {
+        class Pack(val res: Resources, val id: Int) : Picture
+
+        class App(val component: android.content.ComponentName) : Picture
+    }
+
+    /**
+     * The [picture]'s drawable, loaded at the device's density times the display [scale] so that its bitmap
+     * is as detailed as the TV shows it. An app's icon falls back to the system's when its own resource cannot be read.
+     */
+    private fun loadPicture(picture: Picture, scale: Float): Drawable {
+        val density = IconSizes.density(context.resources.displayMetrics.densityDpi, scale)
+        return when (picture) {
+            is Picture.Pack -> picture.res.getDrawableForDensity(picture.id, density, null)
+                ?: picture.res.getDrawable(picture.id, null)
+            is Picture.App -> appDrawable(picture.component, density)
+        }
+    }
+
+    private fun appDrawable(component: android.content.ComponentName, density: Int): Drawable {
+        val pm = context.packageManager
+        val own = try {
+            val info = pm.getActivityInfo(component, 0)
+            val resource = info.iconResource
+            if (resource == 0) {
+                null
+            } else {
+                pm.getResourcesForApplication(info.applicationInfo).getDrawableForDensity(resource, density, null)
+            }
+        } catch (_: Exception) {
+            null
+        }
+        return own ?: pm.getActivityIcon(component)
+    }
+
+    private fun Drawable.toImage(scale: Float): ImageBitmap {
+        val px = IconSizes.small(scale)
+        return toBitmap(px, px).asImageBitmap()
+    }
 
     private fun Drawable.scaledBitmap(max: Int): Bitmap {
         val w = intrinsicWidth.takeIf { it > 0 } ?: max
@@ -228,7 +271,6 @@ class IconRepository(
     }
 
     private companion object {
-        const val ICON_PX = 128
         const val MAX_PALETTE_PX = 96
         val THEME_ACTIONS = listOf("org.adw.launcher.THEMES", "com.novalauncher.THEME")
 
