@@ -157,7 +157,7 @@
   /* Layout. The page is this wide at most: on a larger screen the margins grow, and only the colours reach the
      edges. It grows a little with the window, as long as a picture of a TV still fits in its height. */
   --layout-page: clamp(1440px, min(66vw, 140vh), 1760px);
-  --layout-margin: max(clamp(20px, 4vw, 72px), (100% - var(--layout-page)) / 2);
+  --layout-margin: max(clamp(var(--space-24), 4vw, var(--space-72)), (100% - var(--layout-page)) / 2);
   --focus-ring-width: 3px;
   --focus-ring-offset: var(--space-4);
   --link-underline-offset: .18em;
