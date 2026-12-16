@@ -26,8 +26,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w960dp-h540dp-xhdpi")
 class FullResolutionHostTest {
-    private val drawn = ArrayList<Float>()
-    private val recording = LayerDrawer { _, scale, _ -> drawn += scale }
+    /** The width of the content each time the layer was drawn. */
+    private val drawn = ArrayList<Int>()
+    private val recording = LayerDrawer { _, content -> drawn += content.width }
 
     private fun laidOut(scale: Float, drawer: LayerDrawer = recording) = laidOut(ScaleSource { scale }, drawer)
 
@@ -81,16 +82,47 @@ class FullResolutionHostTest {
     }
 
     @Test
-    fun theLayerIsDrawnAtTheScale() {
+    fun theLayerIsDrawnFromTheContentAtItsOwnSize() {
         val host = laidOut(2f)
         host.onLayerReady()
         host.renderLayer()
-        assertEquals(listOf(2f), drawn)
+        assertEquals(listOf(3840), drawn)
+    }
+
+    @Test
+    fun theContentIsLaidOutAtTheDisplaysSize() {
+        // Laid out as large as the display, and shown in the window at its size: drawn 1:1 into the layer, its text and
+        // vector icons are made at the display's resolution rather than enlarged.
+        val content = laidOut(2f).content
+        assertEquals(3840, content.width)
+        assertEquals(2160, content.height)
+        assertEquals(0.5f, content.scaleX, 0f)
+        assertEquals(0.5f, content.scaleY, 0f)
+        assertEquals(0f, content.pivotX, 0f)
+        assertEquals(0f, content.pivotY, 0f)
+    }
+
+    @Test
+    fun atScaleOneTheContentIsTheWindowsSize() {
+        val content = laidOut(1f).content
+        assertEquals(1920, content.width)
+        assertEquals(1f, content.scaleX, 0f)
+    }
+
+    @Test
+    fun aNewScaleLaysTheContentOutAgain() {
+        var scale = 2f
+        val host = laidOut(ScaleSource { scale })
+        scale = 1f
+        host.rescale()
+        idle()
+        assertEquals(1920, host.content.width)
+        assertEquals(1f, host.content.scaleX, 0f)
     }
 
     @Test
     fun aFailedLayerSendsDrawingBackToTheWindowForGood() {
-        val host = laidOut(2f, drawer = { _, _, _ -> error("no surface") })
+        val host = laidOut(2f, drawer = { _, _ -> error("no surface") })
         host.onLayerReady()
         host.renderLayer()
         assertTrue(host.drawsInWindow)

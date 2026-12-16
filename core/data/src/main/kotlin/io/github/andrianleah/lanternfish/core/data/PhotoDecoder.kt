@@ -17,8 +17,9 @@ import javax.inject.Inject
 
 fun interface PhotoDecoder {
     /**
-     * The photo at [uri], decoded as large as it is drawn: [drawnEdge] is its long edge on the screen, in window
-     * pixels. Null when it cannot be decoded.
+     * The photo at [uri], decoded as large as it is drawn: [drawnEdge] is its long edge on the screen, in the pixels
+     * the interface is laid out in (the display's, under a host that draws at its resolution). Null when it cannot be
+     * decoded.
      */
     suspend fun decode(uri: String, drawnEdge: Int): ImageBitmap?
 }

@@ -16,12 +16,10 @@ object DecodeSize {
     }
 
     /**
-     * The long edge to decode a photo at: the edge it is drawn at in window pixels, [drawnEdge], times the display
-     * [scale], so that a photo on a Shield at 4K is decoded as large as the TV shows it. An unknown edge counts as a
-     * full-screen one.
+     * The long edge to decode a photo at: [drawnEdge], the edge it is drawn at in the display's pixels, so that a
+     * photo on a Shield at 4K is decoded as large as the TV shows it. An unknown edge counts as a full-screen one at
+     * the display [scale].
      */
-    fun edge(drawnEdge: Int, scale: Float): Int {
-        val edge = if (drawnEdge > 0) drawnEdge else FULL_SCREEN_EDGE
-        return (edge * scale.coerceAtLeast(1f)).roundToInt()
-    }
+    fun edge(drawnEdge: Int, scale: Float): Int =
+        if (drawnEdge > 0) drawnEdge else (FULL_SCREEN_EDGE * scale.coerceAtLeast(1f)).roundToInt()
 }

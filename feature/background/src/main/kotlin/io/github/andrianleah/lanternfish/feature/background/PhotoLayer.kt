@@ -56,7 +56,7 @@ internal fun PhotoLayer(
     val minutes = settings.backgroundPhotoMinutes
     val chosen = settings.backgroundPhoto
     var shown by remember { mutableStateOf<ShownPhoto?>(null) }
-    // Decoded as large as the screen shows it: its width in window pixels here, times the display scale when decoded.
+    // Decoded as large as the screen shows it: its width in the display's pixels, under a host that draws at its size.
     val edge = with(LocalDensity.current) { LayoutTokens.ScreenWidth.roundToPx() }
     // Photos that could not be drawn: kept while other screens show, or the turn would change on the way back.
     val broken = remember(folder) { HashSet<String>() }

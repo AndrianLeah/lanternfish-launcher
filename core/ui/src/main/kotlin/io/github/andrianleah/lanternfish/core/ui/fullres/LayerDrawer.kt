@@ -5,23 +5,23 @@ import android.graphics.PorterDuff
 import android.view.SurfaceHolder
 import android.view.View
 
-/** Draws [content] into the layer behind [holder], [scale] times its size. Throws when the layer cannot be drawn. */
+/** Draws [content] into the layer behind [holder], at its own size. Throws when the layer cannot be drawn. */
 internal fun interface LayerDrawer {
-    fun draw(holder: SurfaceHolder, scale: Float, content: View)
+    fun draw(holder: SurfaceHolder, content: View)
 }
 
 /**
  * The layer's hardware canvas, cleared to transparent so the moving background shows where the interface paints
- * nothing, then the interface drawn into it scaled up: text and shapes are drawn at the display's resolution rather
- * than enlarged afterwards.
+ * nothing, then the interface drawn into it pixel for pixel: it is laid out at the layer's size, so its text, shapes
+ * and icons are made at the display's resolution. (Drawn at the window's size and scaled up, Compose's text and vector
+ * icons stay as soft as the window's.)
  */
 internal object SurfaceLayerDrawer : LayerDrawer {
-    override fun draw(holder: SurfaceHolder, scale: Float, content: View) {
+    override fun draw(holder: SurfaceHolder, content: View) {
         val surface = holder.surface
         val canvas = surface.lockHardwareCanvas()
         try {
             canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-            canvas.scale(scale, scale)
             content.draw(canvas)
         } finally {
             surface.unlockCanvasAndPost(canvas)

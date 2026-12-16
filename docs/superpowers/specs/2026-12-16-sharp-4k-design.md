@@ -81,13 +81,14 @@ One number: how many of the display's own pixels one window pixel covers.
 A view that every full-screen window of the launcher uses in place of `setContent`. Its children, bottom to top:
 
 1. **The underlay:** a container for views that draw their own surface, i.e. the moving background (3).
-2. **The Compose view:** where the content lays out, takes focus and receives the remote's keys.
+2. **The Compose view:** where the content lays out, takes focus and receives the remote's keys. It is laid out at the host's size × the scale (3840 × 2160 on the Shield) and shown in the window at the host's size (a view scale of 1 / the scale from its top-left corner). The launcher's theme takes the scale into its density, so the 1920 grid spans the display's pixels.
 3. **The 4K layer:** a `SurfaceView` set on top of the window (`setZOrderOnTop`), translucent, its buffer fixed at the host's size × the scale.
 
 How it behaves:
 
 - **Scale 1:** there is no 4K layer. The Compose view draws into the window exactly as today.
-- **Scale above 1, layer ready:** on every draw of the window (`ViewTreeObserver.OnDrawListener`), the host takes the layer's hardware canvas, clears it to transparent, scales it by the scale, draws the Compose view into it, and posts it. The window itself draws only the following: its area cleared to transparent, the underlay, and the 4K layer's own view. It does not draw the Compose view.
+- **Scale above 1, layer ready:** on every draw of the window (`ViewTreeObserver.OnDrawListener`), the host takes the layer's hardware canvas, clears it to transparent, draws the Compose view into it pixel for pixel, and posts it.
+- **Changed during verification (Task 8):** the first build scaled the canvas by the scale and drew a Compose view laid out at the window's size. On the emulator at scale 2, shapes and pictures came out sharp but Compose's text and its vector icons (`Icon`, whose painter caches a bitmap at the size it is laid out) stayed as soft as the window's. Text drawn straight into the same scaled canvas was sharp, so the cause lies in how Compose draws, not in the layer. Laying the content out at the display's size removes the scaling altogether, and with it both problems. The window itself draws only the following: its area cleared to transparent, the underlay, and the 4K layer's own view. It does not draw the Compose view.
 - **Never black:** until the layer is ready, and from the first failure to take or post its canvas, the window draws the Compose view itself, as today. A failure is logged once, and that host draws in the window until it is recreated. At worst a screen is as soft as today, never empty.
 - **The scale changes:** the layer gets a new buffer size, or goes away at scale 1.
 - **Behind another app:** Android releases the layer's buffers when the window is hidden, so the extra memory is used only while the launcher is in front.

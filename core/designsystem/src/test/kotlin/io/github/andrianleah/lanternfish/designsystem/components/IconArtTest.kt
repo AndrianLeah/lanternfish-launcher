@@ -39,9 +39,10 @@ class IconArtTest {
             },
         )
         rule.setContent {
-            // In the launcher's theme 1 dp is 1 window pixel.
-            LauncherTheme {
-                CompositionLocalProvider(LocalDisplayScale provides 2f) {
+            // As under a host: the display is twice the window, and the theme lays its grid out at the display's size,
+            // 1 dp to 2 pixels.
+            CompositionLocalProvider(LocalDisplayScale provides 2f) {
+                LauncherTheme {
                     art = rememberIconArt(source, large)
                 }
             }

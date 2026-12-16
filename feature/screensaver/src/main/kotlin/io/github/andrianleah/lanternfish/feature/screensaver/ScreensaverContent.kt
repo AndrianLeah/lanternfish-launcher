@@ -76,7 +76,7 @@ fun ScreensaverContent(
     val time by rememberMinute(now)
     var scene by remember(photos, settings) { mutableStateOf(if (photos.isNullOrEmpty() || isNight(settings, now())) Scene.CLOCK else Scene.BLANK) }
     var show by remember(photos, settings) { mutableStateOf<Show?>(null) }
-    // Photos are decoded as large as they are drawn: in window pixels here, times the display scale when decoded.
+    // Photos are decoded as large as they are drawn: in the display's pixels, under a host that draws at its size.
     val fullEdge = with(LocalDensity.current) { LayoutTokens.ScreenWidth.roundToPx() }
     val albumEdge = with(LocalDensity.current) { AlbumSaverTokens.PhotoEdge.roundToPx() }
 

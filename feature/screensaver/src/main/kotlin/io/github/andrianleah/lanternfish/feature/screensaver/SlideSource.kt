@@ -38,7 +38,8 @@ internal fun interface Slides {
 
 /**
  * The slides that [settings]' style shows; [colourOf] gives a decoded photo's colour. Photos are decoded as large as
- * they are drawn, in window pixels: [fullEdge] for a full-screen photo, [albumEdge] for one in the album's tiles.
+ * they are drawn, in the pixels the interface is laid out in: [fullEdge] for a full-screen photo, [albumEdge] for one in
+ * the album's tiles.
  */
 internal fun slidesOf(
     photos: List<Photo>,

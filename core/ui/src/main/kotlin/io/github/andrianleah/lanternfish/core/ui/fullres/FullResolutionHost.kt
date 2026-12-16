@@ -25,10 +25,11 @@ import kotlin.math.roundToInt
  * A window's interface, drawn at the display's own resolution where the display is larger than the window.
  *
  * The Shield sends 3840 × 2160 to a 4K TV but gives every app a 1920 × 1080 window, which its display hardware then
- * enlarges: everything an app draws there is soft. This host keeps the [content] in the window, where it lays out,
- * takes the focus and receives the remote's keys, but draws it into a layer on top of the window whose buffer is the
- * window's size times the display scale; the display hardware places that buffer pixel for pixel. Under the window
- * lies the [underlay], for views that draw their own surface.
+ * enlarges: everything an app draws there is soft. This host lays the [content] out at the display's size, and keeps
+ * it in the window at the window's size, where it takes the focus and receives the remote's keys; it draws it into a
+ * layer on top of the window whose buffer is the display's size, pixel for pixel, and the display hardware places that
+ * buffer pixel for pixel too. The content sees the display scale as [LocalDisplayScale], which the launcher's theme
+ * takes into its density. Under the window lies the [underlay], for views that draw their own surface.
  *
  * Where the display is no larger than the window there is no layer, and the content draws into the window as any
  * view does. Until the layer is ready, and for good once drawing into it fails, the window draws the content too:
@@ -113,8 +114,24 @@ class FullResolutionHost internal constructor(
         rescale()
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // The content as large as the display: the window shows it at its own size, the layer pixel for pixel.
+        val scale = scaleState.floatValue
+        content.measure(
+            MeasureSpec.makeMeasureSpec((measuredWidth * scale).roundToInt(), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec((measuredHeight * scale).roundToInt(), MeasureSpec.EXACTLY),
+        )
+    }
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        val scale = scaleState.floatValue
+        content.layout(0, 0, content.measuredWidth, content.measuredHeight)
+        content.pivotX = 0f
+        content.pivotY = 0f
+        content.scaleX = 1f / scale
+        content.scaleY = 1f / scale
         // A layer added as the host's size is first known, during this layout, was not measured with the other
         // children: left without a size, it would never get its surface.
         val current = layer ?: return
@@ -127,7 +144,11 @@ class FullResolutionHost internal constructor(
     /** Reads the display scale again, and adds, resizes or removes the layer to match it. */
     internal fun rescale() {
         val scale = scaleSource.scaleOf(this)
-        scaleState.floatValue = scale
+        if (scale != scaleState.floatValue) {
+            scaleState.floatValue = scale
+            // The content is laid out at the display's size. Posted: this may run while the host is being laid out.
+            post { requestLayout() }
+        }
         if (failed || scale <= 1f || width == 0 || height == 0) {
             removeLayer()
             return
@@ -159,7 +180,7 @@ class FullResolutionHost internal constructor(
         val size = layerSize ?: return
         if (!ready || failed || width == 0) return
         try {
-            layerDrawer.draw(current.holder, size.width.toFloat() / width, content)
+            layerDrawer.draw(current.holder, content)
         } catch (e: Exception) {
             Log.w(TAG, "Cannot draw at the display's resolution: the window draws the interface from now on", e)
             failed = true

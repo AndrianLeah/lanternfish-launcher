@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.isSpecified
-import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
 import kotlin.math.roundToInt
 
 /**
@@ -43,9 +42,9 @@ internal sealed interface IconArt {
 }
 
 /**
- * [source] as art to draw. A picture drawn as [large] as this on a display larger than the window, larger than its
- * small copy, is drawn from a copy made at that size once it is ready; until then, and if it cannot be made, from the
- * small one.
+ * [source] as art to draw. A picture drawn as [large] as this, larger than its small copy, is drawn from a copy made at
+ * that size once it is ready; until then, and if it cannot be made, from the small one. Under a host that draws at the
+ * display's resolution the pixels are the display's.
  */
 @Composable
 internal fun rememberIconArt(source: IconSource, large: Dp = Dp.Unspecified): IconArt {
@@ -67,14 +66,13 @@ internal fun rememberIconArt(source: IconSource, large: Dp = Dp.Unspecified): Ic
 private class LargeCopy(val source: IconSource, val bitmap: ImageBitmap)
 
 /**
- * The copy of [source] made at [large] in the display's pixels, when it is a picture whose small copy is smaller; null
- * otherwise, and until it is ready. It is let go when the picture no longer needs it.
+ * The copy of [source] made at [large], when it is a picture whose small copy is smaller; null otherwise, and until it
+ * is ready. It is let go when the picture no longer needs it.
  */
 @Composable
 private fun rememberLargeCopy(source: IconSource, large: Dp): ImageBitmap? {
     val maker = (source as? IconSource.Picture)?.large
-    val scale = LocalDisplayScale.current
-    val px = if (large.isSpecified) (with(LocalDensity.current) { large.toPx() } * scale).roundToInt() else 0
+    val px = if (large.isSpecified) with(LocalDensity.current) { large.toPx() }.roundToInt() else 0
     val wanted = maker != null && px > (source as IconSource.Picture).bitmap.width
     val copy by produceState<LargeCopy?>(null, source, px) {
         value = null

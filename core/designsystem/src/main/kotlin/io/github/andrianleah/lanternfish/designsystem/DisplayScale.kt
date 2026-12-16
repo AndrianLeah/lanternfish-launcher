@@ -17,5 +17,9 @@ object DisplayScale {
     }
 }
 
-/** The [DisplayScale] of the window the content is drawn in: 1 outside a host that draws at the display's resolution. */
+/**
+ * The [DisplayScale] of the window the content is drawn in: 1 outside a host that draws at the display's resolution.
+ * Under one, the content is laid out at the display's size, which [LauncherTheme] takes into its density: its pixels
+ * are the display's.
+ */
 val LocalDisplayScale: ProvidableCompositionLocal<Float> = staticCompositionLocalOf { 1f }
