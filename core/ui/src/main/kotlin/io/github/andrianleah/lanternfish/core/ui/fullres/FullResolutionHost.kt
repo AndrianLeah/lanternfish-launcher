@@ -113,6 +113,17 @@ class FullResolutionHost internal constructor(
         rescale()
     }
 
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        // A layer added as the host's size is first known, during this layout, was not measured with the other
+        // children: left without a size, it would never get its surface.
+        val current = layer ?: return
+        if (current.width != width || current.height != height) {
+            current.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+            current.layout(0, 0, width, height)
+        }
+    }
+
     /** Reads the display scale again, and adds, resizes or removes the layer to match it. */
     internal fun rescale() {
         val scale = scaleSource.scaleOf(this)

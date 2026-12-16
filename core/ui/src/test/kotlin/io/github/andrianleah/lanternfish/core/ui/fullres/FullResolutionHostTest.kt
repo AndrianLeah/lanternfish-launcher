@@ -64,6 +64,15 @@ class FullResolutionHostTest {
     }
 
     @Test
+    fun theLayerCoversTheHost() {
+        // Added while the host is first laid out: a layer left without a size never gets its surface.
+        val host = laidOut(2f)
+        val layer = host.getChildAt(host.childCount - 1)
+        assertEquals(1920, layer.width)
+        assertEquals(1080, layer.height)
+    }
+
+    @Test
     fun drawsInTheWindowUntilTheLayerIsReady() {
         val host = laidOut(2f)
         assertTrue(host.drawsInWindow)
