@@ -36,7 +36,7 @@ Changing the device instead does not work: `wm size 3840x2160` does not take on 
 
 - Other apps, video, the system keyboard and system dialogs: not the launcher's to draw.
 - Aurora, Nebula and Matrix: soft by design, they keep their 960 × 540 buffer. At 4K they would cost sixteen times the work for no visible gain.
-- Pictures that are small at their source: app banners and icons from other packs or from the apps themselves. They are drawn at the screen's resolution from the picture there is. The largest icon (Stage's art, 390 dp) is already enlarged from its picture today.
+- More detail than a picture holds: an app or an icon pack that ships only a small picture stays as soft as that picture when the home shows it large.
 - A setting to turn it off.
 - The website. Its own fix rides on the same branch: see Delivery.
 
@@ -125,10 +125,21 @@ A photo is decoded at the size it is drawn on the screen, in the display's pixel
 
 A full-screen photo at 4K takes 33 MB of graphics memory instead of 8 MB. The decoder's existing fallback for running out of memory stays.
 
-### 5. Icons from pictures
+### 5. Icons
 
-- `IconRepository` turns picture icons into bitmaps of 128 × the scale: 256 on the Shield.
-- The icon pack's glyphs are vectors and need nothing.
+The icon pack's glyphs, the system table's glyphs and the letters are drawn as paths and text (`IconArt`): sharp at any size, at no cost.
+
+Icons that come as pictures (an app's own icon, an icon pack made of images) are soft today for two reasons:
+
+- They are loaded at the TV's density (320 on the Shield), so a pack or an app that ships more detail is loaded at half of it.
+- `IconRepository` shrinks each one to 128 px, while the home shows the focused app's icon at up to 390 dp: Stage's art is enlarged three times even on a 1080p TV.
+
+The change:
+
+- **Loaded at the screen's real detail:** the density × the scale (640 on the Shield at 4K). Pack pictures through `getDrawableForDensity`; an app's own icon through its activity's icon resource at that density.
+- **A small copy for the places that show many icons:** 128 × the scale (256 px on the Shield). The largest of those places is the dock's 68 dp, 136 px at 4K, so it is enough.
+- **A large copy for the one app shown large:** Stage's art (390 dp) and the open block (190 dp) show only the focused app. Its icon is made at that size × the scale (780 px on the Shield) when it comes into focus, from the picture loaded above, and released when it leaves. Until it is ready the small copy is drawn.
+- **Memory:** for 100 picture icons, about 25 MB of small copies (6 MB today), plus 2.4 MB for the large one. Making every icon at the large size would take about 240 MB: that is why only the focused one gets it.
 - The colour sample stays at 96.
 
 ### 6. What may stay soft, and when
@@ -143,7 +154,7 @@ A full-screen photo at 4K takes 33 MB of graphics memory instead of 8 MB. The de
   - The scale rule: 3840 × 2160 on 1920 × 1080 gives 2; equal sizes give 1; a smaller display gives 1; mismatched aspect ratios take the smaller ratio.
   - The decode sizes of each place in 4.
   - The background buffer size for each kind.
-  - The icon bitmap size.
+  - The icon sizes: the load density, the small copy and the large copy.
 - **Robolectric:**
   - The host at scale 1 adds no layer and draws the content in the window.
   - At scale 2 it adds a layer sized at twice its size and draws the content in the window until the layer is ready.
@@ -171,7 +182,7 @@ A full-screen photo at 4K takes 33 MB of graphics memory instead of 8 MB. The de
 
 - **No on/off setting:** the host falls back to window drawing by itself if the 4K layer fails.
 - **Aurora, Nebula and Matrix stay at their soft size.** Only the shape backgrounds go to 4K.
-- **Picture icons at 256 px on the Shield,** not at the size of the largest place they appear. Stage's 390 dp art from a picture icon stays enlarged, as today.
+- **Picture icons: a 256 px copy for the small places, and a full-size copy only for the focused app.** Making every icon full size would take about 240 MB for 100 apps.
 - **While the 4K layer is not ready yet, the window draws the screen.** On coming back to the home, a first frame may be soft rather than black.
 - **The emulator tests the 4K path** by halving its window, since no emulator has the Shield's mismatch.
 
@@ -180,5 +191,6 @@ A full-screen photo at 4K takes 33 MB of graphics memory instead of 8 MB. The de
 - Names of the host, the composition locals and the scale rule.
 - Where the app-wide display reader lives: `core:data` or `core:ui`.
 - The Window and Album frame sizes, from their tokens.
+- How the focused app's large icon reaches Stage's art and the open block.
 - Logging.
 - Whether debug builds keep a frame-time log like the test's.
