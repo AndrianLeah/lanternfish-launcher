@@ -53,10 +53,8 @@ fun GridTile(
     ) {
         Column(
             Modifier.fillMaxSize().padding(
-                start = GridTileTokens.Padding,
-                top = GridTileTokens.PaddingTop,
-                end = GridTileTokens.Padding,
-                bottom = GridTileTokens.Padding,
+                horizontal = GridTileTokens.PaddingHorizontal,
+                vertical = GridTileTokens.PaddingVertical,
             ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

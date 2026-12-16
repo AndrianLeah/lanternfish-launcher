@@ -69,7 +69,13 @@ fun AppMenu(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(icon, AppMenuTokens.HeaderIconSize, ComponentColors.TileIcon, neutral.surfaceContainerLow)
-            Text(title, style = MaterialTheme.typography.labelLarge, color = neutral.onSurface, maxLines = 1)
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                color = neutral.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         items()
     }
