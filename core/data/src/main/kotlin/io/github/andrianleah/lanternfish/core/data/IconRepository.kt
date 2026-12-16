@@ -23,6 +23,7 @@ import io.github.andrianleah.lanternfish.core.icons.Monogram
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.designsystem.components.LargeIcon
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -201,7 +202,8 @@ class IconRepository(
 
     private fun packPicture(res: Resources, id: Int): IconSource {
         val scale = screenScale.current()
-        return IconSource.Picture(loadPicture(Picture.Pack(res, id), scale).toImage(scale))
+        val picture = Picture.Pack(res, id)
+        return IconSource.Picture(loadPicture(picture, scale).toImage(scale), largeOf(picture))
     }
 
     /** The icon for an app the pack has none for, by the fallback setting [missing]. */
@@ -216,10 +218,26 @@ class IconRepository(
 
     private fun appPicture(app: AppEntry): IconSource? = try {
         val scale = screenScale.current()
-        val component = android.content.ComponentName(app.packageName, app.activityName)
-        IconSource.Picture(loadPicture(Picture.App(component), scale).toImage(scale))
+        val picture = Picture.App(android.content.ComponentName(app.packageName, app.activityName))
+        IconSource.Picture(loadPicture(picture, scale).toImage(scale), largeOf(picture))
     } catch (_: Exception) {
         null
+    }
+
+    /**
+     * Makes [picture]'s copy at a large size, loaded again rather than kept: only the icon drawn large holds one, while
+     * it shows. Null when it cannot be made, also when there is no memory for it.
+     */
+    private fun largeOf(picture: Picture) = LargeIcon { px ->
+        withContext(Dispatchers.IO) {
+            try {
+                loadPicture(picture, screenScale.current()).toBitmap(px, px).asImageBitmap()
+            } catch (_: Exception) {
+                null
+            } catch (_: OutOfMemoryError) {
+                null
+            }
+        }
     }
 
     /** Where a picture icon's drawable comes from: a pack's drawable [id], or an app activity's own icon. */

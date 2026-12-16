@@ -187,6 +187,15 @@ class IconRepositoryTest {
         assertEquals(256, (packed as IconSource.Picture).bitmap.width)
     }
 
+    @Test
+    fun pictureIconsOfferALargeCopy() {
+        shadowOf(context.packageManager).addActivityIfNotPresent(ComponentName("app.own", "app.own.Main"))
+        val own = IconRepository(context, emptyMap(), IconResolver(emptyMap()), ScreenScale { 2f })
+            .source(testApp("app.own", "Own"), LauncherSettings(missingIcon = MissingIcon.APP_ICON))
+        val large = runBlocking { (own as IconSource.Picture).large!!.at(780) }
+        assertEquals(780, large!!.width)
+    }
+
     private fun glyph(id: Int) =
         IconSource.Glyph(ImageVector.vectorResource(theme = null, res = context.resources, resId = id))
 
