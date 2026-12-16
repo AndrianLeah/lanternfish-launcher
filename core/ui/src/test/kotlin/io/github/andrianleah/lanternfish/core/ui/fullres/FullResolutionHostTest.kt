@@ -7,6 +7,10 @@ import android.view.View.MeasureSpec
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.IntSize
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -262,6 +266,25 @@ class FullResolutionHostTest {
         assertNull(host.layerSize)
         assertTrue(host.drawsInWindow)
         assertTrue(host.layers().isEmpty())
+    }
+
+    // Measured at the window's size first, the whole interface was measured twice whenever it asked for a layout.
+    @Test
+    fun theContentIsMeasuredOnlyAtTheDisplaysSize() {
+        val widths = ArrayList<Int>()
+        val host = laidOut(2f)
+        host.setContent {
+            Box(
+                Modifier.fillMaxSize().layout { measurable, constraints ->
+                    widths += constraints.maxWidth
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                },
+            )
+        }
+        // Composing it asks the window for a layout, as any change of its size does later.
+        idle()
+        assertEquals(listOf(3840), widths)
     }
 
     @Test

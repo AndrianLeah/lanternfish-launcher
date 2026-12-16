@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.IntSize
+import androidx.core.view.isGone
 import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
 import kotlin.math.roundToInt
 
@@ -139,13 +140,22 @@ class FullResolutionHost internal constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        // The content as large as the display: the window shows it at its own size, the layer pixel for pixel.
+        val width = getDefaultSize(suggestedMinimumWidth, widthMeasureSpec)
+        val height = getDefaultSize(suggestedMinimumHeight, heightMeasureSpec)
+        setMeasuredDimension(width, height)
+        // The content as large as the display: the window shows it at its own size, the layer pixel for pixel. Each
+        // child is measured once: the frame's own pass measured the content at the window's size first, and so the
+        // whole interface twice whenever it asked for a layout.
         val scale = scaleState.floatValue
-        content.measure(
-            MeasureSpec.makeMeasureSpec((measuredWidth * scale).roundToInt(), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec((measuredHeight * scale).roundToInt(), MeasureSpec.EXACTLY),
-        )
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child.isGone) continue
+            val factor = if (child === content) scale else 1f
+            child.measure(
+                MeasureSpec.makeMeasureSpec((width * factor).roundToInt(), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec((height * factor).roundToInt(), MeasureSpec.EXACTLY),
+            )
+        }
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
