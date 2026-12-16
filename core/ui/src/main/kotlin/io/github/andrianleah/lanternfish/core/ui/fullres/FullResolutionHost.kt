@@ -1,0 +1,194 @@
+package io.github.andrianleah.lanternfish.core.ui.fullres
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.hardware.display.DisplayManager
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.ViewTreeObserver
+import android.widget.FrameLayout
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.IntSize
+import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
+import kotlin.math.roundToInt
+
+/**
+ * A window's interface, drawn at the display's own resolution where the display is larger than the window.
+ *
+ * The Shield sends 3840 × 2160 to a 4K TV but gives every app a 1920 × 1080 window, which its display hardware then
+ * enlarges: everything an app draws there is soft. This host keeps the [content] in the window, where it lays out,
+ * takes the focus and receives the remote's keys, but draws it into a layer on top of the window whose buffer is the
+ * window's size times the display scale; the display hardware places that buffer pixel for pixel. Under the window
+ * lies the [underlay], for views that draw their own surface.
+ *
+ * Where the display is no larger than the window there is no layer, and the content draws into the window as any
+ * view does. Until the layer is ready, and for good once drawing into it fails, the window draws the content too:
+ * at worst a screen is as soft as it would be without the host, never empty.
+ */
+class FullResolutionHost internal constructor(
+    context: Context,
+    private val scaleSource: ScaleSource,
+    private val layerDrawer: LayerDrawer,
+) : FrameLayout(context) {
+    constructor(context: Context) : this(context, DisplayModeScale, SurfaceLayerDrawer)
+
+    /** Views that draw their own surface go here, under the window, so the window places them. */
+    val underlay = FrameLayout(context)
+
+    /** Where the interface is composed. */
+    val content = ComposeView(context)
+
+    private val scaleState = mutableFloatStateOf(1f)
+    private var layer: SurfaceView? = null
+    private var ready = false
+    private var failed = false
+
+    /** The layer's buffer, the host's size times the display scale; null when there is no layer. */
+    internal var layerSize: IntSize? = null
+        private set
+
+    /** Whether the window draws the content itself, as it does without a layer, before the layer is ready and after a failure. */
+    internal val drawsInWindow: Boolean get() = layer == null || !ready || failed
+
+    private val layerCallback = object : SurfaceHolder.Callback {
+        override fun surfaceCreated(holder: SurfaceHolder) = Unit
+        override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = onLayerReady()
+        override fun surfaceDestroyed(holder: SurfaceHolder) = onLayerGone()
+    }
+
+    // Every time the window draws, the layer is drawn too: whatever changed in the content asked the window to draw.
+    private val drawListener = ViewTreeObserver.OnDrawListener { renderLayer() }
+
+    // The Shield may switch the TV to another mode, for instance to match a video's resolution.
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) = Unit
+        override fun onDisplayRemoved(displayId: Int) = Unit
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId == display?.displayId) rescale()
+        }
+    }
+
+    init {
+        addView(underlay, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    /** The interface, which sees the display scale as [LocalDisplayScale] and this host's [underlay] as [LocalUnderlay]. */
+    fun setContent(content: @Composable () -> Unit) {
+        val underlay = Underlay { view ->
+            this.underlay.addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            ({ this.underlay.removeView(view) })
+        }
+        this.content.setContent {
+            CompositionLocalProvider(LocalDisplayScale provides scaleState.floatValue, LocalUnderlay provides underlay) {
+                content()
+            }
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnDrawListener(drawListener)
+        context.getSystemService(DisplayManager::class.java)?.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
+        rescale()
+    }
+
+    override fun onDetachedFromWindow() {
+        context.getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
+        viewTreeObserver.removeOnDrawListener(drawListener)
+        super.onDetachedFromWindow()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        rescale()
+    }
+
+    /** Reads the display scale again, and adds, resizes or removes the layer to match it. */
+    internal fun rescale() {
+        val scale = scaleSource.scaleOf(this)
+        scaleState.floatValue = scale
+        if (failed || scale <= 1f || width == 0 || height == 0) {
+            removeLayer()
+            return
+        }
+        val size = IntSize((width * scale).roundToInt(), (height * scale).roundToInt())
+        val current = layer ?: addLayer()
+        if (size != layerSize) {
+            current.holder.setFixedSize(size.width, size.height)
+            layerSize = size
+        }
+    }
+
+    /** The layer has a surface of its size: from now on it shows the content. */
+    internal fun onLayerReady() {
+        if (layer == null) return
+        ready = true
+        invalidate()
+    }
+
+    /** The layer's surface is gone, as when another app covers the window: the window draws the content until it is back. */
+    internal fun onLayerGone() {
+        ready = false
+        invalidate()
+    }
+
+    /** Draws the content into the layer, when there is one ready to show it. */
+    internal fun renderLayer() {
+        val current = layer ?: return
+        val size = layerSize ?: return
+        if (!ready || failed || width == 0) return
+        try {
+            layerDrawer.draw(current.holder, size.width.toFloat() / width, content)
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot draw at the display's resolution: the window draws the interface from now on", e)
+            failed = true
+            // The window is drawing now, and a view tree cannot change while it is drawn.
+            post { removeLayer() }
+        }
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        val current = layer
+        if (drawsInWindow || current == null) {
+            super.dispatchDraw(canvas)
+            return
+        }
+        // The layer shows the content: the window shows only what lies under it, through its own cleared pixels.
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        drawChild(canvas, underlay, drawingTime)
+        // A layer whose view is not drawn stays black.
+        drawChild(canvas, current, drawingTime)
+    }
+
+    private fun addLayer(): SurfaceView = SurfaceView(context).also {
+        it.setZOrderOnTop(true)
+        it.holder.setFormat(PixelFormat.TRANSLUCENT)
+        it.holder.addCallback(layerCallback)
+        addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        layer = it
+    }
+
+    private fun removeLayer() {
+        val current = layer ?: return
+        current.holder.removeCallback(layerCallback)
+        removeView(current)
+        layer = null
+        layerSize = null
+        ready = false
+        invalidate()
+    }
+
+    private companion object {
+        const val TAG = "LauncherFullRes"
+    }
+}
