@@ -151,14 +151,7 @@
   --md-sys-motion-duration-extra-long2: 800ms;
   --md-sys-motion-duration-extra-long3: 900ms;
   --md-sys-motion-duration-extra-long4: 1000ms;
-  /* Longer than M3's: the swings of the large shapes, the slow turns, the staggers, and motion stopped. */
-  --swing: 1.1s;
-  --swing-long: 1.3s;
-  --turn: 90s;
-  --turn-slow: 150s;
-  --stagger-index: 28ms;
-  --stagger-pop: 60ms;
-  --stagger-reveal: 70ms;
+  /* Motion stopped. Longer choreography is named in its component's tokens below. */
   --still: .01ms;
 
   /* Layout. The page is this wide at most: on a larger screen the margins grow, and only the colours reach the
@@ -230,6 +223,7 @@
   --index-stack-link-height: 52px;
   --index-stack-link-corner: calc(var(--index-stack-link-height) / 2);
   --index-stack-shape-size: 32px;
+  --index-stagger: 28ms;
 
   /* The stage */
   --hero-padding-top: var(--space-112);
@@ -238,6 +232,9 @@
   --hero-copy-gap: clamp(var(--space-24), 3.4vh, var(--space-40));
   --hero-actions-gap: var(--space-16) var(--space-24);
   --hero-shape-size: min(46vw, 82svh, var(--layout-page) * .465);
+  --hero-swing: 1.3s;
+  --hero-turn: 90s;
+  --hero-back-turn: 150s;
   --dock-gap: clamp(var(--space-8), .9vw, var(--space-16));
   --dock-app-size: clamp(56px, 6.4vw, 94px);
   --dock-app-corner: var(--md-sys-shape-corner-full);
@@ -274,6 +271,7 @@
   --tile-title-room: 110px;
   --tile-shape-inset: var(--space-28);
   --tile-shape-size: 112px;
+  --tile-shape-swing: 1.1s;
   --tile-large-shape-inset: var(--space-40);
   --tile-large-shape-size: min(38%, 230px);
   --tile-large-min-height: 340px;
@@ -287,6 +285,7 @@
   --install-copy-width: 900px;
   --install-gap: clamp(var(--space-32), 4vw, var(--space-48));
   --install-light-size: min(64vw, var(--layout-page) * .6);
+  --install-light-turn: 90s;
   --steps-gap: var(--space-16);
   --steps-width: 34ch;
   --steps-text-gap: var(--space-20);
@@ -306,6 +305,8 @@
   /* What comes in as you reach it. */
   --reveal-offset: var(--space-64);
   --reveal-rise-offset: var(--space-112);
+  --reveal-stagger: 70ms;
+  --reveal-pop-stagger: 60ms;
 
   transition: --a var(--md-sys-motion-duration-extra-long3) var(--md-sys-motion-easing-standard),
     --b var(--md-sys-motion-duration-extra-long3) var(--md-sys-motion-easing-standard);
@@ -474,9 +475,9 @@ main:focus { outline: none; }
 }
 .hero__back { color: var(--md-sys-color-surface-container-high); scale: 1.58; }
 .hero__front { color: var(--md-sys-color-primary); }
-.hero__art .shape { width: 100%; height: 100%; animation: turn var(--turn) var(--md-sys-motion-easing-linear) infinite; }
-.hero__back .shape { animation-direction: reverse; animation-duration: var(--turn-slow); }
-.hero__back, .hero__front { rotate: var(--spin, 0deg); transition: rotate var(--swing-long) var(--md-sys-motion-spring); }
+.hero__art .shape { width: 100%; height: 100%; animation: turn var(--hero-turn) var(--md-sys-motion-easing-linear) infinite; }
+.hero__back .shape { animation-direction: reverse; animation-duration: var(--hero-back-turn); }
+.hero__back, .hero__front { rotate: var(--spin, 0deg); transition: rotate var(--hero-swing) var(--md-sys-motion-spring); }
 .hero__art .hero__glyph {
   width: calc(var(--hero-shape-size) * .44);
   height: calc(var(--hero-shape-size) * .44);
@@ -627,7 +628,7 @@ main:focus { outline: none; }
   width: var(--tile-shape-size);
   height: var(--tile-shape-size);
   color: var(--shape-at-rest);
-  transition: scale var(--md-sys-motion-duration-extra-long1) var(--md-sys-motion-spring), rotate var(--swing) var(--md-sys-motion-spring),
+  transition: scale var(--md-sys-motion-duration-extra-long1) var(--md-sys-motion-spring), rotate var(--tile-shape-swing) var(--md-sys-motion-spring),
     color var(--md-sys-motion-duration-medium1);
 }
 .tile > :is(h3, p, ul) { position: relative; }
@@ -680,7 +681,7 @@ main:focus { outline: none; }
   margin-top: calc(var(--install-light-size) / -2);
   color: var(--shape-in-focus);
 }
-.install__light .shape { width: 100%; height: 100%; animation: turn var(--turn) var(--md-sys-motion-easing-linear) infinite; }
+.install__light .shape { width: 100%; height: 100%; animation: turn var(--install-light-turn) var(--md-sys-motion-easing-linear) infinite; }
 .install__light .lantern { position: absolute; inset: 0; width: 42%; height: 42%; margin: auto; fill: var(--md-sys-color-on-primary); }
 .install__copy { display: grid; max-width: var(--install-copy-width); justify-items: start; gap: var(--install-gap); }
 .steps { display: grid; gap: var(--steps-gap); counter-reset: step; }
@@ -732,7 +733,7 @@ main:focus { outline: none; }
   opacity: 0;
   translate: 0 var(--reveal-offset);
   transition: opacity var(--md-sys-motion-duration-medium3), translate var(--md-sys-motion-duration-extra-long4) var(--md-sys-motion-spring);
-  transition-delay: calc(var(--i, 0) * var(--stagger-reveal));
+  transition-delay: calc(var(--i, 0) * var(--reveal-stagger));
 }
 .js [data-reveal="rise"] {
   translate: 0 var(--reveal-rise-offset);
@@ -746,7 +747,7 @@ main:focus { outline: none; }
   transition: opacity var(--md-sys-motion-duration-medium2), scale var(--md-sys-motion-duration-extra-long3) var(--md-sys-motion-spring),
     background-color var(--md-sys-motion-duration-medium1), color var(--md-sys-motion-duration-medium1),
     border-radius var(--md-sys-motion-duration-long4) var(--md-sys-motion-spring);
-  transition-delay: calc(var(--i, 0) * var(--stagger-pop)), calc(var(--i, 0) * var(--stagger-pop)), 0s, 0s, 0s;
+  transition-delay: calc(var(--i, 0) * var(--reveal-pop-stagger)), calc(var(--i, 0) * var(--reveal-pop-stagger)), 0s, 0s, 0s;
 }
 .js [data-reveal].is-in { opacity: 1; translate: 0; scale: 1; }
 
@@ -814,7 +815,7 @@ main:focus { outline: none; }
     translate: 0;
     transition: opacity var(--md-sys-motion-duration-short4), scale var(--md-sys-motion-duration-long3) var(--md-sys-motion-spring),
       translate var(--md-sys-motion-duration-long3) var(--md-sys-motion-spring);
-    transition-delay: calc(var(--i) * var(--stagger-index));
+    transition-delay: calc(var(--i) * var(--index-stagger));
   }
   .index__list li:nth-last-child(2) { --i: 1; }
   .index__list li:nth-last-child(3) { --i: 2; }
