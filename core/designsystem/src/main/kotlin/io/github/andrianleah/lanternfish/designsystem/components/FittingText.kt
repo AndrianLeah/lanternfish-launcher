@@ -32,7 +32,7 @@ fun FittingText(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val fitted = remember(text, style, width, height, density) {
-        val most = with(density) { (if (height == Dp.Infinity) Float.MAX_VALUE else height.toPx()) / 1.sp.toPx() }
+        val most = if (height == Dp.Infinity) Float.MAX_VALUE else with(density) { height.toSp().value }
         val words = NameWidths.of(text, style, density.density, measurer)
         style.copy(fontSize = words.fit(style, with(density) { width.toPx() }, most, smallest.value).sp)
     }

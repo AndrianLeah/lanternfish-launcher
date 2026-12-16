@@ -1,7 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /**
@@ -43,21 +41,21 @@ fun StageArt(
         launch { shape.become(ShapeTable.indexFor(shapeKey)) }
         launch {
             arrival.snapTo(0f)
-            arrival.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f))
+            arrival.animateTo(1f, StageArtTokens.Arrival)
         }
         swell.snapTo(0.92f)
-        swell.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 150f), initialVelocity = 1.5f)
+        swell.animateTo(1f, StageArtTokens.Swell, initialVelocity = 1.5f)
     }
     Spacer(
         modifier.drawBehind {
-            val centre = Offset(1400.dp.toPx(), 430.dp.toPx())
+            val centre = Offset(StageArtTokens.Centre.x.toPx(), StageArtTokens.Centre.y.toPx())
             val grown = swell.value
             drawRect(night())
             with(shape) {
-                drawShape(centre, 690.dp.toPx() * grown, -0.6f * turn(), nightShape())
-                drawShape(centre, 440.dp.toPx() * grown, turn(), solid())
+                drawShape(centre, StageArtTokens.OuterShapeRadius.toPx() * grown, -0.6f * turn(), nightShape())
+                drawShape(centre, StageArtTokens.InnerShapeRadius.toPx() * grown, turn(), solid())
             }
-            with(art) { drawIcon(centre, 390.dp.toPx() * arrival.value.coerceAtLeast(0f), ink(), solid()) }
+            with(art) { drawIcon(centre, StageArtTokens.IconSize.toPx() * arrival.value.coerceAtLeast(0f), ink(), solid()) }
         },
     )
 }

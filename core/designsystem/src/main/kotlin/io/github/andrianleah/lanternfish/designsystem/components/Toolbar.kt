@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.material3.MaterialTheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -24,11 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
 import io.github.andrianleah.lanternfish.designsystem.stateOnToolbarItem
 import io.github.andrianleah.lanternfish.designsystem.stateToolbarItem
@@ -36,7 +34,7 @@ import io.github.andrianleah.lanternfish.designsystem.stateToolbarItem
 /** Buttons joined in one bar: each has its own background, round on the outside. */
 @Composable
 fun Toolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(ToolbarTokens.PairGap), verticalAlignment = Alignment.CenterVertically, content = content)
 }
 
 /** Which end of the bar a button is at. */
@@ -62,9 +60,10 @@ fun ToolbarItem(
     val focused by interaction.collectIsFocusedAsState()
     val ink = stateOnToolbarItem(focused)
     // Towards its neighbour it is square, until it is a pill.
-    val inner by animateDpAsState(if (focused) 37.dp else 16.dp, LauncherMotion.settle(), label = "corner")
-    val start = if (end == ToolbarEnd.START) 37.dp else inner
-    val far = if (end == ToolbarEnd.END) 37.dp else inner
+    val round = ToolbarTokens.FocusCorner
+    val inner by animateDpAsState(if (focused) round else ToolbarTokens.InnerCorner, LauncherMotion.settle(), label = "corner")
+    val start = if (end == ToolbarEnd.START) round else inner
+    val far = if (end == ToolbarEnd.END) round else inner
     FlatSurface(
         onClick = onClick,
         shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = far, bottomEnd = far),
@@ -75,16 +74,16 @@ fun ToolbarItem(
     ) {
         Row(
             Modifier
-                .defaultMinSize(74.dp, 74.dp)
-                .padding(if (focused) PaddingValues(start = 24.dp, top = 22.dp, end = 28.dp, bottom = 22.dp) else PaddingValues(22.dp)),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .defaultMinSize(ToolbarTokens.Height, ToolbarTokens.Height)
+                .padding(if (focused) ToolbarTokens.FocusPadding else PaddingValues(ToolbarTokens.Padding)),
+            horizontalArrangement = Arrangement.spacedBy(ToolbarTokens.IconLabelGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(30.dp)) {
-                Icon(icon, contentDescription = if (focused) null else label, tint = ink, modifier = Modifier.size(30.dp))
+            Box(Modifier.size(ToolbarTokens.IconSize)) {
+                Icon(icon, contentDescription = if (focused) null else label, tint = ink, modifier = Modifier.size(ToolbarTokens.IconSize))
                 if (dot) ToolbarDot(focused)
             }
-            if (focused) Text(label, style = LauncherType.Toolbar, color = ink, maxLines = 1)
+            if (focused) Text(label, style = MaterialTheme.typography.labelMediumEmphasized, color = ink, maxLines = 1)
         }
     }
 }
@@ -94,10 +93,10 @@ fun ToolbarItem(
 private fun ToolbarDot(focused: Boolean) {
     Box(
         Modifier
-            .offset(x = 19.dp, y = (-7).dp)
-            .requiredSize(18.dp)
+            .offset(x = ToolbarTokens.DotX, y = ToolbarTokens.DotY)
+            .requiredSize(ToolbarTokens.DotSize)
             .background(stateToolbarItem(focused), CircleShape)
-            .padding(3.dp)
+            .padding(ToolbarTokens.DotRing)
             .background(stateOnMenu(focused), CircleShape)
             .testTag(DOT_TAG),
     )

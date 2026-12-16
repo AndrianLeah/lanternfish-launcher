@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -36,33 +37,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.AppTheme
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R
 import kotlin.math.roundToInt
 
 /** A block's sizes, for keeping the open one whole on screen before it has finished opening. */
-val BlockHeight = 400.dp
-val BlockClosedWidth = 150.dp
-val BlockOpenWidth = 744.dp
-val BlockAddOpenWidth = 380.dp
-
-/** Where the shape of an open block is, and the room its name has: the two never touch, however the shape is turned. */
-internal object BlockShape {
-    val FromRight = 148.dp
-    val Radius = 228.dp
-    val NameStart = 48.dp
-    val NameWidth = BlockOpenWidth - FromRight - Radius - NameStart - NameGap
-}
-
-/** What stays free between a name and the shape beside it. */
-internal val NameGap = 28.dp
+val BlockHeight = BlockCardTokens.Height
+val BlockClosedWidth = BlockCardTokens.RestWidth
+val BlockOpenWidth = BlockCardTokens.OpenWidth
+val BlockAddOpenWidth = BlockCardTokens.AddOpenWidth
 
 /** How fast a focused app's shape turns, in radians a second: a turn takes a minute, and no light stays in one place. */
 internal const val APP_SHAPE_TURN = 0.11f
@@ -77,14 +67,15 @@ fun BlockCard(
     name: String,
     lastUsed: String?,
     icon: IconSource,
-    tones: AppColorScheme,
+    scheme: AppColorScheme,
     open: Boolean,
     moving: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     shapeKey: String = name,
-) {
+) = AppTheme(scheme) {
+    val colors = MaterialTheme.colorScheme
     val on = open || moving
     // No overshoot: the block after a closing one rides its edge, and a bounce would make the row wobble.
     val width = animateFloatAsState(if (on) 1f else 0f, LauncherMotion.settle(), label = "width")
@@ -98,23 +89,24 @@ fun BlockCard(
         onLongClick = onLongClick,
         shape = RectangleShape,
         container = Color.Transparent,
-        content = tones.ink,
+        content = colors.onPrimary,
         interactionSource = remember { MutableInteractionSource() },
         modifier = modifier.semantics { contentDescription = name }.between(BlockClosedWidth, BlockOpenWidth, BlockHeight, width),
     ) {
-        Box(Modifier.fillMaxSize().roundTile(60.dp, atRest = 75.dp, on = width)) {
+        Box(Modifier.fillMaxSize().roundTile(BlockCardTokens.OpenCorner, atRest = BlockCardTokens.RestCorner, on = width)) {
             Spacer(
                 Modifier.fillMaxSize().drawBehind {
                     val p = width.value
                     val s = swell.value
-                    drawRect(lerp(tones.dim, tones.solid, p))
+                    drawRect(lerp(colors.primaryContainer, colors.primary, p))
                     val centre = Offset(
-                        lerp(size.width / 2, size.width - BlockShape.FromRight.toPx(), p),
+                        lerp(size.width / 2, size.width - BlockCardTokens.ShapeFromRight.toPx(), p),
                         size.height / 2,
                     )
-                    val shapeColor = lerp(tones.dimShape, tones.solidShape, p)
-                    with(shape) { drawShape(centre, lerp(54.dp.toPx(), BlockShape.Radius.toPx(), s), turn(), shapeColor) }
-                    with(art) { drawIcon(centre, lerp(54.dp.toPx(), 190.dp.toPx(), s), lerp(tones.dimIcon, tones.ink, p), shapeColor) }
+                    val shapeColor = lerp(scheme.shapeAtRest, scheme.shapeInFocus, p)
+                    val rest = BlockCardTokens.RestShapeRadius.toPx()
+                    with(shape) { drawShape(centre, lerp(rest, BlockCardTokens.OpenShapeRadius.toPx(), s), turn(), shapeColor) }
+                    with(art) { drawIcon(centre, lerp(rest, BlockCardTokens.OpenIconSize.toPx(), s), lerp(colors.primaryFixed, colors.onPrimary, p), shapeColor) }
                 },
             )
             if (written) {
@@ -123,22 +115,24 @@ fun BlockCard(
                     if (detail != null) {
                         Chip(
                             detail,
-                            tones.solidShape,
-                            tones.ink,
-                            Modifier.fillMaxSize().wrapContentSize(Alignment.TopStart, unbounded = true).offset(46.dp, 44.dp),
+                            scheme.shapeInFocus,
+                            colors.onPrimary,
+                            Modifier.fillMaxSize().wrapContentSize(Alignment.TopStart, unbounded = true)
+                                .offset(BlockCardTokens.ChipOffset.x, BlockCardTokens.ChipOffset.y),
                         )
                     }
                     FittingText(
                         text = name,
-                        style = LauncherType.BlockName,
-                        width = BlockShape.NameWidth,
-                        smallest = 34.sp,
-                        color = { tones.ink },
-                        modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomStart, unbounded = true).padding(start = BlockShape.NameStart, bottom = 42.dp),
+                        style = HeroType.BlockName,
+                        width = BlockCardTokens.NameWidth,
+                        smallest = BlockCardTokens.NameSmallest,
+                        color = { colors.onPrimary },
+                        modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomStart, unbounded = true)
+                            .padding(start = BlockCardTokens.NameStart, bottom = BlockCardTokens.NameBottom),
                     )
                 }
             }
-            if (moving) MovingRing(60.dp, tones.title)
+            if (moving) MovingRing(BlockCardTokens.OpenCorner, colors.onSurface)
         }
     }
 }
@@ -149,23 +143,25 @@ fun BlockAdd(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val on = animateFloatAsState(if (focused) 1f else 0f, LauncherMotion.settle(), label = "width")
+    val ink = LauncherTheme.neutral.inverseOnSurface
     FlatSurface(
         onClick = onClick,
         shape = RectangleShape,
         container = Color.Transparent,
-        content = LauncherColors.FocusOnSurface,
+        content = ink,
         interactionSource = interaction,
         modifier = modifier.semantics { contentDescription = label }.between(BlockClosedWidth, BlockAddOpenWidth, BlockHeight, on),
     ) {
-        Box(Modifier.fillMaxSize().roundTile(60.dp, atRest = 75.dp, on = on)) {
-            AddArt(on, Modifier.fillMaxSize()) { p -> Offset(size.width / 2, size.height / 2 - 34.dp.toPx() * p) }
+        Box(Modifier.fillMaxSize().roundTile(BlockCardTokens.OpenCorner, atRest = BlockCardTokens.RestCorner, on = on)) {
+            AddArt(on, Modifier.fillMaxSize()) { p -> Offset(size.width / 2, size.height / 2 - BlockCardTokens.AddLift.toPx() * p) }
             if (focused) {
                 Text(
                     label,
-                    style = LauncherType.Chip,
-                    color = LauncherColors.FocusOnSurface,
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = ink,
                     maxLines = 1,
-                    modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomCenter, unbounded = true).padding(bottom = 64.dp)
+                    modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomCenter, unbounded = true)
+                        .padding(bottom = BlockCardTokens.AddLabelBottom)
                         .fading({ on.value }),
                 )
             }
@@ -178,18 +174,26 @@ fun BlockAdd(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
  * when the tile is [large], for so much white is too bright on a dark screen.
  */
 @Composable
-internal fun AddArt(on: State<Float>, modifier: Modifier, radius: Dp = 54.dp, large: Boolean = false, centre: DrawScope.(on: Float) -> Offset) {
+internal fun AddArt(
+    on: State<Float>,
+    modifier: Modifier,
+    radius: Dp = BlockCardTokens.RestShapeRadius,
+    large: Boolean = false,
+    centre: DrawScope.(on: Float) -> Offset,
+) {
     val plus = ImageVector.vectorResource(R.drawable.ic_set_ui_plus)
     val art = rememberIconArt(remember(plus) { IconSource.Glyph(plus) })
     val shape = rememberAppShape("add")
+    val neutral = LauncherTheme.neutral
     Spacer(
         modifier.drawBehind {
             val p = on.value
-            drawRect(if (large) LauncherColors.Tile else lerp(LauncherColors.Tile, LauncherColors.FocusSurface, p))
+            drawRect(if (large) neutral.surfaceContainer else lerp(neutral.surfaceContainer, neutral.inverseSurface, p))
             val at = centre(p)
             val r = radius.toPx() * (1f + (if (large) 1.6f else 0.25f) * p)
-            with(shape) { drawShape(at, r, 0f, lerp(LauncherColors.TileShape, if (large) LauncherColors.FocusSurface else LauncherColors.FocusShape, p)) }
-            with(art) { drawIcon(at, r * 0.82f, lerp(LauncherColors.ContentIcon, LauncherColors.FocusOnSurface, p), Color.Black) }
+            val shapeColor = lerp(neutral.surfaceContainerHighest, if (large) neutral.inverseSurface else ComponentColors.FocusShape, p)
+            with(shape) { drawShape(at, r, 0f, shapeColor) }
+            with(art) { drawIcon(at, r * 0.82f, lerp(ComponentColors.TileIcon, neutral.inverseOnSurface, p), neutral.background) }
         },
     )
 }
@@ -199,12 +203,12 @@ internal fun AddArt(on: State<Float>, modifier: Modifier, radius: Dp = 54.dp, la
 fun Chip(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = LauncherType.Chip,
+        style = MaterialTheme.typography.labelLargeEmphasized,
         color = content,
         maxLines = 1,
         modifier = modifier
             .drawBehind { drawRoundRect(container, cornerRadius = CornerRadius(size.height / 2)) }
-            .padding(horizontal = 26.dp, vertical = 13.dp),
+            .padding(horizontal = ChipTokens.PaddingHorizontal, vertical = ChipTokens.PaddingVertical),
     )
 }
 
@@ -228,7 +232,7 @@ internal fun MovingRing(radius: Dp, color: Color) {
 }
 
 private fun ContentDrawScope.ring(radius: Dp, color: Color) {
-    val stroke = 7.dp.toPx()
+    val stroke = BlockCardTokens.MovingRingWidth.toPx()
     drawRoundRect(
         color,
         topLeft = Offset(stroke / 2, stroke / 2),

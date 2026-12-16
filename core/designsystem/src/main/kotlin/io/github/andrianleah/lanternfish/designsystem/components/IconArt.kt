@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
@@ -24,7 +25,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import kotlin.math.roundToInt
 
 /**
@@ -40,12 +40,13 @@ internal sealed interface IconArt {
 @Composable
 internal fun rememberIconArt(source: IconSource): IconArt {
     val measurer = rememberTextMeasurer()
-    return remember(source) {
+    val letter = MaterialTheme.typography.bodySmall
+    return remember(source, letter) {
         when (source) {
             is IconSource.Glyph -> GlyphArt(source.vector)
             is IconSource.Picture -> PictureArt(source.bitmap)
             is IconSource.Letter -> LetterArt(
-                measurer.measure(source.letter, LauncherType.Secondary.copy(fontWeight = FontWeight.Bold, fontSize = LETTER.sp)),
+                measurer.measure(source.letter, letter.copy(fontWeight = FontWeight.Bold, fontSize = LETTER.sp)),
             )
         }
     }

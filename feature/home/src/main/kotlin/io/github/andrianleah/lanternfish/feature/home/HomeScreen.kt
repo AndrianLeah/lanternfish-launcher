@@ -179,7 +179,7 @@ private fun BlocksHome(
                 name = card.label,
                 lastUsed = card.lastUsed?.let { used -> text.lastUsed(used, h24).replaceFirstChar { it.titlecase(text.locale) } },
                 icon = card.icon,
-                tones = card.tones,
+                scheme = card.tones,
                 open = state.open == key,
                 moving = state.move?.packageName == key,
                 onClick = { actions.launch(key) },

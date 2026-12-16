@@ -126,7 +126,7 @@ internal fun BoardHome(
                         BoardTile(
                             name = card.label,
                             icon = card.icon,
-                            tones = card.tones,
+                            scheme = card.tones,
                             size = plan.sizes[i],
                             open = state.open == key,
                             moving = state.move?.packageName == key,

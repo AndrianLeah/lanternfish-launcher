@@ -24,13 +24,7 @@ class TokenCheckTest {
     /** Files not moved onto the tokens yet, as `<module>/<file>`; each task that moves one takes it off. */
     private val pending = setOf(
         "core/designsystem/AppMenu.kt",
-        "core/designsystem/AppShape.kt",
-        "core/designsystem/BlockCard.kt",
-        "core/designsystem/BoardTile.kt",
-        "core/designsystem/Clock.kt",
         "core/designsystem/Dimens.kt",
-        "core/designsystem/DockItem.kt",
-        "core/designsystem/FittingText.kt",
         "core/designsystem/GridTile.kt",
         "core/designsystem/IconPreview.kt",
         "core/designsystem/InfoBox.kt",
@@ -41,9 +35,6 @@ class TokenCheckTest {
         "core/designsystem/PreviewOption.kt",
         "core/designsystem/SettingRow.kt",
         "core/designsystem/SheetButton.kt",
-        "core/designsystem/StageArt.kt",
-        "core/designsystem/StartScreen.kt",
-        "core/designsystem/Toolbar.kt",
         "feature/apps/AppGrid.kt",
         "feature/home/BoardHome.kt",
         "feature/home/Entrance.kt",

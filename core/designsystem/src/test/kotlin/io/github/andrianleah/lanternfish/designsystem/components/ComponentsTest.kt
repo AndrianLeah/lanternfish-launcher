@@ -63,7 +63,7 @@ class ComponentsTest {
         name = name,
         lastUsed = "Yesterday",
         icon = IconSource.Letter("A"),
-        tones = AppColorScheme.Grey,
+        scheme = AppColorScheme.Grey,
         open = open,
         moving = false,
         onClick = {},

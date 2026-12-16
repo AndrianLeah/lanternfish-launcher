@@ -125,6 +125,8 @@ class ThemeTokensTest {
         lateinit var shapes: Shapes
         lateinit var typography: Typography
         lateinit var motion: MotionScheme
+        lateinit var typographyInApp: Typography
+        lateinit var motionInApp: MotionScheme
         var primary = Color.Unspecified
         var neutralOnSurface = Color.Unspecified
         rule.setContent {
@@ -134,6 +136,8 @@ class ThemeTokensTest {
                 motion = MaterialTheme.motionScheme
                 AppTheme(scheme) {
                     primary = MaterialTheme.colorScheme.primary
+                    typographyInApp = MaterialTheme.typography
+                    motionInApp = MaterialTheme.motionScheme
                     neutralOnSurface = LauncherTheme.neutral.onSurface
                 }
             }
@@ -142,6 +146,8 @@ class ThemeTokensTest {
         assertSame(LauncherShapes, shapes)
         assertSame(LauncherTypography, typography)
         assertSame(LauncherMotionScheme, motion)
+        assertSame(LauncherTypography, typographyInApp)
+        assertSame(LauncherMotionScheme, motionInApp)
         assertEquals(scheme.colors.primary, primary)
         assertEquals(NeutralColorScheme.onSurface, neutralOnSurface)
     }
