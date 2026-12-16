@@ -36,7 +36,7 @@ private const val FIRST_RETRY_MS = 2_000L
 private const val CLOCK_CHECK_MS = 60_000L
 
 /** A photo that is ready to draw. */
-internal class ShownPhoto(val uri: String, val bitmap: ImageBitmap)
+internal class ShownPhoto(val uri: String, val bitmap: ImageBitmap, val edge: Int)
 
 /**
  * The user's photos behind the home, as [settings] choose them, dimmed so that the clock and the cards stay readable.
@@ -60,7 +60,8 @@ internal fun PhotoLayer(
     val edge = with(LocalDensity.current) { LayoutTokens.ScreenWidth.roundToPx() }
     // Photos that could not be drawn: kept while other screens show, or the turn would change on the way back.
     val broken = remember(folder) { HashSet<String>() }
-    LaunchedEffect(folder, minutes, chosen, running) {
+    // Started again at a new edge, as when the TV goes back to 4K: the photo shown is then decoded again at its size.
+    LaunchedEffect(folder, minutes, chosen, running, edge) {
         if (!running) return@LaunchedEffect
         var retry = FIRST_RETRY_MS
         while (true) {
@@ -69,9 +70,9 @@ internal fun PhotoLayer(
             while (listed != null) {
                 val photo = PhotoRotation.pick(listed, minutes, chosen, now(), broken)
                 if (photo == null) shown = null
-                if (photo == null || photo.uri == shown?.uri) break
+                if (photo == null || (photo.uri == shown?.uri && shown?.edge == edge)) break
                 val bitmap = decoder.decode(photo.uri, edge)
-                if (bitmap != null) shown = ShownPhoto(photo.uri, bitmap) else broken += photo.uri
+                if (bitmap != null) shown = ShownPhoto(photo.uri, bitmap, edge) else broken += photo.uri
             }
             if (listed.isNullOrEmpty()) {
                 // Nothing there yet: the storage or a USB drive may come a while after the home, when the device starts.

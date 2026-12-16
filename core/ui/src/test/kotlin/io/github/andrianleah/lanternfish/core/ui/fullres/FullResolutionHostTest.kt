@@ -1,6 +1,11 @@
 package io.github.andrianleah.lanternfish.core.ui.fullres
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.hardware.display.DisplayManager
 import android.os.Looper
+import android.view.Display
 import android.view.SurfaceView
 import android.view.View
 import android.view.View.MeasureSpec
@@ -28,6 +33,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowChoreographer
+import org.robolectric.shadows.ShadowDisplayManager
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 import java.time.Duration
 
 @RunWith(AndroidJUnit4::class)
@@ -249,11 +257,83 @@ class FullResolutionHostTest {
 
     @Test
     fun aLostLayerDrawsInTheWindowUntilItIsBack() {
-        val host = laidOut(2f)
-        host.onLayerReady()
+        val (host, window) = inWindow()
+        // The window as last drawn: the host has nothing more to show.
+        window.draw(Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)))
+        assertFalse(host.isDirty)
         host.onLayerGone()
         assertTrue(host.drawsInWindow)
+        // At once, not at the content's next change: until then the window would show nothing where the layer was.
+        assertTrue(host.isDirty)
         host.onLayerReady()
+        assertFalse(host.drawsInWindow)
+    }
+
+    /** A Shield sending 4K to its TV: the display's mode is twice the 1920 × 1080 the app is given. */
+    private fun aTvAt4k() {
+        val display = ApplicationProvider.getApplicationContext<Context>().getSystemService(DisplayManager::class.java)
+            .getDisplay(Display.DEFAULT_DISPLAY)
+        val mode = ReflectionHelpers.callConstructor(
+            Display.Mode::class.java,
+            ClassParameter.from(Int::class.javaPrimitiveType, display.mode.modeId),
+            ClassParameter.from(Int::class.javaPrimitiveType, 3840),
+            ClassParameter.from(Int::class.javaPrimitiveType, 2160),
+            ClassParameter.from(Float::class.javaPrimitiveType, 60f),
+        )
+        ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, mode)
+    }
+
+    /**
+     * The interface is composed and measured once, at the display's size, as the window first shows it: the scale is
+     * known before the host's first layout. Read then, a photo decoded for the screen was half its size for good.
+     */
+    @Test
+    fun theDisplaysScaleIsKnownBeforeTheFirstLayout() {
+        aTvAt4k()
+        val scales = ArrayList<Float>()
+        val widths = ArrayList<Int>()
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val host = FullResolutionHost(activity, DisplayModeScale, recording)
+        host.setContent {
+            scales += LocalDisplayScale.current
+            Box(
+                Modifier.fillMaxSize().layout { measurable, constraints ->
+                    widths += constraints.maxWidth
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                },
+            )
+        }
+        activity.setContentView(host)
+        idle()
+        assertEquals(listOf(2f), scales)
+        assertEquals(listOf(host.width * 2), widths)
+    }
+
+    /** A new scale read while the host is laid out, before the content is measured again: the window shows it at its own size. */
+    @Test
+    fun untilTheContentIsMeasuredAgainTheWindowShowsItAtItsSize() {
+        var scale = 1f
+        val host = laidOut(ScaleSource { scale })
+        scale = 2f
+        host.layout(0, 0, 1920, 1079)
+        assertEquals(host.width.toFloat(), host.content.measuredWidth * host.content.scaleX, 1f)
+    }
+
+    /** Drawn from content not yet laid out at the layer's size, the interface would cover a quarter of the screen. */
+    @Test
+    fun theLayerWaitsForTheContentToBeLaidOutAtItsSize() {
+        var scale = 1f
+        val host = laidOut(ScaleSource { scale })
+        scale = 2f
+        host.rescale()
+        host.onLayerReady()
+        host.renderLayer()
+        assertEquals(emptyList<Int>(), drawn)
+        assertTrue(host.drawsInWindow)
+        idle()
+        host.renderLayer()
+        assertTrue("$drawn", drawn.isNotEmpty() && drawn.all { it == 3840 })
         assertFalse(host.drawsInWindow)
     }
 

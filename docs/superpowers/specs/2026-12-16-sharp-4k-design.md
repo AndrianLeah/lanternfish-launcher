@@ -72,7 +72,7 @@ Ruled out:
 One number: how many of the display's own pixels one window pixel covers.
 
 - The rule, pure and tested: the display mode's physical size ÷ the window's size, the smaller of the width and height ratios, never below 1. On the Shield at 4K it is 3840 / 1920 = 2. Where the two match it is 1.
-- The host (2) reads it for its own window: `display.mode.physicalWidth/Height` against its size. It hands the scale to the content as a composition local.
+- The host (2) reads it for its own window: `display.mode.physicalWidth/Height` against the display's size as the app is given it (its display metrics), the same rule as the icons. That size is known when the host is attached, before its first layout, so the interface is composed and measured once, at the display's size (changed after the final review: read against the host's own size, the scale was 1 until the first layout). It hands the scale to the content as a composition local.
 - The icons (5) live outside any window: they read the same rule from the default display, the mode's physical size against the size the app is given.
 - Both follow display changes (`DisplayManager.DisplayListener`). The Shield can switch its output mode, for instance to match a video's resolution.
 

@@ -65,8 +65,16 @@ class FullResolutionHost internal constructor(
     internal var layerSize: IntSize? = null
         private set
 
-    /** Whether the window draws the content itself, as it does without a layer, before the layer is ready and after a failure. */
-    internal val drawsInWindow: Boolean get() = layer == null || !ready || failed
+    /**
+     * Whether the window draws the content itself, as it does without a layer, before the layer is ready, until the
+     * content is laid out at the layer's size, and after a failure.
+     */
+    internal val drawsInWindow: Boolean get() = layer == null || !ready || failed || !contentFillsLayer
+
+    // Laid out at another size, as just after a new scale and before the layout it asks for, the content would cover
+    // only part of the layer.
+    private val contentFillsLayer: Boolean
+        get() = layerSize.let { it != null && content.width == it.width && content.height == it.height }
 
     private val layerCallback = object : SurfaceHolder.Callback {
         override fun surfaceCreated(holder: SurfaceHolder) = Unit
@@ -160,12 +168,14 @@ class FullResolutionHost internal constructor(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        val scale = scaleState.floatValue
         content.layout(0, 0, content.measuredWidth, content.measuredHeight)
+        // Shown in the window at the window's size: by the scale it was measured at, which is the one read last except
+        // in a layout that reads a new one, before the layout that one asks for.
+        val measuredScale = if (width > 0 && content.measuredWidth > 0) content.measuredWidth.toFloat() / width else 1f
         content.pivotX = 0f
         content.pivotY = 0f
-        content.scaleX = 1f / scale
-        content.scaleY = 1f / scale
+        content.scaleX = 1f / measuredScale
+        content.scaleY = 1f / measuredScale
         // A layer added as the host's size is first known, during this layout, was not measured with the other
         // children: left without a size, it would never get its surface.
         val current = layer ?: return
@@ -208,11 +218,10 @@ class FullResolutionHost internal constructor(
         invalidate()
     }
 
-    /** Draws the content into the layer, when there is one ready to show it. */
+    /** Draws the content into the layer, when there is one ready to show it and the content is laid out at its size. */
     internal fun renderLayer() {
         val current = layer ?: return
-        val size = layerSize ?: return
-        if (!ready || failed || width == 0) return
+        if (drawsInWindow || width == 0) return
         rendering = true
         try {
             layerDrawer.draw(current.holder, content)
