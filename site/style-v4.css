@@ -183,17 +183,18 @@
   --hero-clock-tracking: -.012em;
   --hero-credits-h1-size: clamp(3rem, 8vw, 6rem);
 
-  /* Buttons */
-  --button-height: 48px;
+  /* Buttons. A height is never less than its text and padding, so a pill stays a pill when the visitor sets larger
+     text in their browser. */
   --button-padding-block: var(--space-12);
+  --button-height: max(48px, var(--md-sys-typescale-title-medium-line-height) + 2 * var(--button-padding-block));
   --button-padding-inline: var(--space-24);
   --button-gap: var(--space-12);
   --button-corner: calc(var(--button-height) / 2);
   --button-corner-hover: var(--md-sys-shape-corner-extra-large);
   --button-corner-pressed: var(--md-sys-shape-corner-large);
-  --button-large-height: 76px;
   --button-large-padding-block: var(--space-20);
   --button-large-padding-inline: var(--space-40);
+  --button-large-height: max(76px, var(--md-sys-typescale-title-large-line-height) + 2 * var(--button-large-padding-block));
   --button-large-corner: calc(var(--button-large-height) / 2);
   --skip-link-inset: var(--space-16);
 
@@ -221,7 +222,7 @@
   /* The shape of the section you are at tucks into the link's padding. */
   --index-link-shape-nudge: -6px;
   --index-ring: 4px;
-  --index-now-height: 60px;
+  --index-now-height: max(60px, var(--md-sys-typescale-title-medium-line-height) + 2 * var(--space-8));
   --index-now-corner: calc(var(--index-now-height) / 2);
   --index-now-open-corner: var(--md-sys-shape-corner-large-increased);
   --index-now-shape-size: 40px;
@@ -246,8 +247,9 @@
   --band-head-gap: var(--space-24) var(--space-64);
   --gallery-gap: clamp(var(--space-16), 2vw, var(--space-32));
   --tabs-gap: var(--space-8);
-  --tab-height: 64px;
-  --tab-padding: var(--space-8) var(--space-28) var(--space-8) var(--space-12);
+  --tab-padding-block: var(--space-8);
+  --tab-padding: var(--tab-padding-block) var(--space-28) var(--tab-padding-block) var(--space-12);
+  --tab-height: max(64px, var(--md-sys-typescale-title-medium-line-height) + 2 * var(--tab-padding-block));
   --tab-gap: var(--space-12);
   --tab-corner: var(--md-sys-shape-corner-large-increased);
   --tab-corner-end: calc(var(--tab-height) / 2);
@@ -864,13 +866,14 @@ main:focus { outline: none; }
 @media (max-width: 560px) {
   :root {
     --tabs-gap: var(--space-4);
-    --tab-height: 84px;
-    --tab-padding: var(--space-8) var(--space-4);
+    /* The shape over the name. */
+    --tab-padding: var(--tab-padding-block) var(--space-4);
+    --tab-height: max(84px, var(--tab-shape-size) + var(--tab-gap) + var(--md-sys-typescale-title-medium-line-height) + 2 * var(--tab-padding-block));
     --tab-gap: var(--space-4);
     --tab-shape-size: 34px;
     --top-bar-button-padding-inline: var(--space-16);
-    --button-large-height: 64px;
     --button-large-padding-block: var(--space-16);
+    --button-large-height: max(64px, var(--md-sys-typescale-title-large-line-height) + 2 * var(--button-large-padding-block));
     --button-large-padding-inline: var(--space-32);
   }
   .tabs { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
