@@ -4,8 +4,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -14,12 +14,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.core.update.UpdateState
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.components.PickerSheet
 import io.github.andrianleah.lanternfish.designsystem.components.ProgressBar
 import io.github.andrianleah.lanternfish.designsystem.components.SheetButton
@@ -68,14 +66,14 @@ internal fun UpdatesSheet(installed: String, state: UpdateState, actions: Update
         LaunchedEffect(step != null) { if (step != null) button.requestFocus() else rest.requestFocus() }
         SheetRows {
             Column(
-                Modifier.padding(bottom = 16.dp).focusRequester(rest).focusable(step == null),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.padding(bottom = SheetContentTokens.NotesBottom).focusRequester(rest).focusable(step == null),
+                verticalArrangement = Arrangement.spacedBy(SheetContentTokens.NotesGap),
             ) {
                 updateStatus(state)?.let {
                     Text(
                         it,
-                        style = LauncherType.Menu,
-                        color = LauncherColors.ContentPrimary,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = LauncherTheme.neutral.onSurface,
                         modifier = Modifier.testTag(SettingsTags.UPDATE_STATUS),
                     )
                 }
@@ -115,11 +113,11 @@ private fun UpdateDetails(state: UpdateState) {
 }
 
 @Composable
-private fun Detail(text: String) = Text(text, style = LauncherType.Secondary, color = LauncherColors.ContentSecondary)
+private fun Detail(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = LauncherTheme.neutral.onSurfaceVariant)
 
 /** One line of the release's notes, its bullet hanging. */
 @Composable
-private fun Note(text: String) = Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+private fun Note(text: String) = Row(horizontalArrangement = Arrangement.spacedBy(SheetContentTokens.BulletGap)) {
     Detail("•")
     Detail(text)
 }

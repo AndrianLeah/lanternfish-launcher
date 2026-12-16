@@ -24,7 +24,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.designsystem.components.ChoiceRow
 import io.github.andrianleah.lanternfish.designsystem.components.PickerSheet
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
@@ -96,7 +95,7 @@ internal fun ColumnScope.ScrollingRows(
     LazyColumn(
         state = state,
         modifier = Modifier.weight(1f, fill = false).staysInside(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(SheetContentTokens.RowGap),
     ) {
         items(count, key) { index -> row(index, focus.item(index)) }
     }
@@ -139,7 +138,7 @@ internal fun ActionSheet(
 internal fun SheetRows(rows: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.staysInside(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(SheetContentTokens.RowGap),
         content = rows,
     )
 }

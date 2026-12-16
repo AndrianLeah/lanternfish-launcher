@@ -24,21 +24,6 @@ class TokenCheckTest {
     /** Files not moved onto the tokens yet, as `<module>/<file>`; each task that moves one takes it off. */
     private val pending = setOf(
         "core/designsystem/Dimens.kt",
-        "feature/apps/AppGrid.kt",
-        "feature/home/BoardHome.kt",
-        "feature/home/Entrance.kt",
-        "feature/home/HomeMenu.kt",
-        "feature/home/HomeRow.kt",
-        "feature/home/HomeScreen.kt",
-        "feature/home/StageHome.kt",
-        "feature/screensaver/AlbumSaver.kt",
-        "feature/screensaver/OpeningSaver.kt",
-        "feature/screensaver/WindowSaver.kt",
-        "feature/settings/PhotoPicker.kt",
-        "feature/settings/Picker.kt",
-        "feature/settings/SectionIcons.kt",
-        "feature/settings/SettingsScreen.kt",
-        "feature/settings/UpdatesSheet.kt",
     )
 
     private val size = Regex("""(?<![\w.])\d+(\.\d+)?f?\.(dp|sp)\b""")

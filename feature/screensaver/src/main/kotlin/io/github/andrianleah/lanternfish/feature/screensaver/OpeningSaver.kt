@@ -1,10 +1,12 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
@@ -95,10 +96,10 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
                 open.animateTo(1f, tween(OPENING_MS, easing = LinearEasing))
                 before = null
             }
-            launch { swell.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 120f), initialVelocity = 4f) }
+            launch { swell.animateTo(1f, OpeningSaverTokens.BadgeSwell, initialVelocity = 4f) }
         }
         launch { shape.become(next) }
-        launch { side.animateTo(if (left) 0f else 1f, spring(dampingRatio = 0.8f, stiffness = 36f)) }
+        launch { side.animateTo(if (left) 0f else 1f, OpeningSaverTokens.Crossing) }
         zoom.snapTo(0f)
         zoom.animateTo(1f, tween(slideMs + OPENING_MS, easing = LinearEasing))
     }
@@ -112,10 +113,10 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
                 drawSlide(old, screen, old.zoom)
                 val centre = badgeAt(from, captions)
                 // Farther than the farthest corner, even for the hollows of the shape.
-                val reach = 2_900.dp.toPx()
-                val start = if (captions) 60.dp.toPx() else 0f
+                val reach = OpeningSaverTokens.HoleReach.toPx()
+                val start = if (captions) OpeningSaverTokens.HoleStart.toPx() else 0f
                 val wave = EaseInOutCubic.transform((opened + WAVE_AHEAD).coerceAtMost(1f))
-                with(hole) { drawShape(centre, start + wave * reach, 0.8f * opened, tones.solid) }
+                with(hole) { drawShape(centre, start + wave * reach, 0.8f * opened, tones.colors.primary) }
                 drawSlide(now, screen, zoom.value, Opening(hole, centre, arrived * reach, 0.8f * opened, arrived))
             } else {
                 drawSlide(now, screen, zoom.value)
@@ -129,8 +130,9 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
         if (captions) {
             BasicText(
                 words.time,
-                Modifier.offset { IntOffset((lerp(292f, 1628f, side.value) - 210f).dp.roundToPx(), (806f - BADGE_DIGITS * LauncherType.DIGIT_HEIGHT / 2).dp.roundToPx()) }.width(420.dp).byDigits(BADGE_DIGITS.dp),
-                style = LauncherType.Digits.copy(fontSize = BADGE_DIGITS.sp, lineHeight = BADGE_DIGITS.sp, textAlign = TextAlign.Center),
+                Modifier.offset { IntOffset((lerp(292f, 1628f, side.value) - 210f).dp.roundToPx(), (OpeningSaverTokens.BadgeY.value - BADGE_DIGITS * HeroType.DIGIT_HEIGHT / 2).dp.roundToPx()) }
+                    .width(OpeningSaverTokens.BadgeDigitsWidth).byDigits(BADGE_DIGITS.dp),
+                style = HeroType.Digits.copy(fontSize = BADGE_DIGITS.sp, lineHeight = BADGE_DIGITS.sp, textAlign = TextAlign.Center),
                 maxLines = 1,
                 softWrap = false,
                 color = { colours.ink.value },
@@ -141,16 +143,16 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
                 Column(
                     Modifier
                         .align(if (end) Alignment.BottomEnd else Alignment.BottomStart)
-                        .padding(horizontal = 556.dp)
-                        .padding(bottom = if (under == null) 250.dp else 206.dp)
+                        .padding(horizontal = OpeningSaverTokens.CaptionSide)
+                        .padding(bottom = if (under == null) OpeningSaverTokens.CaptionBottom else OpeningSaverTokens.CaptionBottomWithChip)
                         .graphicsLayer {
                             val here = if (end) side.value else 1f - side.value
                             alpha = (here * 4f - 3f).coerceIn(0f, 1f)
                         },
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(OpeningSaverTokens.CaptionGap),
                     horizontalAlignment = if (end) Alignment.End else Alignment.Start,
                 ) {
-                    BasicText(words.date, style = LauncherType.SaverDate, maxLines = 1, color = { Color.White })
+                    BasicText(words.date, style = MaterialTheme.typography.titleMedium, maxLines = 1, color = { OpeningSaverTokens.Caption })
                     if (under != null) Chip(under, colours.label.value, colours.onLabel.value)
                 }
             }
@@ -168,12 +170,13 @@ private class Opened(val slide: LoadedSlide, index: Int) {
 
 private fun DrawScope.badgeAt(side: Float, captions: Boolean): Offset {
     val x = lerp(292f, 1628f, side)
-    return if (captions) Offset(x.dp.toPx(), 806.dp.toPx()) else Offset(if (side < 0.5f) 0f else size.width, size.height)
+    return if (captions) Offset(x.dp.toPx(), OpeningSaverTokens.BadgeY.toPx()) else Offset(if (side < 0.5f) 0f else size.width, size.height)
 }
 
 private fun DrawScope.shade(side: Float): Brush {
     val corner = Offset(size.width * side, size.height * 1.08f)
-    return Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.62f), Color.Transparent), corner, size.width * 0.72f)
+    val shade = NeutralColorScheme.scrim.copy(alpha = OpeningSaverTokens.CORNER_SHADE_ALPHA)
+    return Brush.radialGradient(listOf(shade, Color.Transparent), corner, size.width * 0.72f)
 }
 
 /** The hole a slide opens through, [arrived] of the way. */
@@ -190,13 +193,16 @@ private fun DrawScope.drawSlide(opened: Opened, screen: Rect, zoom: Float, hole:
         return
     }
     val tones = photos[0].tones
-    if (hole == null) drawRect(tones.night) else with(hole.shape) { drawShape(hole.centre, hole.radius, hole.turned, tones.night) }
+    val night = tones.colors.surface
+    if (hole == null) drawRect(night) else with(hole.shape) { drawShape(hole.centre, hole.radius, hole.turned, night) }
     val here = if (hole == null) 1f else ((hole.arrived - PORTRAITS_AFTER) / (1f - PORTRAITS_AFTER)).coerceIn(0f, 1f)
     if (here <= 0f) return
     val xs = if (photos.size == 1) floatArrayOf(600f) else floatArrayOf(220f, 980f)
     photos.forEachIndexed { i, _ ->
-        val rise = 60.dp.toPx() * (1f - here)
-        val box = Rect(Offset(xs[i].dp.toPx(), 60.dp.toPx() + rise), Size(720.dp.toPx(), 960.dp.toPx()))
-        drawRoundRect(opened.fills[i].over(box, 1f + ZOOM / 2 * zoom), box.topLeft, box.size, CornerRadius(72.dp.toPx()), here)
+        val rise = OpeningSaverTokens.PortraitRise.toPx() * (1f - here)
+        val top = OpeningSaverTokens.PortraitTop.toPx() + rise
+        val box = Rect(Offset(xs[i].dp.toPx(), top), Size(OpeningSaverTokens.PortraitWidth.toPx(), OpeningSaverTokens.PortraitHeight.toPx()))
+        val corner = CornerRadius(OpeningSaverTokens.PortraitCorner.toPx())
+        drawRoundRect(opened.fills[i].over(box, 1f + ZOOM / 2 * zoom), box.topLeft, box.size, corner, here)
     }
 }

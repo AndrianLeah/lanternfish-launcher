@@ -12,7 +12,9 @@ dependencies {
     api(project(":core:domain"))
     implementation(libs.tv.material)
     // Material 3 Expressive: the theme's colour roles, type scale, shapes and motion, and the shapes an app's icon takes.
-    implementation(libs.compose.material3)
+    api(libs.compose.material3)
+    // Its version comes from the Compose BOM, which modules using the design system without Compose lack.
+    api(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     testImplementation(libs.coroutines.test)
 }

@@ -1,9 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
 import io.github.andrianleah.lanternfish.designsystem.components.fading
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -15,19 +17,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
 import kotlinx.coroutines.launch
 
 /** Where a tile of the album is, in the design's pixels, and how round its corners are. */
-private class Tile(val x: Float, val y: Float, val w: Float, val h: Float, val corner: Float = 72f)
+private class Tile(val x: Float, val y: Float, val w: Float, val h: Float, val corner: Float = AlbumSaverTokens.TileCorner.value)
 
 /** The album's three arrangements: each of its frames, then the clock. They come one after the other. */
 private val Arrangements = listOf(
@@ -48,7 +48,7 @@ private class MovingTile(at: Tile) {
 
     suspend fun goTo(tile: Tile) = kotlinx.coroutines.coroutineScope {
         floatArrayOf(tile.x, tile.y, tile.w, tile.h, tile.corner).forEachIndexed { i, to ->
-            launch { values[i].animateTo(to, spring(dampingRatio = 0.68f, stiffness = 75f + 6f * i)) }
+            launch { values[i].animateTo(to, AlbumSaverTokens.tileSpring(i)) }
         }
     }
 
@@ -78,11 +78,11 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
     LaunchedEffect(show.index) {
         tiles.forEachIndexed { i, tile -> launch { tile.goTo(Arrangements[at][i]) } }
         launch { shape.become(AlbumShapes[show.index % AlbumShapes.size]) }
-        digits.animateTo(DigitSizes[at], spring(dampingRatio = 0.7f, stiffness = 70f))
+        digits.animateTo(DigitSizes[at], AlbumSaverTokens.DigitsSpring)
     }
     Box(
         Modifier.fillMaxSize().drawBehind {
-            drawRect(Color.Black)
+            drawRect(NeutralColorScheme.background)
             for (frame in listOf(AlbumFrame.WIDE, AlbumFrame.TALL)) {
                 val box = tiles[frame.ordinal].rect(this)
                 val corner = CornerRadius(tiles[frame.ordinal].corner(this).coerceAtMost(minOf(box.width, box.height) / 2))
@@ -90,7 +90,7 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
             }
             val held = tiles[AlbumFrame.SHAPE.ordinal].rect(this)
             drawRoundRect(colours.label.value, held.topLeft, held.size, CornerRadius(tiles[AlbumFrame.SHAPE.ordinal].corner(this)))
-            val radius = (minOf(held.width, held.height) / 2 - 18.dp.toPx()).coerceAtLeast(0f)
+            val radius = (minOf(held.width, held.height) / 2 - AlbumSaverTokens.ShapeInset.toPx()).coerceAtLeast(0f)
             fills[AlbumFrame.SHAPE.ordinal].draw { fill, alpha ->
                 with(shape) { drawShape(held.center, radius, turn(), fill.shader(Rect(held.center, radius)), alpha) }
             }
@@ -113,8 +113,9 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
                 .offset {
                     val clock = tiles.last().rect(this)
                     val size = digits.value.dp.toPx()
-                    val left = if (tall) 34.dp.toPx() else 60.dp.toPx()
-                    val top = if (tall) 50.dp.toPx() else clock.height / 2 - size * LauncherType.DIGIT_HEIGHT / 2 - 24.dp.toPx()
+                    val left = (if (tall) AlbumSaverTokens.TallDigitsStart else AlbumSaverTokens.WideDigitsStart).toPx()
+                    val top = if (tall) AlbumSaverTokens.TallDigitsTop.toPx()
+                    else clock.height / 2 - size * HeroType.DIGIT_HEIGHT / 2 - AlbumSaverTokens.WideDigitsLift.toPx()
                     IntOffset((clock.left + left).toInt(), (clock.top + top).toInt())
                 }
                 .fading({ room() }) {
@@ -123,7 +124,7 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
                     transformOrigin = TransformOrigin(0f, 0f)
                 }
                 .byDigits(DIGITS.dp),
-            style = LauncherType.Digits.copy(fontSize = DIGITS.sp),
+            style = HeroType.Digits.copy(fontSize = DIGITS.sp),
             softWrap = false,
             color = { colours.ink.value },
         )
@@ -131,9 +132,11 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
             words.date,
             Modifier.offset {
                 val clock = tiles.last().rect(this)
-                IntOffset((clock.left + (if (tall) 40.dp else 68.dp).toPx()).toInt(), (clock.bottom - (if (tall) 68.dp else 70.dp).toPx()).toInt())
+                val start = if (tall) AlbumSaverTokens.TallDateStart else AlbumSaverTokens.WideDateStart
+                val bottom = if (tall) AlbumSaverTokens.TallDateBottom else AlbumSaverTokens.WideDateBottom
+                IntOffset((clock.left + start.toPx()).toInt(), (clock.bottom - bottom.toPx()).toInt())
             }.fading({ room() }),
-            style = if (tall) LauncherType.Tile else LauncherType.Chip,
+            style = if (tall) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLargeEmphasized,
             maxLines = 1,
             softWrap = false,
             color = { colours.ink.value },

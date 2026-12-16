@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -23,7 +25,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.screensaver.BurnInGuard
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.color
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import java.time.ZonedDateTime
@@ -73,7 +74,7 @@ internal fun NightClock(time: ZonedDateTime, words: SaverWords, now: () -> Zoned
             }
         },
     ) {
-        val middle = LauncherType.NightDigits.copy(textAlign = TextAlign.Center)
+        val middle = HeroType.NightDigits.copy(textAlign = TextAlign.Center)
         BasicText(
             words.time,
             Modifier.fillMaxWidth().offset { IntOffset(x.value.dp.roundToPx(), (420f + y.value).dp.roundToPx()) }.byDigits(NIGHT_DIGITS.dp),
@@ -84,7 +85,7 @@ internal fun NightClock(time: ZonedDateTime, words: SaverWords, now: () -> Zoned
         BasicText(
             words.date,
             Modifier.fillMaxWidth().offset { IntOffset(x.value.dp.roundToPx(), (648f + y.value).dp.roundToPx()) },
-            style = LauncherType.SaverDate.copy(textAlign = TextAlign.Center),
+            style = MaterialTheme.typography.titleMedium.copy(textAlign = TextAlign.Center),
             maxLines = 1,
             color = { Date },
         )

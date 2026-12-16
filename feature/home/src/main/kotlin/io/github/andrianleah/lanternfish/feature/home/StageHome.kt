@@ -2,9 +2,6 @@ package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -12,11 +9,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -26,19 +22,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.DockItem
 import io.github.andrianleah.lanternfish.designsystem.components.FittingText
@@ -46,11 +39,7 @@ import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.StageArt
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
-/** From the margin to the shape at its widest, with room between them: the shape is 440 around a centre at 1400. */
-private val StageNameWidth = 1400.dp - 440.dp - (HomeMargin + 14.dp) - 44.dp
 
-/** How long the stage takes to turn to the next app's colour. */
-private const val STAGE_FADE_MS = 320
 
 /** The colours of the stage, moving to the next app's. */
 private class StageColours(
@@ -66,9 +55,16 @@ private class StageColours(
 @Composable
 private fun stageColours(tones: AppColorScheme): StageColours {
     @Composable
-    fun fade(to: Color) = animateColorAsState(to, tween(STAGE_FADE_MS), label = "stage")
+    fun fade(to: Color) = animateColorAsState(to, StageHomeTokens.Fade, label = "stage")
+    val colors = tones.colors
     return StageColours(
-        fade(tones.night), fade(tones.nightShape), fade(tones.solid), fade(tones.ink), fade(tones.title), fade(tones.label), fade(tones.onLabel),
+        fade(colors.surface),
+        fade(colors.surfaceContainerHigh),
+        fade(colors.primary),
+        fade(colors.onPrimary),
+        fade(colors.onSurface),
+        fade(colors.secondaryContainer),
+        fade(colors.onSecondaryContainer),
     )
 }
 
@@ -106,18 +102,20 @@ internal fun StageHome(
         )
         val frame = entrance?.frame() ?: Modifier
         Row(
-            frame.padding(start = HomeMargin + 20.dp, top = 88.dp),
-            horizontalArrangement = Arrangement.spacedBy(26.dp),
+            frame.padding(start = HomeMargin + StageHomeTokens.ClockStart, top = StageHomeTokens.ClockTop),
+            horizontalArrangement = Arrangement.spacedBy(StageHomeTokens.ClockGap),
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text(time, style = LauncherType.StageClock, color = colours.title.value)
-            Text(date, style = LauncherType.Date, color = colours.onLabel.value, modifier = Modifier.padding(bottom = 10.dp))
+            Text(time, style = MaterialTheme.typography.headlineLargeEmphasized, color = colours.title.value)
+            val dateStyle = MaterialTheme.typography.bodyMedium
+            Text(date, style = dateStyle, color = colours.onLabel.value, modifier = Modifier.padding(bottom = StageHomeTokens.DateBottom))
         }
-        HomeToolbar(state, actions.allApps, actions.settings, frame.align(Alignment.TopEnd).padding(top = 84.dp, end = HomeMargin), updateAvailable)
+        val toolbar = frame.align(Alignment.TopEnd).padding(top = HomeScreenTokens.ToolbarTop, end = HomeMargin)
+        HomeToolbar(state, actions.allApps, actions.settings, toolbar, updateAvailable)
 
         StageName(card?.label ?: add, if (index < 0) shown.size else index, colours.title, entrance)
 
-        val under = Modifier.padding(start = HomeMargin + 20.dp, top = 722.dp).then(frame)
+        val under = Modifier.padding(start = HomeMargin + StageHomeTokens.ClockStart, top = StageHomeTokens.DetailTop).then(frame)
         val detail = when {
             state.move != null -> stringResource(R.string.home_move_hint)
             card != null -> card.lastUsed?.let { stringResource(DsR.string.app_card_last_used, text.lastUsed(it, h24)) }
@@ -126,7 +124,8 @@ internal fun StageHome(
         if (detail != null) {
             Chip(detail, colours.label.value, colours.onLabel.value, under.testTag(HomeTags.STAGE_DETAIL))
         } else if (shown.isEmpty()) {
-            Text(stringResource(R.string.home_empty_hint), style = LauncherType.Secondary, color = colours.onLabel.value, modifier = under.width(820.dp))
+            val hint = stringResource(R.string.home_empty_hint)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = colours.onLabel.value, modifier = under.width(StageHomeTokens.HintWidth))
         }
 
         HomeRow(
@@ -174,19 +173,26 @@ private fun StageName(name: String, index: Int, color: State<Color>, entrance: E
     AnimatedContent(
         targetState = name,
         transitionSpec = {
-            (slideInHorizontally(spring(dampingRatio = 0.75f, stiffness = 260f)) { from * it / 8 } + fadeIn(tween(160)))
-                .togetherWith(fadeOut(tween(70)))
+            (slideInHorizontally(StageHomeTokens.NameSlide) { from * it / 8 } + fadeIn(StageHomeTokens.NameFadeIn))
+                .togetherWith(fadeOut(StageHomeTokens.NameFadeOut))
                 .using(null)
         },
         contentAlignment = Alignment.BottomStart,
         label = "name",
         modifier = Modifier
             .fillMaxSize()
-            .padding(start = HomeMargin + 14.dp, bottom = 396.dp)
+            .padding(start = HomeMargin + StageHomeTokens.NameStart, bottom = StageHomeTokens.NameBottom)
             .entering(entrance, 0),
     ) { shown ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
-            FittingText(shown, LauncherType.StageName, width = StageNameWidth, smallest = 60.sp, color = { color.value }, modifier = Modifier.testTag(HomeTags.STAGE_NAME))
+            FittingText(
+                shown,
+                HeroType.StageName,
+                width = StageHomeTokens.NameWidth,
+                smallest = StageHomeTokens.NameSmallest.sp,
+                color = { color.value },
+                modifier = Modifier.testTag(HomeTags.STAGE_NAME),
+            )
         }
     }
 }

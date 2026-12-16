@@ -2,7 +2,6 @@ package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.exp
 
@@ -33,7 +32,7 @@ internal class Entrance(private val seconds: () -> Float) {
         private const val BETWEEN_SECONDS = 0.045f
         private const val FADE_SECONDS = 0.2f
         private const val LAST_INDEX = 10
-        private val RISE = 70.dp
+        private val RISE = HomeScreenTokens.EntranceRise
 
         /** When the last item is at rest. */
         const val SECONDS = 1.4f

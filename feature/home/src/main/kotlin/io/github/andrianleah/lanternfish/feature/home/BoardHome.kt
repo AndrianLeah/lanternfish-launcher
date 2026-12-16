@@ -1,11 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -38,7 +38,6 @@ import io.github.andrianleah.lanternfish.core.apps.BoardPlan
 import io.github.andrianleah.lanternfish.core.apps.Cell
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.BoardAdd
 import io.github.andrianleah.lanternfish.designsystem.components.BoardButton
 import io.github.andrianleah.lanternfish.designsystem.components.BoardTile
@@ -48,12 +47,12 @@ import kotlin.math.roundToInt
 /** The board of the apps [keys], in this order, with the sizes the user gave to some. */
 internal fun HomeLook.plan(keys: List<String>): BoardPlan = BoardPlan.of(keys.map(sizes::get))
 
-private val BoardTop = 84.dp
-private val BoardHeight = 912.dp
-private val BoardGap = 16.dp
+private val BoardTop = BoardHomeTokens.Top
+private val BoardHeight = BoardHomeTokens.Height
+private val BoardGap = BoardHomeTokens.Gap
 
 /** The board is drawn for a screen 1920 wide, as everything is; a cell's share of it, with the gaps taken out. */
-private val BoardWidth = 1920.dp - HomeMargin * 2
+private val BoardWidth = BoardHomeTokens.ScreenWidth - HomeMargin * 2
 private val CellWidth = (BoardWidth - BoardGap * (BoardPlan.COLUMNS - 1)) / BoardPlan.COLUMNS
 
 /** How much larger than the others the focused tile's columns and rows are: more when it has only one. */
@@ -62,7 +61,7 @@ private const val TWO_COLUMNS = 1.2f
 private const val ONE_ROW = 1.3f
 private const val TWO_ROWS = 1.06f
 
-private fun <T> boardSpring() = spring<T>(dampingRatio = 0.68f, stiffness = 200f)
+private fun <T> boardSpring() = BoardHomeTokens.tileSpring<T>()
 
 /**
  * The board: the clock, the launcher's buttons and the apps as tiles of different sizes, three rows tall. The focused
@@ -187,7 +186,7 @@ internal fun BoardHome(
                 placeables.forEachIndexed { i, p -> p.place(rects[i].left.roundToInt(), rects[i].top.roundToInt()) }
             }
         }
-        if (state.move != null) HomeHint(R.string.home_move_hint, top = 1012.dp)
+        if (state.move != null) HomeHint(R.string.home_move_hint, top = BoardHomeTokens.MoveHintTop)
     }
 }
 
@@ -237,12 +236,12 @@ private fun at(edges: FloatArray, track: Float): Float {
 /** The clock's tile, in the current app's colour: the hour over the minutes, as large as the tile. */
 @Composable
 private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifier: Modifier) {
-    val fade = tween<androidx.compose.ui.graphics.Color>(400)
-    val back = animateColorAsState(tones.night, fade, label = "back")
-    val hour = animateColorAsState(tones.title, fade, label = "hour")
-    val minute = animateColorAsState(tones.solidShape, fade, label = "minute")
-    Box(modifier.fillMaxSize().drawBehind { drawRoundRect(back.value, cornerRadius = CornerRadius(64.dp.toPx())) }) {
-        val digits = LauncherType.Digits.copy(fontSize = CLOCK_SIZE.sp)
+    val fade = BoardHomeTokens.ClockFade
+    val back = animateColorAsState(tones.colors.surface, fade, label = "back")
+    val hour = animateColorAsState(tones.colors.onSurface, fade, label = "hour")
+    val minute = animateColorAsState(tones.shapeInFocus, fade, label = "minute")
+    Box(modifier.fillMaxSize().drawBehind { drawRoundRect(back.value, cornerRadius = CornerRadius(BoardHomeTokens.ClockCorner.toPx())) }) {
+        val digits = HeroType.Digits.copy(fontSize = CLOCK_SIZE.sp)
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 // Measured once at one size: the tile changes size with every move of the focus.
@@ -252,10 +251,12 @@ private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifi
                 transformOrigin = TransformOrigin(0f, 0f)
             },
         ) {
-            BasicText(time.substringBefore(':'), Modifier.offset(44.dp, 58.dp).byDigits(CLOCK_SIZE.dp), style = digits, maxLines = 1, softWrap = false, color = { hour.value })
+            val start = BoardHomeTokens.ClockDigitsStart
+            val top = BoardHomeTokens.ClockDigitsTop
+            BasicText(time.substringBefore(':'), Modifier.offset(start, top.dp).byDigits(CLOCK_SIZE.dp), style = digits, maxLines = 1, softWrap = false, color = { hour.value })
             BasicText(
                 time.substringAfter(':'),
-                Modifier.offset(44.dp, (58 + CLOCK_SIZE * 0.78f).dp).byDigits(CLOCK_SIZE.dp),
+                Modifier.offset(start, (top + CLOCK_SIZE * 0.78f).dp).byDigits(CLOCK_SIZE.dp),
                 style = digits,
                 maxLines = 1,
                 softWrap = false,
@@ -264,8 +265,12 @@ private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifi
         }
         BasicText(
             date,
-            Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(start = 48.dp, end = 24.dp, bottom = 40.dp),
-            style = LauncherType.Date,
+            Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(
+                start = BoardHomeTokens.ClockDateStart,
+                end = BoardHomeTokens.ClockDateEnd,
+                bottom = BoardHomeTokens.ClockDateBottom,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             color = { hour.value },
         )

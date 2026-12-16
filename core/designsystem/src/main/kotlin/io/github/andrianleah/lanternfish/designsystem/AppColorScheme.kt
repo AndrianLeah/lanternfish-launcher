@@ -36,6 +36,9 @@ data class AppColorScheme(val hue: Hue) {
     val shapeAtRest: Color = hue.color(0.42f, 0.7f)
     val shapeInFocus: Color = hue.color(0.73f, 1.12f)
 
+    /** The title of a settings section drawn in these colours. */
+    val heading: Color = hue.color(0.9f, 0.5f)
+
     @Deprecated("Use colors.primaryContainer", ReplaceWith("colors.primaryContainer"))
     val dim: Color get() = colors.primaryContainer
 

@@ -1,7 +1,5 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
-import androidx.compose.runtime.CompositionLocalProvider
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,15 +9,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.core.ui.FocusTrappedMenu
 import io.github.andrianleah.lanternfish.core.ui.MenuOverlay
+import io.github.andrianleah.lanternfish.designsystem.AppTheme
 import io.github.andrianleah.lanternfish.designsystem.components.MenuItem
 import kotlin.math.roundToInt
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
 /** Space between the menu and its app, and between it and the edges of the screen. */
-private val MenuGap = 32.dp
+private val MenuGap = HomeScreenTokens.MenuGap
 
 /**
  * The menu of a home card: Move, the tile's [size] on the board, Remove from home, App info. It takes focus on its first item,
@@ -37,7 +35,7 @@ internal fun HomeMenu(
     onSize: (TileSize) -> Unit = {},
 ) {
     val after = if (size == null) 1 else 2
-    CompositionLocalProvider(LocalAppColorScheme provides card.tones) {
+    AppTheme(card.tones) {
     FocusTrappedMenu(card.label, card.icon, itemCount = after + 2, modifier = modifier, onBack = onDismiss) { focus ->
         MenuItem(
             icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_move),

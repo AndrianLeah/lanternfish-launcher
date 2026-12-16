@@ -16,7 +16,7 @@ import io.github.andrianleah.lanternfish.core.navigation.FeatureEntry
 import io.github.andrianleah.lanternfish.core.navigation.LauncherNavigator
 import io.github.andrianleah.lanternfish.core.navigation.Screen
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.feature.background.LauncherBackground
 import kotlinx.coroutines.flow.StateFlow
 
@@ -44,7 +44,7 @@ fun LauncherRoot(entries: Set<FeatureEntry>, navigator: LauncherNavigator, setti
                 if (backgroundRuns && current.homeBackground.isAnimated) {
                     Modifier
                 } else {
-                    Modifier.background(LauncherColors.Background)
+                    Modifier.background(LauncherTheme.neutral.background)
                 },
             ),
     ) {

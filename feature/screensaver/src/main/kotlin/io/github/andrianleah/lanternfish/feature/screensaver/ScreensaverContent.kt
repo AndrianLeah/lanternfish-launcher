@@ -33,7 +33,7 @@ import io.github.andrianleah.lanternfish.core.ui.LocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherColors
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -105,7 +105,7 @@ fun ScreensaverContent(
     val text = rememberLocalizedText()
     val h24 = clockUses24Hour(settings.clock)
     val words = remember(time, text, h24) { SaverWords(time, text, h24) }
-    Box(Modifier.fillMaxSize().background(LauncherColors.Background)) {
+    Box(Modifier.fillMaxSize().background(LauncherTheme.neutral.background)) {
         Crossfade(scene, animationSpec = tween(SCENE_MS), label = "scene") { current ->
             when (current) {
                 Scene.BLANK -> Unit
@@ -159,7 +159,14 @@ internal fun saverColours(tones: AppColorScheme): SaverColours {
     @Composable
     fun to(color: Color) = animateColorAsState(color, tween(SCENE_MS), label = "colour")
     return SaverColours(
-        to(tones.night), to(tones.nightShape), to(tones.solid), to(tones.solidShape), to(tones.ink), to(tones.title), to(tones.label), to(tones.onLabel),
+        to(tones.colors.surface),
+        to(tones.colors.surfaceContainerHigh),
+        to(tones.colors.primary),
+        to(tones.shapeInFocus),
+        to(tones.colors.onPrimary),
+        to(tones.colors.onSurface),
+        to(tones.colors.secondaryContainer),
+        to(tones.colors.onSecondaryContainer),
     )
 }
 
@@ -188,7 +195,7 @@ internal fun DeviceScreensaver(settingsStore: SettingsStore, repository: Photos,
         value = ScreensaverInput(photos, settings)
     }
     when (val loaded = input) {
-        null -> Box(Modifier.fillMaxSize().background(LauncherColors.Background))
+        null -> Box(Modifier.fillMaxSize().background(LauncherTheme.neutral.background))
         else -> ScreensaverContent(loaded.photos, loaded.settings, decoder, ZonedDateTime::now, Random.Default)
     }
 }
