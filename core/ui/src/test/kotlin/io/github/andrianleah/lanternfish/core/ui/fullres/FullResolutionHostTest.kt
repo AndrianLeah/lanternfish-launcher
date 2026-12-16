@@ -4,6 +4,8 @@ import android.os.Looper
 import android.view.SurfaceView
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.unit.IntSize
 import androidx.test.core.app.ApplicationProvider
@@ -21,6 +23,8 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
+import java.time.Duration
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -44,6 +48,47 @@ class FullResolutionHostTest {
     }
 
     private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
+
+    /** The host's parent, standing for the window: it notes each change below it that would draw the window again. */
+    private class Window(host: View) : FrameLayout(host.context) {
+        var redraws = 0
+
+        init {
+            addView(host, LayoutParams(1920, 1080))
+        }
+
+        override fun onDescendantInvalidated(child: View, target: View) {
+            redraws++
+            super.onDescendantInvalidated(child, target)
+        }
+    }
+
+    /** A host at scale 2 inside a [Window], its layer ready; nothing drawn yet. */
+    private fun inWindow(): Pair<FullResolutionHost, Window> {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val host = FullResolutionHost(activity, ScaleSource { 2f }, recording)
+        val window = Window(host)
+        activity.setContentView(window)
+        window.measure(exactly(1920), exactly(1080))
+        window.layout(0, 0, 1920, 1080)
+        idle()
+        host.onLayerReady()
+        nextFrame()
+        drawn.clear()
+        window.redraws = 0
+        return host to window
+    }
+
+    /** A change in the interface, as the content reports it to the views above it. */
+    private fun FullResolutionHost.contentChanged() = onDescendantInvalidated(content, content)
+
+    private fun nextFrame() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17))
+
+    /** From now on frames come as on a device, every 16 ms, rather than whenever the main thread is idle. */
+    private fun framesOnTheClock() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+    }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
@@ -134,6 +179,68 @@ class FullResolutionHostTest {
         host.onLayerReady()
         assertTrue(host.drawsInWindow)
         assertTrue(host.layers().isEmpty())
+    }
+
+    // On the Shield, drawing the window as well as the layer at every change doubled the work of each frame.
+    @Test
+    fun whileTheLayerShowsTheContentItsChangesLeaveTheWindowAlone() {
+        val (host, window) = inWindow()
+        host.contentChanged()
+        assertEquals(0, window.redraws)
+        nextFrame()
+        assertEquals(listOf(3840), drawn)
+    }
+
+    // Drawn a frame later, a turning shape changed at every frame showed only every other change.
+    @Test
+    fun aChangeIsDrawnAsSoonAsTheMainThreadIsFree() {
+        val (host, _) = inWindow()
+        framesOnTheClock()
+        host.contentChanged()
+        idle()
+        assertEquals(listOf(3840), drawn)
+    }
+
+    @Test
+    fun aChangeMadeWhileTheLayerIsDrawnWaitsForTheNextFrame() {
+        lateinit var host: FullResolutionHost
+        var changes = 0
+        val changing = LayerDrawer { _, content ->
+            drawn += content.width
+            if (changes++ < 5) host.contentChanged()
+        }
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        host = FullResolutionHost(activity, ScaleSource { 2f }, changing)
+        activity.setContentView(host)
+        host.measure(exactly(1920), exactly(1080))
+        host.layout(0, 0, 1920, 1080)
+        idle()
+        host.onLayerReady()
+        framesOnTheClock()
+        host.renderLayer()
+        idle()
+        assertEquals(1, drawn.size)
+        nextFrame()
+        assertEquals(2, drawn.size)
+    }
+
+    @Test
+    fun manyChangesInOneFrameDrawTheLayerOnce() {
+        val (host, _) = inWindow()
+        repeat(3) { host.contentChanged() }
+        nextFrame()
+        assertEquals(listOf(3840), drawn)
+    }
+
+    @Test
+    fun whileTheWindowShowsTheContentItsChangesRedrawTheWindow() {
+        val (host, window) = inWindow()
+        host.onLayerGone()
+        window.redraws = 0
+        host.contentChanged()
+        assertEquals(1, window.redraws)
+        nextFrame()
+        assertEquals(emptyList<Int>(), drawn)
     }
 
     @Test

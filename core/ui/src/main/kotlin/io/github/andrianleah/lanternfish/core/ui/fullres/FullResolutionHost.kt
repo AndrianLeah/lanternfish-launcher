@@ -9,8 +9,10 @@ import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
@@ -34,6 +36,11 @@ import kotlin.math.roundToInt
  * Where the display is no larger than the window there is no layer, and the content draws into the window as any
  * view does. Until the layer is ready, and for good once drawing into it fails, the window draws the content too:
  * at worst a screen is as soft as it would be without the host, never empty.
+ *
+ * While the layer shows the content, a change in it draws the layer again, and only the layer: the window, which then
+ * shows nothing of the content, is left as it is. Drawing it as well doubled the work of every frame. The layer is drawn
+ * as soon as the main thread is free, right after the frame that made the change, where the window would have been
+ * drawn; a change made while the layer is being drawn waits for the next frame.
  */
 class FullResolutionHost internal constructor(
     context: Context,
@@ -67,7 +74,23 @@ class FullResolutionHost internal constructor(
     }
 
     // Every time the window draws, the layer is drawn too: whatever changed in the content asked the window to draw.
-    private val drawListener = ViewTreeObserver.OnDrawListener { renderLayer() }
+    private val drawListener = ViewTreeObserver.OnDrawListener {
+        // The window is drawn anyway: the layer is drawn with it, and needs no drawing of its own.
+        cancelLayerRender()
+        renderLayer()
+    }
+
+    private val mainThread = Handler(Looper.getMainLooper())
+    private var layerRenderAsked = false
+    private var rendering = false
+    private val renderSoon = Runnable {
+        layerRenderAsked = false
+        renderLayer()
+    }
+    private val renderNextFrame = Choreographer.FrameCallback {
+        layerRenderAsked = false
+        renderLayer()
+    }
 
     // The Shield may switch the TV to another mode, for instance to match a video's resolution.
     private val displayListener = object : DisplayManager.DisplayListener {
@@ -106,6 +129,7 @@ class FullResolutionHost internal constructor(
     override fun onDetachedFromWindow() {
         context.getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
         viewTreeObserver.removeOnDrawListener(drawListener)
+        cancelLayerRender()
         super.onDetachedFromWindow()
     }
 
@@ -179,6 +203,7 @@ class FullResolutionHost internal constructor(
         val current = layer ?: return
         val size = layerSize ?: return
         if (!ready || failed || width == 0) return
+        rendering = true
         try {
             layerDrawer.draw(current.holder, content)
         } catch (e: Exception) {
@@ -186,7 +211,27 @@ class FullResolutionHost internal constructor(
             failed = true
             // The window is drawing now, and a view tree cannot change while it is drawn.
             post { removeLayer() }
+        } finally {
+            rendering = false
         }
+    }
+
+    /** A change in the content: while the layer shows it, it draws the layer again, and not the window. */
+    override fun onDescendantInvalidated(child: View, target: View) {
+        if (child !== content || drawsInWindow) {
+            super.onDescendantInvalidated(child, target)
+            return
+        }
+        if (layerRenderAsked) return
+        layerRenderAsked = true
+        if (rendering) Choreographer.getInstance().postFrameCallback(renderNextFrame) else mainThread.post(renderSoon)
+    }
+
+    private fun cancelLayerRender() {
+        if (!layerRenderAsked) return
+        layerRenderAsked = false
+        mainThread.removeCallbacks(renderSoon)
+        Choreographer.getInstance().removeFrameCallback(renderNextFrame)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
