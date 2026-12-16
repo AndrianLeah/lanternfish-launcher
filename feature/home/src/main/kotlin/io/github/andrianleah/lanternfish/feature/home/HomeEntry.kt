@@ -3,8 +3,6 @@ package io.github.andrianleah.lanternfish.feature.home
 import io.github.andrianleah.lanternfish.designsystem.components.START_OPENING_SECONDS
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -45,12 +43,6 @@ internal class HomeEntry @Inject constructor(
     }
 }
 
-/** When the home begins to come in, in seconds after it is ready: the start screen has begun to open it. */
-private const val ENTRANCE_AFTER = 0.24f
-
-/** When the start is over: the home is open and every card is in its place. It has the focus from the beginning. */
-private const val STARTED = ENTRANCE_AFTER + Entrance.SECONDS
-
 /**
  * The home over [vm], once its cards are ready; until then the start screen, whose light opens it. On the way back
  * from another screen the cards are there from the first frame, and so is the home.
@@ -66,16 +58,16 @@ internal fun HomeRoute(
     // Tells the system when the start is over: the log then says how long it took ("Fully drawn").
     ReportDrawnWhen { ready }
     // Seconds since the home was ready; on the way back from another screen, all of it is long over.
-    val opening = remember { Animatable(if (ready) STARTED else 0f) }
+    val opening = remember { Animatable(if (ready) HomeScreenTokens.STARTED else 0f) }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
         // The home's first frame is the heaviest: the light grows once it is drawn, or it would jump.
         repeat(2) { withFrameNanos { } }
-        opening.animateTo(STARTED, tween((STARTED * 1000).toInt(), easing = LinearEasing))
+        opening.animateTo(HomeScreenTokens.STARTED, HomeScreenTokens.Opening)
     }
     val starting by remember { derivedStateOf { opening.value < START_OPENING_SECONDS } }
-    val entering by remember { derivedStateOf { opening.value < STARTED } }
-    val entrance = remember { Entrance { opening.value - ENTRANCE_AFTER } }
+    val entering by remember { derivedStateOf { opening.value < HomeScreenTokens.STARTED } }
+    val entrance = remember { Entrance { opening.value - HomeScreenTokens.ENTRANCE_AFTER } }
     Box(Modifier.fillMaxSize()) {
         if (ready) ReadyHome(vm, navigator, focusedApp, minutes, entrance.takeIf { entering })
         if (starting) StartScreen(opening = opening::value)

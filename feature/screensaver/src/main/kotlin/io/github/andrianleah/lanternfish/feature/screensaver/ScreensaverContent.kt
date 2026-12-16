@@ -4,7 +4,6 @@ import io.github.andrianleah.lanternfish.core.color.Hue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -52,7 +51,6 @@ object ScreensaverTags {
 }
 
 /** From photos to the clock and back, through black. */
-private const val SCENE_MS = 900
 
 private val night = NightWindow()
 
@@ -106,7 +104,7 @@ fun ScreensaverContent(
     val h24 = clockUses24Hour(settings.clock)
     val words = remember(time, text, h24) { SaverWords(time, text, h24) }
     Box(Modifier.fillMaxSize().background(LauncherTheme.neutral.background)) {
-        Crossfade(scene, animationSpec = tween(SCENE_MS), label = "scene") { current ->
+        Crossfade(scene, animationSpec = ScreensaverTokens.sceneFade(), label = "scene") { current ->
             when (current) {
                 Scene.BLANK -> Unit
                 Scene.CLOCK -> NightClock(time, words, now)
@@ -157,7 +155,7 @@ internal class SaverColours(
 @Composable
 internal fun saverColours(tones: AppColorScheme): SaverColours {
     @Composable
-    fun to(color: Color) = animateColorAsState(color, tween(SCENE_MS), label = "colour")
+    fun to(color: Color) = animateColorAsState(color, ScreensaverTokens.sceneFade(), label = "colour")
     return SaverColours(
         to(tones.colors.surface),
         to(tones.colors.surfaceContainerHigh),

@@ -96,7 +96,7 @@ private fun DrawScope.start(logo: Painter, shapes: StartShapes, seconds: Float, 
 
     // The light: a spring into each shape, and a turn with it.
     val step = (seconds / SHAPE_SECONDS).toInt()
-    val spring = spring(seconds / SHAPE_SECONDS - step)
+    val spring = overshoot(seconds / SHAPE_SECONDS - step)
     val index = step % shapes.next.size
     val turn = (step + spring) * SHAPE_TURN * awake
     val drawIn = if (opening < DRAW_IN_SECONDS) 1f - 0.26f * sin(opening / DRAW_IN_SECONDS * PI.toFloat() / 2f) else 0.74f
@@ -180,4 +180,4 @@ private fun easeInOut(x: Float) = x.coerceIn(0f, 1f).let {
 }
 
 /** A spring from 0 to 1 that goes a little past it: [x] is the time, at rest a little after 1. */
-private fun spring(x: Float) = if (x <= 0f) 0f else 1f - exp(-6.2f * x) * cos(7.5f * x)
+private fun overshoot(x: Float) = if (x <= 0f) 0f else 1f - exp(-6.2f * x) * cos(7.5f * x)

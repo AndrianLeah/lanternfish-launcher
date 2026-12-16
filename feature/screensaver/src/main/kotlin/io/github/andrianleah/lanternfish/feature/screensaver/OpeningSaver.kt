@@ -35,7 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,12 +47,7 @@ import kotlinx.coroutines.launch
 /** The clock's shapes: those whose hollows leave room for any time, however they are turned. */
 internal val OpeningShapes = intArrayOf(4, 6, 3, 7, 2, 10, 1)
 
-/** How large the clock is: its shape, and the digits on it. */
-internal const val BADGE = 226f
-internal const val BADGE_DIGITS = 132f
-
-/** How long a photo takes to open over the one before it, and how far ahead of it the wave of its colour goes. */
-internal const val OPENING_MS = 1_900
+/** How far ahead of an opening photo the wave of its colour goes. */
 private const val WAVE_AHEAD = 0.085f
 
 /** Over the whole slide a photo grows by this much, and drifts by this share of the width. */
@@ -93,7 +88,7 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
             open.snapTo(0f)
             launch { hole.become(next) }
             launch {
-                open.animateTo(1f, tween(OPENING_MS, easing = LinearEasing))
+                open.animateTo(1f, OpeningSaverTokens.Opening)
                 before = null
             }
             launch { swell.animateTo(1f, OpeningSaverTokens.BadgeSwell, initialVelocity = 4f) }
@@ -101,7 +96,7 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
         launch { shape.become(next) }
         launch { side.animateTo(if (left) 0f else 1f, OpeningSaverTokens.Crossing) }
         zoom.snapTo(0f)
-        zoom.animateTo(1f, tween(slideMs + OPENING_MS, easing = LinearEasing))
+        zoom.animateTo(1f, tween(slideMs + OpeningSaverTokens.OPENING_MS, easing = LinearEasing))
     }
     Box(
         Modifier.fillMaxSize().drawBehind {
@@ -123,16 +118,24 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
             }
             if (captions) {
                 drawRect(shade(side.value))
-                with(shape) { drawShape(badgeAt(side.value, true), BADGE.dp.toPx() * swell.value, turn(), colours.solid.value) }
+                with(shape) { drawShape(badgeAt(side.value, true), OpeningSaverTokens.Badge.toPx() * swell.value, turn(), colours.solid.value) }
             }
         },
     ) {
         if (captions) {
             BasicText(
                 words.time,
-                Modifier.offset { IntOffset((lerp(292f, 1628f, side.value) - 210f).dp.roundToPx(), (OpeningSaverTokens.BadgeY.value - BADGE_DIGITS * HeroType.DIGIT_HEIGHT / 2).dp.roundToPx()) }
-                    .width(OpeningSaverTokens.BadgeDigitsWidth).byDigits(BADGE_DIGITS.dp),
-                style = HeroType.Digits.copy(fontSize = BADGE_DIGITS.sp, lineHeight = BADGE_DIGITS.sp, textAlign = TextAlign.Center),
+                Modifier.offset {
+                    val digits = OpeningSaverTokens.BadgeDigits.value.dp
+                    val x = lerp(OpeningSaverTokens.BadgeLeft, OpeningSaverTokens.BadgeRight, side.value) - OpeningSaverTokens.BadgeDigitsWidth / 2
+                    IntOffset(x.roundToPx(), (OpeningSaverTokens.BadgeY - digits * HeroType.DIGIT_HEIGHT / 2).roundToPx())
+                }
+                    .width(OpeningSaverTokens.BadgeDigitsWidth).byDigits(OpeningSaverTokens.BadgeDigits.value.dp),
+                style = HeroType.Digits.copy(
+                    fontSize = OpeningSaverTokens.BadgeDigits,
+                    lineHeight = OpeningSaverTokens.BadgeDigits,
+                    textAlign = TextAlign.Center,
+                ),
                 maxLines = 1,
                 softWrap = false,
                 color = { colours.ink.value },
@@ -169,8 +172,8 @@ private class Opened(val slide: LoadedSlide, index: Int) {
 }
 
 private fun DrawScope.badgeAt(side: Float, captions: Boolean): Offset {
-    val x = lerp(292f, 1628f, side)
-    return if (captions) Offset(x.dp.toPx(), OpeningSaverTokens.BadgeY.toPx()) else Offset(if (side < 0.5f) 0f else size.width, size.height)
+    val x = lerp(OpeningSaverTokens.BadgeLeft, OpeningSaverTokens.BadgeRight, side)
+    return if (captions) Offset(x.toPx(), OpeningSaverTokens.BadgeY.toPx()) else Offset(if (side < 0.5f) 0f else size.width, size.height)
 }
 
 private fun DrawScope.shade(side: Float): Brush {
@@ -197,11 +200,11 @@ private fun DrawScope.drawSlide(opened: Opened, screen: Rect, zoom: Float, hole:
     if (hole == null) drawRect(night) else with(hole.shape) { drawShape(hole.centre, hole.radius, hole.turned, night) }
     val here = if (hole == null) 1f else ((hole.arrived - PORTRAITS_AFTER) / (1f - PORTRAITS_AFTER)).coerceIn(0f, 1f)
     if (here <= 0f) return
-    val xs = if (photos.size == 1) floatArrayOf(600f) else floatArrayOf(220f, 980f)
+    val xs = if (photos.size == 1) listOf(OpeningSaverTokens.PortraitStart) else OpeningSaverTokens.PairStarts
     photos.forEachIndexed { i, _ ->
         val rise = OpeningSaverTokens.PortraitRise.toPx() * (1f - here)
         val top = OpeningSaverTokens.PortraitTop.toPx() + rise
-        val box = Rect(Offset(xs[i].dp.toPx(), top), Size(OpeningSaverTokens.PortraitWidth.toPx(), OpeningSaverTokens.PortraitHeight.toPx()))
+        val box = Rect(Offset(xs[i].toPx(), top), Size(OpeningSaverTokens.PortraitWidth.toPx(), OpeningSaverTokens.PortraitHeight.toPx()))
         val corner = CornerRadius(OpeningSaverTokens.PortraitCorner.toPx())
         drawRoundRect(opened.fills[i].over(box, 1f + ZOOM / 2 * zoom), box.topLeft, box.size, corner, here)
     }

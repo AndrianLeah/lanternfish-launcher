@@ -1,10 +1,18 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
 import androidx.compose.ui.unit.dp
+import io.github.andrianleah.lanternfish.core.color.Hue
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.CornerTokens
 
 /** The settings: the title and the sidebar on the left, the section's panel of rows on the right. */
 internal object SettingsScreenTokens {
+    /** The colours of the sections, each drawn as an app's; Home takes the launcher's own. */
+    val Background = AppColorScheme(Hue(-0.1126f, 0.065f))
+    val Icons = AppColorScheme(Hue(0.0181f, 0.1287f))
+    val Screensaver = AppColorScheme(Hue(-0.0727f, -0.1078f))
+    val About = AppColorScheme(Hue(0.1158f, 0.059f))
+
     /** Where the title and the panel begin, and where the panel's last row ends. */
     val Top = 84.dp
     val PanelBottom = 84.dp

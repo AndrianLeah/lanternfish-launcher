@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
 import kotlinx.coroutines.launch
@@ -38,9 +37,6 @@ private val Arrangements = listOf(
 
 private val AlbumShapes = intArrayOf(6, 8, 3, 11, 1)
 
-/** The digits are measured once at this size, and scaled to their tile: stacked in a tall one, on a line in a wide one. */
-private const val DIGITS = 230f
-private val DigitSizes = floatArrayOf(208f, 216f, 248f)
 
 /** A tile on its way from one arrangement to the next; the tiles do not all go at the same pace. */
 private class MovingTile(at: Tile) {
@@ -73,12 +69,12 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
     val tiles = remember { Arrangements[at].map(::MovingTile) }
     val fills = AlbumFrame.entries.map { rememberFills(photos[it.ordinal], photos[it.ordinal]) }
     val shape = remember { LiveShape(AlbumShapes[show.index % AlbumShapes.size]) }
-    val digits = remember { Animatable(DigitSizes[at]) }
+    val digits = remember { Animatable(AlbumSaverTokens.DigitSizes[at].value) }
     val turn = rememberSlowTurn(running = true, 0.05f)
     LaunchedEffect(show.index) {
         tiles.forEachIndexed { i, tile -> launch { tile.goTo(Arrangements[at][i]) } }
         launch { shape.become(AlbumShapes[show.index % AlbumShapes.size]) }
-        digits.animateTo(DigitSizes[at], AlbumSaverTokens.DigitsSpring)
+        digits.animateTo(AlbumSaverTokens.DigitSizes[at].value, AlbumSaverTokens.DigitsSpring)
     }
     Box(
         Modifier.fillMaxSize().drawBehind {
@@ -119,12 +115,12 @@ internal fun AlbumSaver(show: Show, words: SaverWords) {
                     IntOffset((clock.left + left).toInt(), (clock.top + top).toInt())
                 }
                 .fading({ room() }) {
-                    scaleX = digits.value / DIGITS
+                    scaleX = digits.value / AlbumSaverTokens.Digits.value
                     scaleY = scaleX
                     transformOrigin = TransformOrigin(0f, 0f)
                 }
-                .byDigits(DIGITS.dp),
-            style = HeroType.Digits.copy(fontSize = DIGITS.sp),
+                .byDigits(AlbumSaverTokens.Digits.value.dp),
+            style = HeroType.Digits.copy(fontSize = AlbumSaverTokens.Digits),
             softWrap = false,
             color = { colours.ink.value },
         )

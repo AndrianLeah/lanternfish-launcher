@@ -39,7 +39,7 @@ fun AppIcon(source: IconSource, size: Dp, glyphColor: Color, backColor: Color, m
             Text(
                 text = source.letter,
                 color = backColor,
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, fontSize = (size.value * 0.45f).sp),
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, fontSize = (size.value * AppIconTokens.LETTER_SHARE).sp),
             )
         }
     }

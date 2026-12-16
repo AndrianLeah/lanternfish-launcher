@@ -8,8 +8,6 @@ import androidx.compose.runtime.getValue
 import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -23,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
@@ -32,8 +31,6 @@ import kotlinx.coroutines.launch
 
 /** The shapes the photos come in, one after the other: numbers of the app icons' shapes. */
 private val WindowShapes = intArrayOf(3, 6, 1, 8, 5, 11, 4)
-
-private const val DIGITS = 430f
 
 /**
  * Each photo inside a shape that fills the height of the screen, beside the time in digits as large; everything else is
@@ -60,7 +57,7 @@ internal fun WindowSaver(show: Show, words: SaverWords) {
     }
     Box(
         Modifier.fillMaxSize().drawBehind {
-            val centre = Offset((650f + 620f * side.value).dp.toPx(), size.height / 2)
+            val centre = Offset((WindowSaverTokens.ShapeLeft + WindowSaverTokens.ShapeTravel * side.value).toPx(), size.height / 2)
             val radius = WindowSaverTokens.ShapeRadius.toPx() * swell.value
             val angle = turn() + turned.value
             drawRect(colours.night.value)
@@ -72,12 +69,24 @@ internal fun WindowSaver(show: Show, words: SaverWords) {
     ) {
         // From the left to the right of the shape, as it goes the other way.
         @Composable
-        fun Modifier.beside(top: Float, inset: Float = 0f) = offset { IntOffset((1290f - 1178f * side.value + inset).dp.roundToPx(), top.dp.roundToPx()) }
-        val digits = HeroType.Digits.copy(fontSize = DIGITS.sp)
-        BasicText(words.hour, Modifier.beside(186f).byDigits(DIGITS.dp), style = digits, maxLines = 1, softWrap = false, color = { colours.title.value })
-        BasicText(words.minute, Modifier.beside(186f + DIGITS * 0.76f).byDigits(DIGITS.dp), style = digits, maxLines = 1, softWrap = false, color = { colours.solidShape.value })
-        BasicText(words.date, Modifier.beside(862f, 10f), style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false, color = { colours.onLabel.value })
-        words.taken(photo)?.let { Chip(it, colours.label.value, colours.onLabel.value, Modifier.beside(932f, 10f)) }
+        fun Modifier.beside(top: Dp, inset: Dp = 0.dp) = offset {
+            IntOffset((WindowSaverTokens.WordsRight - WindowSaverTokens.WordsTravel * side.value + inset).roundToPx(), top.roundToPx())
+        }
+        val digits = HeroType.Digits.copy(fontSize = WindowSaverTokens.Digits)
+        val size = WindowSaverTokens.Digits.value.dp
+        BasicText(words.hour, Modifier.beside(WindowSaverTokens.HourTop).byDigits(size), style = digits, maxLines = 1, softWrap = false, color = { colours.title.value })
+        BasicText(words.minute, Modifier.beside(WindowSaverTokens.MinuteTop).byDigits(size), style = digits, maxLines = 1, softWrap = false, color = { colours.solidShape.value })
+        BasicText(
+            words.date,
+            Modifier.beside(WindowSaverTokens.DateTop, WindowSaverTokens.WordsInset),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            softWrap = false,
+            color = { colours.onLabel.value },
+        )
+        words.taken(photo)?.let {
+            Chip(it, colours.label.value, colours.onLabel.value, Modifier.beside(WindowSaverTokens.ChipTop, WindowSaverTokens.WordsInset))
+        }
     }
 }
 
@@ -95,7 +104,7 @@ internal class Fills(first: ImageBitmap) {
         fade.snapTo(0f)
         last = now
         now = PhotoFill(to)
-        fade.animateTo(1f, tween(FADE_MS, easing = LinearEasing))
+        fade.animateTo(1f, WindowSaverTokens.PhotoFade)
         // The photo that went is let go: it is several megabytes.
         last = null
     }
@@ -104,10 +113,6 @@ internal class Fills(first: ImageBitmap) {
         val arrived = fade.value
         last?.let { one(it, 1f) }
         one(now, if (last == null) 1f else arrived)
-    }
-
-    companion object {
-        const val FADE_MS = 900
     }
 }
 

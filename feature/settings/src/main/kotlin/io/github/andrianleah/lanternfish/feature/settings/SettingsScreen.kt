@@ -13,7 +13,6 @@ import io.github.andrianleah.lanternfish.designsystem.color
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
-import io.github.andrianleah.lanternfish.core.color.Hue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -150,10 +149,10 @@ private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: 
 
 private val SidebarSections = listOf(
     SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home, AppColorScheme.Own),
-    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, AppColorScheme(Hue(-0.1126f, 0.065f))),
-    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, AppColorScheme(Hue(0.0181f, 0.1287f))),
-    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, AppColorScheme(Hue(-0.0727f, -0.1078f))),
-    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, AppColorScheme(Hue(0.1158f, 0.059f))),
+    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, SettingsScreenTokens.Background),
+    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, SettingsScreenTokens.Icons),
+    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, SettingsScreenTokens.Screensaver),
+    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, SettingsScreenTokens.About),
 )
 
 internal val SettingsSection.tones: AppColorScheme get() = SidebarSections.first { it.section == this }.tones

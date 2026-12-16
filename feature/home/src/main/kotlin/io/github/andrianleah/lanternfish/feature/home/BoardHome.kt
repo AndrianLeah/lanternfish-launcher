@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.BasicText
 import io.github.andrianleah.lanternfish.core.apps.BoardPlan
 import io.github.andrianleah.lanternfish.core.apps.Cell
@@ -241,11 +240,12 @@ private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifi
     val hour = animateColorAsState(tones.colors.onSurface, fade, label = "hour")
     val minute = animateColorAsState(tones.shapeInFocus, fade, label = "minute")
     Box(modifier.fillMaxSize().drawBehind { drawRoundRect(back.value, cornerRadius = CornerRadius(BoardHomeTokens.ClockCorner.toPx())) }) {
-        val digits = HeroType.Digits.copy(fontSize = CLOCK_SIZE.sp)
+        val digits = HeroType.Digits.copy(fontSize = BoardHomeTokens.ClockDigits)
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 // Measured once at one size: the tile changes size with every move of the focus.
-                val scale = minOf(size.height * 0.46f, size.width * 0.56f) / CLOCK_SIZE.sp.toPx()
+                val scale = minOf(size.height * BoardHomeTokens.CLOCK_HEIGHT_SHARE, size.width * BoardHomeTokens.CLOCK_WIDTH_SHARE) /
+                    BoardHomeTokens.ClockDigits.toPx()
                 scaleX = scale
                 scaleY = scale
                 transformOrigin = TransformOrigin(0f, 0f)
@@ -253,10 +253,11 @@ private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifi
         ) {
             val start = BoardHomeTokens.ClockDigitsStart
             val top = BoardHomeTokens.ClockDigitsTop
-            BasicText(time.substringBefore(':'), Modifier.offset(start, top.dp).byDigits(CLOCK_SIZE.dp), style = digits, maxLines = 1, softWrap = false, color = { hour.value })
+            val size = BoardHomeTokens.ClockDigits.value
+            BasicText(time.substringBefore(':'), Modifier.offset(start, top.dp).byDigits(size.dp), style = digits, maxLines = 1, softWrap = false, color = { hour.value })
             BasicText(
                 time.substringAfter(':'),
-                Modifier.offset(start, (top + CLOCK_SIZE * 0.78f).dp).byDigits(CLOCK_SIZE.dp),
+                Modifier.offset(start, (top + size * BoardHomeTokens.MINUTE_DROP).dp).byDigits(size.dp),
                 style = digits,
                 maxLines = 1,
                 softWrap = false,
@@ -276,5 +277,3 @@ private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifi
         )
     }
 }
-
-private const val CLOCK_SIZE = 280f
