@@ -119,7 +119,7 @@ The background's GL view moves out of the Compose tree into the host's underlay:
 A photo is decoded at the size it is drawn on the screen, in the display's pixels. `DecodeSize.target` already takes the long edge; its callers pass:
 
 - **Full-screen photos** (the Photo background, the Opening screensaver): 1920 × the scale.
-- **Window:** its frame's long edge (`WindowSaverTokens.FrameHalfWidth` × 2) × the scale.
+- **Window:** 1920 × the scale as well. Its frame is 1640 × 1120, but a 16:9 photo covering that frame is about 1990 wide, wider than the frame (corrected while planning).
 - **Album:** its largest frame's long edge × the scale.
 - **The photo picker's thumbnails:** 384 × 216 × the scale.
 
@@ -190,7 +190,7 @@ The change:
 
 - Names of the host, the composition locals and the scale rule.
 - Where the app-wide display reader lives: `core:data` or `core:ui`.
-- The Window and Album frame sizes, from their tokens.
+- The Album frame sizes, from its tokens.
 - How the focused app's large icon reaches Stage's art and the open block.
 - Logging.
 - Whether debug builds keep a frame-time log like the test's.

@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.data.Photos
@@ -26,6 +27,7 @@ import io.github.andrianleah.lanternfish.core.screensaver.PhotoRotation
 import io.github.andrianleah.lanternfish.core.settings.Intensity
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import kotlinx.coroutines.delay
 import java.time.ZonedDateTime
 
@@ -54,6 +56,8 @@ internal fun PhotoLayer(
     val minutes = settings.backgroundPhotoMinutes
     val chosen = settings.backgroundPhoto
     var shown by remember { mutableStateOf<ShownPhoto?>(null) }
+    // Decoded as large as the screen shows it: its width in window pixels here, times the display scale when decoded.
+    val edge = with(LocalDensity.current) { LayoutTokens.ScreenWidth.roundToPx() }
     // Photos that could not be drawn: kept while other screens show, or the turn would change on the way back.
     val broken = remember(folder) { HashSet<String>() }
     LaunchedEffect(folder, minutes, chosen, running) {
@@ -66,7 +70,7 @@ internal fun PhotoLayer(
                 val photo = PhotoRotation.pick(listed, minutes, chosen, now(), broken)
                 if (photo == null) shown = null
                 if (photo == null || photo.uri == shown?.uri) break
-                val bitmap = decoder.decode(photo.uri)
+                val bitmap = decoder.decode(photo.uri, edge)
                 if (bitmap != null) shown = ShownPhoto(photo.uri, bitmap) else broken += photo.uri
             }
             if (listed.isNullOrEmpty()) {

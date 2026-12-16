@@ -105,7 +105,7 @@ class MainActivityResumeTest {
     @BindValue @JvmField val appActions: AppActions = FakeAppActions()
     @BindValue @JvmField val appIcons: AppIcons = FakeAppIcons()
     @BindValue @JvmField val photos: Photos = FakePhotos()
-    @BindValue @JvmField val decoder: PhotoDecoder = PhotoDecoder { null }
+    @BindValue @JvmField val decoder: PhotoDecoder = PhotoDecoder { _, _ -> null }
     @BindValue @JvmField val thumbnails: PhotoThumbnails = PhotoThumbnails { null }
     @BindValue @JvmField val screensaver: SystemScreensaver = FakeSystemScreensaver()
     @BindValue @JvmField val deviceInfo: DeviceInfo = FakeDeviceInfo()

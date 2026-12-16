@@ -26,10 +26,10 @@ import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTur
 import kotlinx.coroutines.launch
 
 /** Where a tile of the album is, in the design's pixels, and how round its corners are. */
-private class Tile(val x: Float, val y: Float, val w: Float, val h: Float, val corner: Float = AlbumSaverTokens.TileCorner.value)
+internal class Tile(val x: Float, val y: Float, val w: Float, val h: Float, val corner: Float = AlbumSaverTokens.TileCorner.value)
 
 /** The album's three arrangements: each of its frames, then the clock. They come one after the other. */
-private val Arrangements = listOf(
+internal val Arrangements = listOf(
     listOf(Tile(48f, 48f, 1080f, 984f), Tile(1148f, 48f, 370f, 984f, 185f), Tile(1538f, 48f, 334f, 482f), Tile(1538f, 550f, 334f, 482f)),
     listOf(Tile(720f, 48f, 1152f, 640f), Tile(48f, 48f, 652f, 984f), Tile(720f, 708f, 430f, 324f), Tile(1170f, 708f, 702f, 324f, 162f)),
     listOf(Tile(48f, 406f, 1330f, 626f), Tile(1398f, 48f, 474f, 984f, 185f), Tile(48f, 48f, 430f, 338f), Tile(498f, 48f, 880f, 338f, 169f)),

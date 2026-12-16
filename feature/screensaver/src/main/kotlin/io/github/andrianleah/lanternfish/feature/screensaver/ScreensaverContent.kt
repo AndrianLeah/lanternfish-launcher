@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import androidx.compose.ui.platform.LocalDensity
 import io.github.andrianleah.lanternfish.core.color.Hue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.Crossfade
@@ -33,6 +34,7 @@ import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -74,10 +76,13 @@ fun ScreensaverContent(
     val time by rememberMinute(now)
     var scene by remember(photos, settings) { mutableStateOf(if (photos.isNullOrEmpty() || isNight(settings, now())) Scene.CLOCK else Scene.BLANK) }
     var show by remember(photos, settings) { mutableStateOf<Show?>(null) }
+    // Photos are decoded as large as they are drawn: in window pixels here, times the display scale when decoded.
+    val fullEdge = with(LocalDensity.current) { LayoutTokens.ScreenWidth.roundToPx() }
+    val albumEdge = with(LocalDensity.current) { AlbumSaverTokens.PhotoEdge.roundToPx() }
 
     LaunchedEffect(photos, settings) {
         if (photos.isNullOrEmpty()) return@LaunchedEffect
-        val slides = slidesOf(photos, settings, currentDecoder, currentRandom, colourOf)
+        val slides = slidesOf(photos, settings, currentDecoder, currentRandom, colourOf, fullEdge = fullEdge, albumEdge = albumEdge)
         val slideMs = settings.photoSeconds * 1000L
         var index = 0
         // The next slide decodes while the current one shows: at most two slides' bitmaps are held.

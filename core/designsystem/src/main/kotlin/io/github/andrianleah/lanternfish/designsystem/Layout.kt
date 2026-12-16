@@ -11,4 +11,7 @@ object LayoutTokens {
     val MarginHorizontal = 96.dp
     val MarginVertical = 54.dp
     val ConnectedGap = 4.dp
+
+    /** The screen's width on the 1920 grid: what a full-screen photo is drawn across. */
+    val ScreenWidth = 1920.dp
 }

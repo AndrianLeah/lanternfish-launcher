@@ -60,7 +60,7 @@ class PhotoDreamServiceTest {
     val photos: Photos = fakePhotos
 
     @BindValue @JvmField
-    val decoder: PhotoDecoder = PhotoDecoder { uri ->
+    val decoder: PhotoDecoder = PhotoDecoder { uri, _ ->
         decoded += uri
         ImageBitmap(4, 4)
     }

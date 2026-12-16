@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.graphics.scale
 import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
+import io.github.andrianleah.lanternfish.core.screensaver.DecodeSize
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.screensaver.Slide
 import io.github.andrianleah.lanternfish.core.screensaver.SlideshowPlanner
@@ -35,19 +36,25 @@ internal fun interface Slides {
     suspend fun next(): LoadedSlide?
 }
 
-/** The slides that [settings]' style shows; [colourOf] gives a decoded photo's colour. */
+/**
+ * The slides that [settings]' style shows; [colourOf] gives a decoded photo's colour. Photos are decoded as large as
+ * they are drawn, in window pixels: [fullEdge] for a full-screen photo, [albumEdge] for one in the album's tiles.
+ */
 internal fun slidesOf(
     photos: List<Photo>,
     settings: LauncherSettings,
     decoder: PhotoDecoder,
     random: Random,
     colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
+    fullEdge: Int,
+    albumEdge: Int,
 ): Slides =
     when (settings.screensaverStyle) {
-        // A shape holds one photo, whichever way it is turned.
-        ScreensaverStyle.WINDOW -> SlideSource(photos, settings.copy(portraits = PortraitMode.SINGLE), decoder, random, colourOf)
-        ScreensaverStyle.OPENING -> SlideSource(photos, settings, decoder, random, colourOf)
-        ScreensaverStyle.ALBUM -> AlbumSource(photos, settings.photoOrder, decoder, random, colourOf)
+        // A shape holds one photo, whichever way it is turned. Its frame is narrower than the screen, but a wide photo
+        // covering it is about as wide as the screen.
+        ScreensaverStyle.WINDOW -> SlideSource(photos, settings.copy(portraits = PortraitMode.SINGLE), decoder, random, colourOf, fullEdge)
+        ScreensaverStyle.OPENING -> SlideSource(photos, settings, decoder, random, colourOf, fullEdge)
+        ScreensaverStyle.ALBUM -> AlbumSource(photos, settings.photoOrder, decoder, random, colourOf, albumEdge)
     }
 
 /**
@@ -60,6 +67,7 @@ internal class SlideSource(
     private val decoder: PhotoDecoder,
     private val random: Random,
     private val colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
+    private val drawnEdge: Int = DecodeSize.FULL_SCREEN_EDGE,
 ) : Slides {
     private val failed = mutableSetOf<String>()
     private var slides = emptyList<Slide>()
@@ -78,7 +86,7 @@ internal class SlideSource(
                 position = 0
             }
             val decoded = slides[position++].photos().filter { it.uri !in failed }.mapNotNull { photo ->
-                val bitmap = decoder.decode(photo.uri)
+                val bitmap = decoder.decode(photo.uri, drawnEdge)
                 if (bitmap == null) failed += photo.uri
                 bitmap?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
             }
@@ -104,6 +112,7 @@ internal class AlbumSource(
     private val decoder: PhotoDecoder,
     random: Random,
     private val colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
+    private val drawnEdge: Int = DecodeSize.FULL_SCREEN_EDGE,
 ) : Slides {
     /** From the one to show first: a photo goes to the end as it shows, and for good when it does not decode. */
     private val waiting = SlideshowPlanner.plan(photos, order, PortraitMode.SINGLE, random).flatMap { it.photos() }.toMutableList()
@@ -129,7 +138,7 @@ internal class AlbumSource(
             )
             waiting -= photo
             val loaded = (beside + shown).firstOrNull { it.photo.uri == photo.uri }
-                ?: decoder.decode(photo.uri)?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
+                ?: decoder.decode(photo.uri, drawnEdge)?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
                 ?: continue
             waiting += photo
             times[photo.uri] = (times[photo.uri] ?: 0) + 1

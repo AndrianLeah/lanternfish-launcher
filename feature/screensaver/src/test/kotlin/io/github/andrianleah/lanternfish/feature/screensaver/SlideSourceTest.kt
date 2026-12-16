@@ -6,6 +6,7 @@ import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.PhotoOrder
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,7 +29,7 @@ class SlideSourceTest {
     /** The photos that no longer decode, and every decode asked, in order. */
     private val broken = mutableSetOf<String>()
     private val decoded = mutableListOf<String>()
-    private val decoder = PhotoDecoder { uri ->
+    private val decoder = PhotoDecoder { uri, _ ->
         decoded += uri
         if (uri in broken) null else ImageBitmap(4, 4)
     }
@@ -148,5 +149,37 @@ class SlideSourceTest {
         }
         broken += landscape(1).uri
         assertNull(album(listOf(landscape(1))).next())
+    }
+
+    /** The long edge every decode was asked for. */
+    private val edges = mutableListOf<Int>()
+    private val measuring = PhotoDecoder { _, edge ->
+        edges += edge
+        ImageBitmap(4, 4)
+    }
+
+    @Test
+    fun openingAndWindowAskForTheFullEdge() = runTest {
+        for (style in listOf(ScreensaverStyle.OPENING, ScreensaverStyle.WINDOW)) {
+            edges.clear()
+            val slides = slidesOf(photos, settings.copy(screensaverStyle = style), measuring, Random(1), fullEdge = 1920, albumEdge = 1370)
+            slides.next()
+            assertTrue(style.name, edges.isNotEmpty() && edges.all { it == 1920 })
+        }
+    }
+
+    @Test
+    fun albumAsksForItsEdge() = runTest {
+        val mixed = photos + listOf(portrait(4), portrait(5), portrait(6))
+        val slides = slidesOf(mixed, settings.copy(screensaverStyle = ScreensaverStyle.ALBUM), measuring, Random(1), fullEdge = 1920, albumEdge = 1370)
+        slides.next()
+        assertTrue(edges.isNotEmpty() && edges.all { it == 1370 })
+    }
+
+    @Test
+    fun albumEdgeCoversTheLargestTile() {
+        // A photo is drawn 3 % over its tile, and the largest tile is the one it must stay sharp in.
+        val largest = Arrangements.flatten().maxOf { maxOf(it.w, it.h) }
+        assertTrue(AlbumSaverTokens.PhotoEdge.value >= largest * 1.03f)
     }
 }

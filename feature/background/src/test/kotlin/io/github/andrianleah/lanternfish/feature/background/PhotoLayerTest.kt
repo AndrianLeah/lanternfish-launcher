@@ -50,7 +50,7 @@ class PhotoLayerTest {
 
     private fun show() {
         rule.setContent {
-            PhotoLayer(settings, visible, running, photos, { uri -> decoded += uri; white.takeIf { uri !in broken } }, { now })
+            PhotoLayer(settings, visible, running, photos, { uri, _ -> decoded += uri; white.takeIf { uri !in broken } }, { now })
         }
         rule.waitForIdle()
     }
