@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
@@ -41,7 +41,7 @@ import io.github.andrianleah.lanternfish.designsystem.LauncherType
 fun NavItem(
     icon: ImageVector,
     label: String,
-    tones: AppTones,
+    tones: AppColorScheme,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false,

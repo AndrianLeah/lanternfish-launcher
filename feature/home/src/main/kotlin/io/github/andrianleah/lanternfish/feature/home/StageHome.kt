@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.DockItem
@@ -64,7 +64,7 @@ private class StageColours(
 )
 
 @Composable
-private fun stageColours(tones: AppTones): StageColours {
+private fun stageColours(tones: AppColorScheme): StageColours {
     @Composable
     fun fade(to: Color) = animateColorAsState(to, tween(STAGE_FADE_MS), label = "stage")
     return StageColours(
@@ -89,7 +89,7 @@ internal fun StageHome(
 ) {
     val index = shown.indexOfFirst { it.packageName == state.current }.let { if (it < 0 && state.current != ADD_KEY) 0 else it }
     val card = shown.getOrNull(index)
-    val colours = stageColours(card?.tones ?: AppTones.Grey)
+    val colours = stageColours(card?.tones ?: AppColorScheme.Grey)
     val plus = ImageVector.vectorResource(DsR.drawable.ic_set_ui_plus)
     val add = stringResource(R.string.home_add_card)
     val text = rememberLocalizedText()

@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Row
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
 import io.github.andrianleah.lanternfish.designsystem.components.NavItem
-import io.github.andrianleah.lanternfish.designsystem.components.LocalTones
+import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.color
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.color.Hue
@@ -147,17 +147,17 @@ class SectionScope internal constructor(
 
 private class OpenedSheet(val origin: FocusRequester, val content: SheetContent)
 
-private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int, val tones: AppTones)
+private class SidebarEntry(val section: SettingsSection, @DrawableRes val icon: Int, @StringRes val label: Int, val tones: AppColorScheme)
 
 private val SidebarSections = listOf(
-    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home, AppTones.Own),
-    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, AppTones(Hue(-0.1126f, 0.065f))),
-    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, AppTones(Hue(0.0181f, 0.1287f))),
-    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, AppTones(Hue(-0.0727f, -0.1078f))),
-    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, AppTones(Hue(0.1158f, 0.059f))),
+    SidebarEntry(SettingsSection.HOME, DsR.drawable.ic_set_ui_home, R.string.settings_section_home, AppColorScheme.Own),
+    SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, AppColorScheme(Hue(-0.1126f, 0.065f))),
+    SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, AppColorScheme(Hue(0.0181f, 0.1287f))),
+    SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, AppColorScheme(Hue(-0.0727f, -0.1078f))),
+    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, AppColorScheme(Hue(0.1158f, 0.059f))),
 )
 
-internal val SettingsSection.tones: AppTones get() = SidebarSections.first { it.section == this }.tones
+internal val SettingsSection.tones: AppColorScheme get() = SidebarSections.first { it.section == this }.tones
 
 /**
  * Where focus is: in the panel (for Back), and on which section's sidebar item (so that a section
@@ -276,7 +276,7 @@ fun SettingsScreen(
         if (area.inPanel) sidebar.getValue(section).requestFocus() else onBack()
     }
 
-    CompositionLocalProvider(LocalTones provides section.tones) {
+    CompositionLocalProvider(LocalAppColorScheme provides section.tones) {
     Box(Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.settings_title),
@@ -326,7 +326,7 @@ fun SettingsScreen(
             NavItem(
                 icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
                 label = stringResource(R.string.settings_device_settings),
-                tones = AppTones.Grey,
+                tones = AppColorScheme.Grey,
                 onClick = onDeviceSettings,
                 modifier = Modifier.focusRequester(deviceSettings).testTag(SettingsTags.DEVICE_SETTINGS),
             )
@@ -429,7 +429,7 @@ internal fun SettingsPanel(
         Text(
             title,
             style = LauncherType.SettingsTitle,
-            color = (LocalTones.current ?: AppTones.Own).hue.color(0.9f, 0.5f),
+            color = (LocalAppColorScheme.current ?: AppColorScheme.Own).hue.color(0.9f, 0.5f),
             modifier = Modifier.testTag(SettingsTags.TITLE),
         )
         description()

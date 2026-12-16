@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import io.github.andrianleah.lanternfish.core.color.Hue
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.R
@@ -37,11 +37,11 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-private val Violet = AppTones.Own
-private val Red = AppTones(Hue(0.1515f, 0.0772f))
-private val Green = AppTones(Hue(-0.1386f, 0.08f))
-private val Amber = AppTones(Hue(0.0209f, 0.1485f))
-private val Blue = AppTones(Hue(-0.0671f, -0.0995f))
+private val Violet = AppColorScheme.Own
+private val Red = AppColorScheme(Hue(0.1515f, 0.0772f))
+private val Green = AppColorScheme(Hue(-0.1386f, 0.08f))
+private val Amber = AppColorScheme(Hue(0.0209f, 0.1485f))
+private val Blue = AppColorScheme(Hue(-0.0671f, -0.0995f))
 
 /** The time in the previews, quarter to ten at night, as the clock says it: "21:47" with [h24], else "9:47". */
 private class PreviewTime(h24: Boolean) {
@@ -118,7 +118,7 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
     val digits = rememberTextMeasurer()
     val shape = remember { PreviewShapes() }
     val photo = ImageBitmap.imageResource(R.drawable.thumb_photo)
-    val tones = remember { AppTones(Hue(0.09f, -0.06f)) }
+    val tones = remember { AppColorScheme(Hue(0.09f, -0.06f)) }
     Spacer(
         modifier.drawBehind {
             screen {

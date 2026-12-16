@@ -37,7 +37,7 @@ import androidx.compose.foundation.text.BasicText
 import io.github.andrianleah.lanternfish.core.apps.BoardPlan
 import io.github.andrianleah.lanternfish.core.apps.Cell
 import io.github.andrianleah.lanternfish.core.settings.TileSize
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
 import io.github.andrianleah.lanternfish.designsystem.components.BoardAdd
 import io.github.andrianleah.lanternfish.designsystem.components.BoardButton
@@ -118,7 +118,7 @@ internal fun BoardHome(
         Layout(
             modifier = Modifier.fillMaxSize().focusGroup(),
             content = {
-                val tones = shown.firstOrNull { it.packageName == state.current }?.tones ?: shown.firstOrNull()?.tones ?: AppTones.Grey
+                val tones = shown.firstOrNull { it.packageName == state.current }?.tones ?: shown.firstOrNull()?.tones ?: AppColorScheme.Grey
                 BoardClock(time, date, tones, (entrance?.frame() ?: Modifier))
                 shown.forEachIndexed { i, card ->
                     val key = card.packageName
@@ -236,7 +236,7 @@ private fun at(edges: FloatArray, track: Float): Float {
 
 /** The clock's tile, in the current app's colour: the hour over the minutes, as large as the tile. */
 @Composable
-private fun BoardClock(time: String, date: String, tones: AppTones, modifier: Modifier) {
+private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifier: Modifier) {
     val fade = tween<androidx.compose.ui.graphics.Color>(400)
     val back = animateColorAsState(tones.night, fade, label = "back")
     val hour = animateColorAsState(tones.title, fade, label = "hour")

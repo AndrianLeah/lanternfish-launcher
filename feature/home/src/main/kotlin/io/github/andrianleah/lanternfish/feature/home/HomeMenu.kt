@@ -1,6 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import io.github.andrianleah.lanternfish.designsystem.components.LocalTones
+import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import androidx.compose.runtime.Composable
@@ -37,7 +37,7 @@ internal fun HomeMenu(
     onSize: (TileSize) -> Unit = {},
 ) {
     val after = if (size == null) 1 else 2
-    CompositionLocalProvider(LocalTones provides card.tones) {
+    CompositionLocalProvider(LocalAppColorScheme provides card.tones) {
     FocusTrappedMenu(card.label, card.icon, itemCount = after + 2, modifier = modifier, onBack = onDismiss) { focus ->
         MenuItem(
             icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_move),

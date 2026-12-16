@@ -1,7 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import io.github.andrianleah.lanternfish.core.color.Hue
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
@@ -153,10 +153,10 @@ class HomeViewModelTest {
         val vm = start(listOf(A, B, C))
 
         assertEquals(red, vm.card(A).brand)
-        assertEquals(AppTones(Hue.of(red)), vm.card(A).tones)
+        assertEquals(AppColorScheme(Hue.of(red)), vm.card(A).tones)
         for (pkg in listOf(B, C)) {
             assertNull(vm.card(pkg).brand)
-            assertEquals(AppTones.Grey, vm.card(pkg).tones)
+            assertEquals(AppColorScheme.Grey, vm.card(pkg).tones)
         }
     }
 

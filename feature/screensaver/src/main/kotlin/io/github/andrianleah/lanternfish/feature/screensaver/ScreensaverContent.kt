@@ -32,7 +32,7 @@ import io.github.andrianleah.lanternfish.core.text.ClockText
 import io.github.andrianleah.lanternfish.core.ui.LocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import java.time.Duration
 import java.time.Instant
@@ -155,7 +155,7 @@ internal class SaverColours(
 )
 
 @Composable
-internal fun saverColours(tones: AppTones): SaverColours {
+internal fun saverColours(tones: AppColorScheme): SaverColours {
     @Composable
     fun to(color: Color) = animateColorAsState(color, tween(SCENE_MS), label = "colour")
     return SaverColours(

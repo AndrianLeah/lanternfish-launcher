@@ -23,10 +23,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 
 /**
  * Something to choose by its looks: a small [preview] of the screen over its name. The [selected] one keeps a dark tone
@@ -41,7 +42,7 @@ fun PreviewOption(
     modifier: Modifier = Modifier,
     preview: @Composable (Modifier) -> Unit,
 ) {
-    val tones = LocalTones.current ?: AppTones.Own
+    val tones = LocalAppColorScheme.current ?: AppColorScheme.Own
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val corner by animateDpAsState(if (focused) 34.dp else 26.dp, LauncherMotion.settle(), label = "corner")

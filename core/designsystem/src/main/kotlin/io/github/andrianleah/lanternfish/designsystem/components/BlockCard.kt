@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
@@ -77,7 +77,7 @@ fun BlockCard(
     name: String,
     lastUsed: String?,
     icon: IconSource,
-    tones: AppTones,
+    tones: AppColorScheme,
     open: Boolean,
     moving: Boolean,
     onClick: () -> Unit,

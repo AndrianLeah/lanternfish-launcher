@@ -18,15 +18,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
+import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.R
 
 /** A display-only switch: the row around it handles the click. */
 @Composable
 fun LauncherSwitch(checked: Boolean, focused: Boolean, modifier: Modifier = Modifier) {
-    val tones = LocalTones.current ?: AppTones.Own
+    val tones = LocalAppColorScheme.current ?: AppColorScheme.Own
     val fade = tween<Color>(LauncherMotion.COLOR_FADE_MS)
     val track by animateColorAsState(
         when {

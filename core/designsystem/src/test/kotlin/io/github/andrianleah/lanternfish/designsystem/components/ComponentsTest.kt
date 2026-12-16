@@ -17,7 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import android.content.Context
@@ -63,7 +63,7 @@ class ComponentsTest {
         name = name,
         lastUsed = "Yesterday",
         icon = IconSource.Letter("A"),
-        tones = AppTones.Grey,
+        tones = AppColorScheme.Grey,
         open = open,
         moving = false,
         onClick = {},

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.settings.TileSize
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
@@ -73,7 +73,7 @@ internal class ShapeSpot(val centre: Offset, val radius: Float) {
 fun BoardTile(
     name: String,
     icon: IconSource,
-    tones: AppTones,
+    tones: AppColorScheme,
     size: TileSize,
     open: Boolean,
     moving: Boolean,

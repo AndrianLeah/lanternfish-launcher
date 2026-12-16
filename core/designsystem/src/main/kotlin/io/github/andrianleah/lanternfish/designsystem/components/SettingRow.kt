@@ -46,18 +46,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.AppTones
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.R
 
-/** The colour of what is shown: a section of the settings, or the app whose menu is open; null for the launcher's white. */
-val LocalTones = compositionLocalOf<AppTones?> { null }
-
 /** The fill of a focused row, and what is written on it. */
-internal val focusFill: Color @Composable get() = LocalTones.current?.solid ?: LauncherColors.FocusSurface
-internal val focusInk: Color @Composable get() = LocalTones.current?.ink ?: LauncherColors.FocusOnSurface
+internal val focusFill: Color @Composable get() = LocalAppColorScheme.current?.solid ?: LauncherColors.FocusSurface
+internal val focusInk: Color @Composable get() = LocalAppColorScheme.current?.ink ?: LauncherColors.FocusOnSurface
 
 enum class RowKind { VALUE, SWITCH, INFO }
 
@@ -195,7 +193,7 @@ private fun RowScope.RowTexts(label: String, value: String?, icon: ImageVector, 
 
 /** An [icon] on a shape, which [key] picks, in dark tones of the section's colour. */
 @Composable
-fun ShapeBadge(icon: ImageVector, key: String, modifier: Modifier = Modifier, tones: AppTones = LocalTones.current ?: AppTones.Own) {
+fun ShapeBadge(icon: ImageVector, key: String, modifier: Modifier = Modifier, tones: AppColorScheme = LocalAppColorScheme.current ?: AppColorScheme.Own) {
     val art = rememberIconArt(remember(icon) { IconSource.Glyph(icon) })
     val shape = rememberAppShape(key)
     Spacer(
@@ -247,7 +245,7 @@ fun <T> SegmentRow(
 
 @Composable
 private fun Segment(text: String, on: Boolean, first: Boolean, last: Boolean, focused: Boolean) {
-    val tones = LocalTones.current ?: AppTones.Own
+    val tones = LocalAppColorScheme.current ?: AppColorScheme.Own
     val fade = tween<Color>(LauncherMotion.COLOR_FADE_MS)
     val fill by animateColorAsState(
         when {
