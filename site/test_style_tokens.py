@@ -16,6 +16,7 @@ SKIPPED = ("@font-face", "@property")
 # A number with a unit that is not the page's own proportion: absolute and font-relative lengths, and times.
 UNIT = re.compile(r"(?<![\w.#-])-?(\d+\.?\d*|\.\d+)(px|rem|em|ch|ex|lh|rlh|cap|ic|pt|pc|cm|mm|in|q|ms|s)(?![\w-])", re.I)
 CURVE = re.compile(r"\b(cubic-bezier|linear|steps)\(", re.I)
+EASING = re.compile(r"(?<![\w-])(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)(?![\w(-])", re.I)
 COLOUR = re.compile(r"#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(", re.I)
 NAMED = (
     "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood "
@@ -39,8 +40,9 @@ NAMED_COLOUR = re.compile(r"(?<![\w-])(" + "|".join(NAMED) + r")(?![\w-])", re.I
 def declarations(css: str) -> list[str]:
     """Every `property: value` inside the rule blocks of a stylesheet, those in at-rules' blocks included;
     comments and the insides of strings are left out, and so are @font-face and @property."""
-    css = re.sub(r"/\*.*?\*/", " ", css, flags=re.S)
-    css = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', css)
+    # Strings and comments go in one pass, whichever opens first: a "/*" inside a string starts no comment.
+    css = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*.*?\*/',
+                 lambda m: '""' if m.group()[0] in "\"'" else " ", css, flags=re.S)
     found, preludes, text = [], [], ""
 
     def take(parts):
@@ -69,14 +71,14 @@ def declarations(css: str) -> list[str]:
 
 def offends(declaration: str) -> bool:
     """True when a declaration that is not a custom property holds a value of its own: a length in px, rem, em
-    or ch, a time, an easing curve, or a colour written out or named."""
+    or ch, a time, an easing (a curve or a keyword), or a colour written out or named."""
     prop, _, value = declaration.partition(":")
     if prop.strip().startswith("--"):
         return False
     value = re.sub(r"--[\w-]+", "", value)
     if any(float(m.group(1)) != 0 for m in UNIT.finditer(value)):
         return True
-    return bool(CURVE.search(value) or COLOUR.search(value) or NAMED_COLOUR.search(value))
+    return bool(CURVE.search(value) or EASING.search(value) or COLOUR.search(value) or NAMED_COLOUR.search(value))
 
 
 class StyleTokensTest(unittest.TestCase):
@@ -97,9 +99,22 @@ class StyleTokensTest(unittest.TestCase):
     def test_comments_and_strings_are_not_read(self):
         self.assertEqual([], [d for d in declarations('/* 16px */ .a { content: "2px"; }') if offends(d)])
 
+    def test_every_rule_is_read(self):
+        css = '.a { padding: 1px } @media (x) { .b { margin: 2px } } .d { content: "/*"; top: 4px } /* .c { gap: 3px } */'
+        self.assertEqual(["padding: 1px", "margin: 2px", 'content: ""', "top: 4px"], declarations(css))
+
+    def test_easing_keywords_offend(self):
+        for d in ["animation: turn var(--turn) linear infinite", "transition: opacity var(--d) ease-in-out",
+                  "transition-timing-function: ease", "animation-timing-function: step-end"]:
+            self.assertTrue(offends(d), d)
+        for d in ["background: linear-gradient(var(--x), var(--y))", "animation-name: ease-out-of-view"]:
+            self.assertFalse(offends(d), d)
+
     def test_the_stylesheet_holds_no_values_of_its_own(self):
         css = (SITE / "style-v4.css").read_text(encoding="utf-8")
-        self.assertEqual([], [d for d in declarations(css) if offends(d)])
+        found = declarations(css)
+        self.assertGreater(len(found), 500, "the stylesheet was not read")
+        self.assertEqual([], [d for d in found if offends(d)])
 
 
 if __name__ == "__main__":

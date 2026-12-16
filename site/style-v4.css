@@ -133,6 +133,7 @@
   /* Motion: M3's standard easing and durations, and the launcher's spring (a curve here; its shape where linear()
      can draw it, below). */
   --md-sys-motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+  --md-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
   --md-sys-motion-spring: cubic-bezier(.3, 1.5, .5, 1);
   --md-sys-motion-duration-short1: 50ms;
   --md-sys-motion-duration-short2: 100ms;
@@ -473,7 +474,7 @@ main:focus { outline: none; }
 }
 .hero__back { color: var(--md-sys-color-surface-container-high); scale: 1.58; }
 .hero__front { color: var(--md-sys-color-primary); }
-.hero__art .shape { width: 100%; height: 100%; animation: turn var(--turn) linear infinite; }
+.hero__art .shape { width: 100%; height: 100%; animation: turn var(--turn) var(--md-sys-motion-easing-linear) infinite; }
 .hero__back .shape { animation-direction: reverse; animation-duration: var(--turn-slow); }
 .hero__back, .hero__front { rotate: var(--spin, 0deg); transition: rotate var(--swing-long) var(--md-sys-motion-spring); }
 .hero__art .hero__glyph {
@@ -679,7 +680,7 @@ main:focus { outline: none; }
   margin-top: calc(var(--install-light-size) / -2);
   color: var(--shape-in-focus);
 }
-.install__light .shape { width: 100%; height: 100%; animation: turn var(--turn) linear infinite; }
+.install__light .shape { width: 100%; height: 100%; animation: turn var(--turn) var(--md-sys-motion-easing-linear) infinite; }
 .install__light .lantern { position: absolute; inset: 0; width: 42%; height: 42%; margin: auto; fill: var(--md-sys-color-on-primary); }
 .install__copy { display: grid; max-width: var(--install-copy-width); justify-items: start; gap: var(--install-gap); }
 .steps { display: grid; gap: var(--steps-gap); counter-reset: step; }
