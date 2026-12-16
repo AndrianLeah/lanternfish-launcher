@@ -218,6 +218,8 @@
   --index-link-end-corner: var(--md-sys-shape-corner-large-increased);
   --index-current-corner: var(--md-sys-shape-corner-large-increased);
   --index-link-shape-size: 26px;
+  /* The shape of the section you are at tucks into the link's padding. */
+  --index-link-shape-nudge: -6px;
   --index-ring: 4px;
   --index-now-height: 60px;
   --index-now-corner: calc(var(--index-now-height) / 2);
@@ -445,7 +447,7 @@ main:focus { outline: none; }
 .index__link:hover { background: var(--bar-container-hover); color: var(--md-sys-color-inverse-surface); }
 .index__link:active { scale: .95; }
 .index li .index__link[aria-current] { border-radius: var(--index-current-corner); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-.index__link[aria-current] .shape { width: var(--index-link-shape-size); margin-inline: calc(var(--space-8) * -1) var(--space-8); scale: 1; rotate: 120deg; }
+.index__link[aria-current] .shape { width: var(--index-link-shape-size); margin-inline: var(--index-link-shape-nudge) var(--space-8); scale: 1; rotate: 120deg; }
 
 /* The stage */
 .hero {
