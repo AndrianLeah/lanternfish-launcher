@@ -1,15 +1,22 @@
 package io.github.andrianleah.lanternfish.feature.background
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.andrianleah.lanternfish.core.color.BackgroundTint
 import io.github.andrianleah.lanternfish.core.settings.Background
+import io.github.andrianleah.lanternfish.core.ui.fullres.LocalUnderlay
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
 
 /** Test tags of the background layer. */
 internal object BackgroundTags {
@@ -36,21 +43,35 @@ fun BackgroundLayer(
     focusKey: Any? = null,
 ) {
     if (!kind.isAnimated) return
-    // Each background is its own view and GL context.
-    key(kind) {
-        AndroidView(
-            factory = { BackgroundView(it, kind) },
-            modifier = modifier
-                .fillMaxSize()
-                .then(if (running) Modifier else Modifier.background(LauncherTheme.neutral.background))
-                .testTag(BackgroundTags.VIEW),
-            update = { view ->
-                view.renderer.setTint(tint)
-                view.renderer.setGain(gain)
-                focus?.let { (x, y) -> view.renderer.setFocus(x, y) }
-                view.setFocusKey(focusKey)
-                view.setRunning(running)
-            },
-        )
+    val underlay = LocalUnderlay.current
+    val scale = LocalDisplayScale.current
+    val area = modifier
+        .fillMaxSize()
+        .then(if (running) Modifier else Modifier.background(LauncherTheme.neutral.background))
+        .testTag(BackgroundTags.VIEW)
+    val update: (BackgroundView) -> Unit = { view ->
+        view.renderer.setTint(tint)
+        view.renderer.setGain(gain)
+        focus?.let { (x, y) -> view.renderer.setFocus(x, y) }
+        view.setFocusKey(focusKey)
+        view.setRunning(running)
+    }
+    // Each background is its own view and GL context, and so is each display scale: its buffer size is fixed.
+    key(kind, scale) {
+        if (underlay != null) {
+            // Under a host the view lies under the window, which places it. Inside the interface it would be placed
+            // by the 4K layer's drawing, in the layer's doubled coordinates: twice as large and off centre.
+            val context = LocalContext.current
+            val view = remember { BackgroundView(context, kind, scale) }
+            DisposableEffect(view) {
+                val remove = underlay.place(view)
+                onDispose(remove)
+            }
+            SideEffect { update(view) }
+            // Where the interface is transparent the view shows; not running, this paints over it.
+            Box(area)
+        } else {
+            AndroidView(factory = { BackgroundView(it, kind, scale) }, modifier = area, update = update)
+        }
     }
 }
