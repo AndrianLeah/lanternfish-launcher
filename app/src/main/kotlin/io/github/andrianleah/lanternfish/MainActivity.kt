@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import androidx.activity.compose.setContent
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
 import io.github.andrianleah.lanternfish.core.data.CurrentSettings
@@ -15,6 +14,7 @@ import io.github.andrianleah.lanternfish.core.navigation.LauncherLifecycle
 import io.github.andrianleah.lanternfish.core.navigation.LauncherNavigator
 import io.github.andrianleah.lanternfish.core.navigation.Screen
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
+import io.github.andrianleah.lanternfish.core.ui.fullres.setFullResolutionContent
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
@@ -45,7 +45,8 @@ class MainActivity : ComponentActivity() {
             focusedApp.set(null)
             openSettingsSection(intent)
         }
-        setContent { LauncherTheme { LauncherRoot(entries, navigator, currentSettings.settings) } }
+        // Drawn at the display's own resolution where it is larger than the window, as on a Shield at 4K.
+        setFullResolutionContent { LauncherTheme { LauncherRoot(entries, navigator, currentSettings.settings) } }
     }
 
     override fun onNewIntent(intent: Intent) {

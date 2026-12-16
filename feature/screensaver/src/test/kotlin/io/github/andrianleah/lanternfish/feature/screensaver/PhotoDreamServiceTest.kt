@@ -1,5 +1,8 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
+import org.junit.Assert.assertTrue
+import io.github.andrianleah.lanternfish.core.ui.fullres.FullResolutionHost
+import android.view.ViewGroup
 import org.junit.Before
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
@@ -135,5 +138,12 @@ class PhotoDreamServiceTest {
         assertEquals(listOf(FakePhotos.FOLDER), fakePhotos.reads)
         // The photo just copied there was scanned, once.
         assertEquals(1, fakePhotos.scans)
+    }
+
+    @Test
+    fun drawsThroughTheFullResolutionHost() {
+        val dream = startDream()
+        val root = dream.window.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(root.getChildAt(0) is FullResolutionHost)
     }
 }

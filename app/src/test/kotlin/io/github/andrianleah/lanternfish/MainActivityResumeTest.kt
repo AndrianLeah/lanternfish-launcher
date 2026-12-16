@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish
 
+import io.github.andrianleah.lanternfish.core.ui.fullres.FullResolutionHost
+import android.view.ViewGroup
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
@@ -141,6 +143,15 @@ class MainActivityResumeTest {
 
             controller.pause().stop().restart().start().resume()
             idleUntil { order() == listOf("app.b", "app.a") }
+        }
+    }
+
+    @Test
+    fun drawsThroughTheFullResolutionHost() {
+        hilt.inject()
+        Robolectric.buildActivity(MainActivity::class.java).setup().use { controller ->
+            val root = controller.get().findViewById<ViewGroup>(android.R.id.content)
+            assertTrue(root.getChildAt(0) is FullResolutionHost)
         }
     }
 }
