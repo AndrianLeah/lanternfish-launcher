@@ -21,11 +21,6 @@ class TokenCheckTest {
      */
     private val drawings = setOf("StylePreviews.kt", "ShapeMesh.kt")
 
-    /** Files not moved onto the tokens yet, as `<module>/<file>`; each task that moves one takes it off. */
-    private val pending = setOf(
-        "core/designsystem/Dimens.kt",
-    )
-
     private val size = Regex("""(?<![\w.])\d+(\.\d+)?f?\.(dp|sp)\b""")
     private val zero = Regex("""0(\.0+)?f?\.dp""")
     private val colour = Regex("""Color\(0x|Color\.(White|Black)\b""")
@@ -66,7 +61,7 @@ class TokenCheckTest {
     fun linesOnTheTokensPass() {
         assertFalse(offends("Modifier.padding(0.dp)"))
         assertFalse(offends("Modifier.padding(LayoutTokens.ConnectedGap)"))
-        assertFalse(offends("tween<Color>(LauncherMotion.COLOR_FADE_MS)"))
+        assertFalse(offends("animateColorAsState(fill, MaterialTheme.motionScheme.defaultEffectsSpec())"))
         assertFalse(offends("spring(dampingRatio = ratio)"))
         assertFalse(offends("Color.Transparent"))
         assertFalse(offends(" * A gap of 16.dp, as the tokens say."))
@@ -75,16 +70,9 @@ class TokenCheckTest {
 
     @Test
     fun onlyTheTokensHoldValues() {
-        val offending = sources().filter { (name, file) ->
-            !exempt(file.name) && name !in pending && file.readLines().any(::offends)
+        val offending = sources().filter { (_, file) ->
+            !exempt(file.name) && file.readLines().any(::offends)
         }.keys
         assertEquals("Files with sizes, colours or springs of their own: take them from the tokens", emptySet<String>(), offending)
-    }
-
-    @Test
-    fun pendingFilesStillOffend() {
-        val files = sources()
-        val done = pending.filter { name -> files[name]?.readLines()?.none(::offends) ?: true }
-        assertEquals("Files on the tokens now, or gone: take them off the pending list", emptyList<String>(), done)
     }
 }

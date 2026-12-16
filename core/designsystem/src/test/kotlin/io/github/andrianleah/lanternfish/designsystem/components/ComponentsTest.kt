@@ -16,7 +16,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import io.github.andrianleah.lanternfish.designsystem.LauncherType
+import io.github.andrianleah.lanternfish.designsystem.HeroType
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.AppTheme
 import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
@@ -119,7 +119,7 @@ class ComponentsTest {
     fun aNameShrinksRatherThanBreakAWord() {
         val names = listOf("Plex", "Prime Video", "Crunchyroll Premium", "Android TV Remote Service")
         var name by mutableStateOf(names[0])
-        rule.setContent { LauncherTheme { FittingText(name, LauncherType.BlockName, 440.dp, 44.sp, { Color.White }) } }
+        rule.setContent { LauncherTheme { FittingText(name, HeroType.BlockName, 440.dp, 44.sp, { Color.White }) } }
         for (each in names) {
             name = each
             rule.waitForIdle()
@@ -127,10 +127,10 @@ class ComponentsTest {
             assertTrue(each, layout.lineCount <= 2 && !layout.hasVisualOverflow)
             for (line in 0 until layout.lineCount - 1) assertEquals("$each is broken", ' ', each[layout.getLineEnd(line) - 1])
         }
-        assertTrue(fitted(names.last()).layoutInput.style.fontSize.value < LauncherType.BlockName.fontSize.value)
+        assertTrue(fitted(names.last()).layoutInput.style.fontSize.value < HeroType.BlockName.fontSize.value)
         name = "Plex"
         rule.waitForIdle()
-        assertEquals(LauncherType.BlockName.fontSize, fitted("Plex").layoutInput.style.fontSize)
+        assertEquals(HeroType.BlockName.fontSize, fitted("Plex").layoutInput.style.fontSize)
     }
 
     @Test

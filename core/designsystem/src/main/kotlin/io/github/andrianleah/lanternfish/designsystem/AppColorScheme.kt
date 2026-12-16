@@ -39,42 +39,6 @@ data class AppColorScheme(val hue: Hue) {
     /** The title of a settings section drawn in these colours. */
     val heading: Color = hue.color(0.9f, 0.5f)
 
-    @Deprecated("Use colors.primaryContainer", ReplaceWith("colors.primaryContainer"))
-    val dim: Color get() = colors.primaryContainer
-
-    @Deprecated("Use shapeAtRest", ReplaceWith("shapeAtRest"))
-    val dimShape: Color get() = shapeAtRest
-
-    @Deprecated("Use colors.primaryFixed", ReplaceWith("colors.primaryFixed"))
-    val dimIcon: Color get() = colors.primaryFixed
-
-    @Deprecated("Use colors.onPrimaryContainer", ReplaceWith("colors.onPrimaryContainer"))
-    val dimText: Color get() = colors.onPrimaryContainer
-
-    @Deprecated("Use colors.primary", ReplaceWith("colors.primary"))
-    val solid: Color get() = colors.primary
-
-    @Deprecated("Use shapeInFocus", ReplaceWith("shapeInFocus"))
-    val solidShape: Color get() = shapeInFocus
-
-    @Deprecated("Use colors.onPrimary", ReplaceWith("colors.onPrimary"))
-    val ink: Color get() = colors.onPrimary
-
-    @Deprecated("Use colors.surface", ReplaceWith("colors.surface"))
-    val night: Color get() = colors.surface
-
-    @Deprecated("Use colors.surfaceContainerHigh", ReplaceWith("colors.surfaceContainerHigh"))
-    val nightShape: Color get() = colors.surfaceContainerHigh
-
-    @Deprecated("Use colors.onSurface", ReplaceWith("colors.onSurface"))
-    val title: Color get() = colors.onSurface
-
-    @Deprecated("Use colors.secondaryContainer", ReplaceWith("colors.secondaryContainer"))
-    val label: Color get() = colors.secondaryContainer
-
-    @Deprecated("Use colors.onSecondaryContainer", ReplaceWith("colors.onSecondaryContainer"))
-    val onLabel: Color get() = colors.onSecondaryContainer
-
     companion object {
         /** An app with no colour of its own, or one not read yet. */
         val Grey = AppColorScheme(Hue.Grey)

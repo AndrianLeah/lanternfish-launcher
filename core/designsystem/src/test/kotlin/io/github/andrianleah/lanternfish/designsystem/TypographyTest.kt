@@ -11,7 +11,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LauncherTypeTest {
+class TypographyTest {
     /** The font as its authors publish it draws the small letter as the capital: a new copy of it would bring that back. */
     @Test
     fun theSmallRussianYaIsNotTheCapital() {
@@ -34,7 +34,7 @@ class LauncherTypeTest {
             textSize = 100f
         }
         val joined = paint.measureText("(1)")
-        paint.fontFeatureSettings = LauncherType.Menu.fontFeatureSettings
+        paint.fontFeatureSettings = LauncherTypography.labelLarge.fontFeatureSettings
         assertNotEquals(joined, paint.measureText("(1)"), 0.5f)
     }
 }

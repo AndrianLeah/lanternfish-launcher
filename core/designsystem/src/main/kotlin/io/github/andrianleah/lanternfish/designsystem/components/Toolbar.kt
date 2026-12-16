@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
 import androidx.compose.material3.MaterialTheme
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -27,9 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.stateOnMenu
-import io.github.andrianleah.lanternfish.designsystem.stateOnToolbarItem
-import io.github.andrianleah.lanternfish.designsystem.stateToolbarItem
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
 /** Buttons joined in one bar: each has its own background, round on the outside. */
 @Composable
@@ -58,7 +57,8 @@ fun ToolbarItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = stateOnToolbarItem(focused)
+    val neutral = LauncherTheme.neutral
+    val ink = if (focused) neutral.inverseOnSurface else ComponentColors.ToolbarIcon
     // Towards its neighbour it is square, until it is a pill.
     val round = ToolbarTokens.FocusCorner
     val inner by animateDpAsState(if (focused) round else ToolbarTokens.InnerCorner, LauncherMotion.settle(), label = "corner")
@@ -67,7 +67,7 @@ fun ToolbarItem(
     FlatSurface(
         onClick = onClick,
         shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = far, bottomEnd = far),
-        container = stateToolbarItem(focused),
+        container = if (focused) neutral.inverseSurface else neutral.surfaceContainerLow,
         content = ink,
         interactionSource = interaction,
         modifier = modifier,
@@ -91,13 +91,14 @@ fun ToolbarItem(
 /** A dot 12 wide over the icon's top right corner, with a ring of the button's own colour around it. */
 @Composable
 private fun ToolbarDot(focused: Boolean) {
+    val neutral = LauncherTheme.neutral
     Box(
         Modifier
             .offset(x = ToolbarTokens.DotX, y = ToolbarTokens.DotY)
             .requiredSize(ToolbarTokens.DotSize)
-            .background(stateToolbarItem(focused), CircleShape)
+            .background(if (focused) neutral.inverseSurface else neutral.surfaceContainerLow, CircleShape)
             .padding(ToolbarTokens.DotRing)
-            .background(stateOnMenu(focused), CircleShape)
+            .background(if (focused) neutral.inverseOnSurface else neutral.onSurface, CircleShape)
             .testTag(DOT_TAG),
     )
 }
