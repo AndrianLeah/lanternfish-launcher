@@ -678,7 +678,7 @@ section.addEventListener("pointermove", (event) => {
   if (!motion.on) draw(0);
 });
 section.addEventListener("pointerleave", () => (field.pointer = null));
-read("assets/glyphs-v2.svg")
+read("assets/glyphs-v3.svg")
   .then((text) => {
     const symbols = new DOMParser().parseFromString(text, "image/svg+xml").querySelectorAll("symbol");
     symbols.forEach((symbol) => (field.glyphs[symbol.id.replaceAll("-", "_")] = new Path2D(symbol.firstElementChild.getAttribute("d"))));
@@ -710,12 +710,6 @@ function tick() {
   setTimeout(tick, 1000 - now.getMilliseconds());
 }
 tick();
-
-// ---- The light at the end becomes one shape after the other, as on the start screen.
-
-const light = document.querySelector(".install__light");
-let turn = 0;
-new Turns(light, 1400, () => morphs.get(light.querySelector("path")).become([4, 3, 0, 9, 7][++turn % 5]));
 
 // ---- What comes in as you reach it
 
