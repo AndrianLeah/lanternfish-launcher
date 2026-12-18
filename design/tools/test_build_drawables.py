@@ -1,3 +1,4 @@
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -124,6 +125,36 @@ class AppIconTest(unittest.TestCase):
             for name in outs:
                 self.assertEqual((checked_in / name).read_text("utf-8"), (app / "drawable" / name).read_text("utf-8"), name)
 
+    def test_theOldStartLogoIsGone(self):
+        self.assertFalse((ROOT / "core/designsystem/src/main/res/drawable/ic_start.xml").exists())
+
+
+
+class StartTokensTest(unittest.TestCase):
+    """The start screen draws the reference's curves: StartScreenTokens.kt keeps a copy of confluenza.js's."""
+
+    TOKENS = ROOT / "core/designsystem/src/main/kotlin/io/github/andrianleah/lanternfish/designsystem/components/StartScreenTokens.kt"
+
+    @staticmethod
+    def kotlin_chains(text, name):
+        block = re.search(rf"val {name} = listOf\((.*?)\n    \)", text, re.S).group(1)
+        chains = []
+        for args in re.findall(r"Chain\((.*?)\),?(?:\n|$)", block):
+            numbers = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?(?=f)", args)]
+            head, segments = numbers[:2], re.findall(r"floatArrayOf\(([^)]*)\)", args)
+            chains.append(((head[0], head[1]), [[float(v.strip().rstrip("f")) for v in s.split(",")] for s in segments]))
+        return chains
+
+    @staticmethod
+    def js_chains(js, name):
+        block = re.search(rf"const {name}=\[(.*?)\]\.map", js, re.S).group(1)
+        return marea_curves(f"const large=[{block}].map")
+
+    def test_startTokensMatchTheReference(self):
+        text = self.TOKENS.read_text("utf-8")
+        js = (ROOT / "design/marea/confluenza.js").read_text("utf-8")
+        for name, kotlin in (("large", "Large"), ("cross", "Cross")):
+            self.assertEqual(self.js_chains(js, name), self.kotlin_chains(text, kotlin), name)
 
 
 if __name__ == "__main__":
