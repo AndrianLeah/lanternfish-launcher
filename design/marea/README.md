@@ -1,6 +1,6 @@
 # Marea and Confluenza
 
-Approved design reference for the next Android implementation. Open [the timing prototype](preview.html) in a browser. Manual mode lets you signal readiness during the crossing, the formation or the swim. The Home underneath is a static project screenshot.
+The approved design of the launcher's mark and start. The launcher draws the start in [`Confluenza.kt`](../../core/designsystem/src/main/kotlin/io/github/andrianleah/lanternfish/designsystem/components/Confluenza.kt) and the website its swim in [`site/confluenza-v1.js`](../../site/confluenza-v1.js), both from [`confluenza.js`](confluenza.js): change the three together. Open [the timing prototype](preview.html) in a browser. Manual mode lets you signal readiness during the crossing, the formation or the swim. The Home underneath is a static project screenshot.
 
 Each drawing has an editable VectorCraft source and a matching SVG. The SVGs use explicit paths for the overlap.
 

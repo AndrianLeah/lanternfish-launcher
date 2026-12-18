@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.andrianleah.lanternfish.designsystem.components.StartFrame
 import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
 
 /**
@@ -18,7 +19,7 @@ import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
  * ([StartTimeline.STARTING_WINDOW_MILLIS]).
  */
 @Stable
-internal class StartClock(private val loaded: Boolean, still: Boolean, private val holdMillis: Float = 0f) {
+internal class StartClock(private val loaded: Boolean, still: Boolean, private val holdMillis: Float = 0f) : StartFrame {
     /** The first frame's time, once there has been one. */
     private var origin = NO_FRAME
     private var elapsed by mutableFloatStateOf(0f)
@@ -35,11 +36,11 @@ internal class StartClock(private val loaded: Boolean, still: Boolean, private v
         get() = if (homeDrawn.isNaN()) null else reveal
 
     /** The picture's motion time, in seconds. */
-    val motion: Float
+    override val motion: Float
         get() = if (still) StartTimeline.SETTLED_MOTION else StartTimeline.motion(elapsed)
 
     /** How far the reveal has opened the home, on the picture's scale. */
-    val opening: Float
+    override val opening: Float
         get() = if (still) 0f else StartTimeline.opening(elapsed, revealStart)
 
     /** Whether the start screen has anything left to show. */

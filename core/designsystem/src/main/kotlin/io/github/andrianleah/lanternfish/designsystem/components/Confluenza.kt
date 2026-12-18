@@ -9,7 +9,6 @@ import android.graphics.Shader
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.withTranslation
 import io.github.andrianleah.lanternfish.designsystem.components.StartScreenTokens as T
@@ -422,10 +421,13 @@ internal class ConfluenzaRenderer(
         /** The glow: bright at its centre, clear at [radius]. */
         fun glow(radius: Float) = RadialGradient(0f, 0f, radius, T.Glow.map { it.toArgb() }.toIntArray(), null, Shader.TileMode.CLAMP)
 
+        /** [f] of the way from [a] to [b], each channel in sRGB, as the reference and the website blend them. */
+        fun between(a: Color, b: Color, f: Float) = Color(mix(a.red, b.red, f), mix(a.green, b.green, f), mix(a.blue, b.blue, f))
+
         /** A beam's gradient [form] of the way to the fish: three tones while it crosses, four once formed. */
         fun beam(tones: List<Color>, form: Float) = LinearGradient(
             0f, 0f, 1f, 0f,
-            intArrayOf(tones[0].toArgb(), tones[1].toArgb(), tones[2].toArgb(), lerp(tones[2], tones[3], form).toArgb()),
+            intArrayOf(tones[0].toArgb(), tones[1].toArgb(), tones[2].toArgb(), between(tones[2], tones[3], form).toArgb()),
             floatArrayOf(0f, mix(0.5f, 1f / 3f, form), mix(1f, 2f / 3f, form), 1f),
             Shader.TileMode.CLAMP,
         )

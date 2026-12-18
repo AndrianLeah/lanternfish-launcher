@@ -45,7 +45,7 @@ The launcher's first frame should already be the brand: a moving picture on the 
 
 ### 1. The mark on Android
 
-- **Adaptive icon:** background `#190E1C` (Marea's night). Foreground: the amber and coral beams with the light where they overlap and the dark eye, built from the full-bleed curves of `confluenza.js` (`large`), not from the clipped outline of `marea.svg`, so the tails run past every mask to the layer's edge. The 100-unit drawing fills the 72 dp visible tile (0.72 dp per unit, origin at 18 dp); the head and eye sit inside the 66 dp safe circle. The overlap is the coral beam clipped by the amber one, a `clip-path` in the vector: no boolean geometry to keep in sync. Gradients as in `marea.svg`.
+- **Adaptive icon:** background `#190E1C` (Marea's night). Foreground: the amber and coral beams with the light where they overlap and the dark eye, built from the full-bleed curves of `confluenza.js` (`large`), not from the clipped outline of `marea.svg`, so the tails run past every mask to the layer's edge. The 100-unit drawing fills the 72 dp visible tile (0.72 dp per unit, origin at 16 dp across and 20 dp down, 2 dp left and down of `marea.svg`'s sample mask, so the snout stays inside the safe circle); the head and eye sit inside the 66 dp safe circle. The overlap is the coral beam clipped by the amber one, a `clip-path` in the vector: no boolean geometry to keep in sync. Gradients as in `marea.svg`.
 - **Monochrome (themed) layer and UI glyph:** `launcher.svg`, white, at the old glyph's size and place.
 - **Banner** (320 × 180): black, Marea in colour, its tails running off the left edge.
 - **Starting window, Android 11:** `windowBackground` = black with `first-frame.svg` as a vector stretched to the window (the 1920 × 1080 drawing is 16:9, as a TV is). **Android 12 and later:** the splash's background black and its icon the adaptive foreground. Android may show neither (a TV build may show only a colour, Android 14 may skip it): nothing depends on them, there is no hold.
@@ -78,7 +78,7 @@ Rendering rules for the 4K path:
 
 - Native canvas (`drawIntoCanvas`), hardware-accelerated, from one renderer object made once: precomputed sample arrays for the eight curves and the shape's outline, reused `Path`s rewound each frame, `Paint`s and `Matrix`es kept, gradient shaders made in unit space and placed with a local matrix; the formation's changing gradient stops are cached by step, so nothing is allocated per frame.
 - Time is read only while drawing: the composable reads the clock inside its draw lambda, so a frame redraws without recomposing.
-- One clip at most (the coral beam, for the overlap), no `saveLayer`, no full-screen offscreen layer. The fish's fade is each paint's alpha.
+- One clip (the coral beam, for the overlap) while the beams form and swim. During the reveal, until the fish has faded (about 350 ms), the hole is clipped out around it as well: two path clips, whose cost at 4K is the first thing to read in the Shield's trace. No `saveLayer`, no full-screen offscreen layer. The fish's fade is each paint's alpha.
 
 ### 4. The home behind it
 

@@ -86,11 +86,9 @@ internal fun HomeRoute(
     val starting by remember { derivedStateOf { clock.showsStart } }
     val entering by remember { derivedStateOf { clock.entering } }
     val entrance = remember { Entrance { clock.entranceSeconds } }
-    val motion = remember { { clock.motion } }
-    val opening = remember { { clock.opening } }
     Box(Modifier.fillMaxSize()) {
         if (ready) ReadyHome(vm, navigator, focusedApp, minutes, entrance.takeIf { entering })
-        if (starting) StartScreen(motion = motion, opening = opening)
+        if (starting) StartScreen(clock)
     }
 }
 
