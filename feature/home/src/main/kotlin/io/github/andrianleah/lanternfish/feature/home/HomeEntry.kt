@@ -1,8 +1,8 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import io.github.andrianleah.lanternfish.designsystem.components.START_OPENING_SECONDS
+import android.os.Build
 import androidx.activity.compose.ReportDrawnWhen
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -10,10 +10,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import io.github.andrianleah.lanternfish.core.navigation.FeatureEntry
 import io.github.andrianleah.lanternfish.core.navigation.FocusedApp
 import io.github.andrianleah.lanternfish.core.navigation.FocusedAppState
@@ -26,8 +28,10 @@ import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.minuteTicker
 import io.github.andrianleah.lanternfish.designsystem.components.StartScreen
+import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
 import kotlinx.coroutines.flow.Flow
 import java.time.ZonedDateTime
+import kotlin.coroutines.CoroutineContext
 import javax.inject.Inject
 
 /** The home, as the shell shows it for [Screen.Home]. */
@@ -44,8 +48,9 @@ internal class HomeEntry @Inject constructor(
 }
 
 /**
- * The home over [vm], once its cards are ready; until then the start screen, whose light opens it. On the way back
- * from another screen the cards are there from the first frame, and so is the home.
+ * The home over [vm], under the start screen until it is drawn and revealed: Confluenza's beams form the fish, which
+ * swims until the home has drawn its first frame and opens it. On the way back from another screen the cards are
+ * there from the first frame, and so is the home.
  */
 @Composable
 internal fun HomeRoute(
@@ -55,24 +60,40 @@ internal fun HomeRoute(
     minutes: Flow<ZonedDateTime> = minuteTicker(),
 ) {
     val ready by vm.ready.collectAsStateWithLifecycle()
-    // Tells the system when the start is over: the log then says how long it took ("Fully drawn").
-    ReportDrawnWhen { ready }
-    // Seconds since the home was ready; on the way back from another screen, all of it is long over.
-    val opening = remember { Animatable(if (ready) HomeScreenTokens.STARTED else 0f) }
-    LaunchedEffect(ready) {
-        if (!ready) return@LaunchedEffect
-        // The home's first frame is the heaviest: the light grows once it is drawn, or it would jump.
-        repeat(2) { withFrameNanos { } }
-        opening.animateTo(HomeScreenTokens.STARTED, HomeScreenTokens.Opening)
+    val effects = rememberCoroutineScope()
+    val clock = remember {
+        val hold = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) StartTimeline.STARTING_WINDOW_MILLIS else 0f
+        StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff(), holdMillis = hold)
     }
-    val starting by remember { derivedStateOf { opening.value < START_OPENING_SECONDS } }
-    val entering by remember { derivedStateOf { opening.value < HomeScreenTokens.STARTED } }
-    val entrance = remember { Entrance { opening.value - HomeScreenTokens.ENTRANCE_AFTER } }
+    // Tells the system when the start is over: the log then says how long it took ("Fully drawn").
+    ReportDrawnWhen { clock.revealed }
+    LaunchedEffect(clock) {
+        clock.still = coroutineContext.motionIsOff()
+        // Until the home is drawn the fish swims on, for as long as that takes.
+        val frame: (Long) -> Unit = clock::onFrame
+        while (clock.waiting) withInfiniteAnimationFrameNanos(frame)
+    }
+    LaunchedEffect(ready) {
+        if (!ready || clock.revealed) return@LaunchedEffect
+        // The home's first frame is the heaviest: the reveal waits until it has been drawn, or it would jump.
+        var drawnAt = 0L
+        repeat(2) { drawnAt = withFrameNanos { it } }
+        clock.onHomeDrawn(drawnAt)
+        // From then on the start has an end: the reveal, then the home's entrance.
+        val frame: (Long) -> Unit = clock::onFrame
+        while (clock.running) withFrameNanos(frame)
+    }
+    val starting by remember { derivedStateOf { clock.showsStart } }
+    val entering by remember { derivedStateOf { clock.entering } }
+    val entrance = remember { Entrance { clock.entranceSeconds } }
     Box(Modifier.fillMaxSize()) {
         if (ready) ReadyHome(vm, navigator, focusedApp, minutes, entrance.takeIf { entering })
-        if (starting) StartScreen(opening = opening::value)
+        if (starting) StartScreen(clock)
     }
 }
+
+/** Whether the device's animations are off, for effects run in this context. */
+private fun CoroutineContext.motionIsOff() = this[MotionDurationScale]?.scaleFactor == 0f
 
 /**
  * The home with its cards; [minutes] ticks the clock, and the 24-hour setting is read again on

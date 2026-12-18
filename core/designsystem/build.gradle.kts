@@ -16,5 +16,7 @@ dependencies {
     // Its version comes from the Compose BOM, which modules using the design system without Compose lack.
     api(platform(libs.compose.bom))
     implementation(libs.activity.compose)
+    // Canvas.withTranslation and friends, for the start's picture.
+    implementation(libs.core.ktx)
     testImplementation(libs.coroutines.test)
 }

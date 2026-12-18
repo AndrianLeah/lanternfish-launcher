@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/lanternfish-v1.svg" width="96" height="96" alt="">
+  <img src="site/assets/marea-v1.svg" width="96" height="96" alt="">
 </p>
 
 <h1 align="center">Lanternfish Launcher</h1>

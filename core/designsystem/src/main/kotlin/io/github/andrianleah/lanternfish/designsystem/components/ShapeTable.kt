@@ -22,11 +22,12 @@ object ShapeTable {
     /** The distances, shape after shape, each from 0 to 1, its farthest point. Made once: it walks every outline. */
     val radii: FloatArray by lazy {
         FloatArray(count * ANGLES).also { all ->
-            IconShapes.focus.forEachIndexed { i, shape -> radii(shape).copyInto(all, i * ANGLES) }
+            IconShapes.focus.forEachIndexed { i, shape -> outline(shape).copyInto(all, i * ANGLES) }
         }
     }
 
-    private fun radii(shape: RoundedPolygon): FloatArray {
+    /** One shape's distances alone, as [radii] holds them, without walking the others. */
+    fun outline(shape: RoundedPolygon): FloatArray {
         // The outline as points around the centre of the unit square, in order of direction.
         val points = shape.cubics.flatMap { c ->
             (0 until STEPS).map { s ->

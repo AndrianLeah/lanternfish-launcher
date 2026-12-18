@@ -121,13 +121,11 @@ icon(5, 'ui_plus', [line('M12 4.3 V19.7 M4.3 12 H19.7', 2.6)]);
 icon(6, 'ui_move', [line('M3.8 8 H19.6 M15.6 4.2 L19.6 8 L15.6 11.8', 2.4), line('M20.2 16 H4.4 M8.4 12.2 L4.4 16 L8.4 19.8', 2.4)]);
 icon(7, 'ui_remove', [fill(circle(12, 12, 10))], [fill(rr(6.5, 10.75, 11, 2.5, 1.25))]);
 
-// The launcher's own icon: an anglerfish snapping up, its lure arched over the head to a round light.
-// The body is one outline: the belly a circle (13.3, 13.1, r 8.8), the head flat at 8.1, the mouth's back
-// at 15.1 and the jaw at slope -0.56, with rounded corners; the tail's edges are inset 0.85 and rounded back.
-icon(8, 'launcher', [fill('M9.137 8.1 H14.2 A0.9 0.9 0 0 1 15.1 9 V15.378 A0.7 0.7 0 0 0 16.142 15.988 L20.679 13.448 A0.9 0.9 0 0 1 22.009 14.362 A8.8 8.8 0 0 1 4.834 15.5 L5.772 12.6 Z'),
-  rounded('M7.2 14.22 L2.745 11.24 L4.05 16.09 L2.797 20.749 L7.2 15.492 Z', 1.7),
-  line('M9.2 9.6 V8.1 A5.1 5.1 0 1 1 19.322 8.986', 2), fill(circle(19.4, 9.0, 2.6))],
-  [line(circle(10.7, 13.3, 1.9), 1.6)]);
+// The launcher's own icon: Marea, the lanternfish two beams of light make as they cross, in one colour
+// (design/marea/launcher.vectorcraft): the beams' outline, its tails off to the bottom left, the belly solid and
+// the eye cut out of the head.
+icon(8, 'launcher', [fill('M2.5711,17.3323c1.8708,-1.1143 2.9437,-2.6029 3.9895,-4.2266c-1.2653,-0.7773 -2.6491,-2.1686 -4.5606,-3.4988v-4.7706c0,-0.0299 0.0002,-0.0597 0.0007,-0.0895c2.4587,2.8553 4.3481,4.5642 6.5502,5.3809c0.6882,-0.9109 1.4997,-1.8199 2.5532,-2.6902c-0.289,-0.4335 -0.6864,-0.7225 -1.1922,-0.8671c0.9393,-1.4884 2.3483,-2.1387 4.2269,-1.9509c2.7457,-1.5896 5.3468,-1.5896 7.8035,0c0.289,1.5896 -0.5058,3.2514 -2.3844,4.9855c-2.5323,2.3212 -6.708,4.2316 -10.9272,4.1312c-0.749,1.2619 -1.3462,3.5407 -1.7916,6.8363c-1.8881,-0.3297 -3.4651,-1.5642 -4.2678,-3.2403z')],
+  [fill(circle(18.0405, 5.9202, 1.2464))]);
 
 // ------------------------------------------------------------------------------ settings
 icon(9, 'ui_chevron', [line('M8.15 4.3 L15.85 12 L8.15 19.7', 2.6)]);

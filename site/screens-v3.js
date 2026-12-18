@@ -140,7 +140,7 @@ class Scene {
     return element;
   }
   glyph(id, parent = this.svg) {
-    const element = svgElement("use", { href: `assets/glyphs-v2.svg#${id.replaceAll("_", "-")}`, width: 24, height: 24 }, parent);
+    const element = svgElement("use", { href: `assets/glyphs-v3.svg#${id.replaceAll("_", "-")}`, width: 24, height: 24 }, parent);
     element.put = (x, y, size, fill) => {
       element.setAttribute("transform", `translate(${(x - size / 2).toFixed(2)} ${(y - size / 2).toFixed(2)}) scale(${(size / 24).toFixed(4)})`);
       element.setAttribute("fill", fill);

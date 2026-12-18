@@ -1,9 +1,10 @@
 """Turn design/icons/*.svg (the launcher's interface icons and app icon) into Android
-VectorDrawables in :core:designsystem, and launcher.svg into the app's icon layers and TV banner
-in :app.
+VectorDrawables in :core:designsystem, and design/marea into the app's icon layers, TV banner and
+the start's first frame in :app.
 
 Run from the repository root: python -I design/tools/build_drawables.py
 """
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -43,14 +44,126 @@ def svg_to_vector(svg_text: str) -> str:
     return "\n".join(lines)
 
 
-# The app icon: the launcher glyph in white on black, its lure's light in amber. The light is the
-# circle at the end of the lure in launcher.svg (build-icons.js draws it at 19.4, 9.0, radius 2.6).
-FISH = "#FFEDEDF0"
-LIGHT = "#FFFFD27A"
-LURE = (19.4, 9.0, 2.6)
-# The start screen's logo, in dp: the size Android 12's own splash screen gives ic_launcher_foreground (288 dp for the
-# 108 dp layer, so 102.4 for the 24-unit glyph), so that nothing jumps from one to the other.
-START = 102.4
+# The app icon is Marea: two beams, amber and coral, that cross into one lanternfish, its light where they overlap and
+# a dark eye, on Marea's night. The beams come from the full-bleed curves of the start's motion (design/marea), not
+# from the outline clipped to marea.svg's sample mask, so their tails run past any mask to the layer's edge. Their
+# colours are marea.svg's. The themed icon and the interface's glyph are launcher.svg, the mark in one colour.
+NIGHT = "#FF190E1C"
+EYE = (74, 32, 5.75)
+SVG_NS_ATTR = 'xmlns:aapt="http://schemas.android.com/aapt"'
+
+# The 100-unit drawing fills the adaptive icon's 72 dp visible tile, inside its 108 dp layer, 2 dp further left and
+# down than marea.svg's sample mask has it: so the snout stays inside the 66 dp circle every mask keeps. The glyph,
+# 24 units, keeps the old logo's 38.4 dp at the layer's centre.
+TILE = (0.72, 16, 20)
+GLYPH = (1.6, 34.8)
+# The banner: the mark on black, a little right of centre, its tails running off the left.
+BANNER = (1.35, 162, 22)
+
+
+def _num(v):
+    return f"{float(v):g}"
+
+
+def marea_curves(js_text):
+    """The four full-bleed curves of the mark (confluenza.js's `large`): the amber's top and bottom edges, then the
+    coral's. Each is a start point and its segments, [cx, cy, x, y] quadratic or [c1x, c1y, c2x, c2y, x, y] cubic."""
+    block = re.search(r"const large=\[(.*?)\]\.map", js_text, re.S)
+    if not block:
+        raise ValueError("confluenza.js has no `large` curves")
+    curves = []
+    for args in re.findall(r"chain\(([^)]*)\)", block.group(1)):
+        start, _, rest = args.partition("[")
+        x, y = (float(v) for v in start.strip(" ,").split(","))
+        segments = [[float(v) for v in seg.split(",")] for seg in re.findall(r"\[([^\]]*)\]", "[" + rest)]
+        if any(len(seg) not in (4, 6) for seg in segments):
+            raise ValueError(f"a segment of chain({args}) is neither quadratic nor cubic")
+        curves.append(((x, y), segments))
+    if len(curves) != 4:
+        raise ValueError(f"confluenza.js has {len(curves)} large curves, not 4")
+    return curves
+
+
+def _segments(start, segments):
+    out, (x, y) = [], start
+    for seg in segments:
+        out.append(("Q" if len(seg) == 4 else "C") + " ".join(_num(v) for v in seg))
+        x, y = seg[-2], seg[-1]
+    return out, (x, y)
+
+
+def _reversed(start, segments):
+    """The same curve from its end back to its start."""
+    points, (x, y) = [], start
+    for seg in segments:
+        points.append(((x, y), seg))
+        x, y = seg[-2], seg[-1]
+    out = []
+    for (px, py), seg in reversed(points):
+        if len(seg) == 4:
+            out.append(f"Q{_num(seg[0])} {_num(seg[1])} {_num(px)} {_num(py)}")
+        else:
+            out.append(f"C{_num(seg[2])} {_num(seg[3])} {_num(seg[0])} {_num(seg[1])} {_num(px)} {_num(py)}")
+    return out, (x, y)
+
+
+def ribbon_path(top, bottom):
+    """The area between two curves that start at the same side: along [top], across to [bottom]'s end, back along it."""
+    forward, _ = _segments(*top)
+    backward, end = _reversed(*bottom)
+    return " ".join([f"M{_num(top[0][0])} {_num(top[0][1])}"] + forward + [f"L{_num(end[0])} {_num(end[1])}"] + backward + ["Z"])
+
+
+def _gradients(marea_svg):
+    """marea.svg's linear gradients by id: (x1, y1, x2, y2, [(offset, #AARRGGBB)])."""
+    root = ET.fromstring(marea_svg)
+    out = {}
+    for g in root.iter(f"{{{SVG_NS}}}linearGradient"):
+        stops = [(float(s.get("offset")), "#FF" + s.get("stop-color").lstrip("#").upper()) for s in g.iter(f"{{{SVG_NS}}}stop")]
+        out[g.get("id")] = tuple(float(g.get(k)) for k in ("x1", "y1", "x2", "y2")) + (stops,)
+    return out
+
+
+def _fills(marea_svg):
+    """Which gradient fills each of marea.svg's named paths (Amber, Coral, Light)."""
+    root = ET.fromstring(marea_svg)
+    return {p.get("id"): p.get("fill")[5:-1] for p in root.iter(f"{{{SVG_NS}}}path") if p.get("fill", "").startswith("url(")}
+
+
+def _gradient_path(data, gradient, indent):
+    x1, y1, x2, y2, stops = gradient
+    pad = " " * indent
+    items = "\n".join(f'{pad}            <item android:offset="{_num(o)}" android:color="{c}"/>' for o, c in stops)
+    return (
+        f"{pad}<path android:pathData={quoteattr(data)}>\n"
+        f'{pad}    <aapt:attr name="android:fillColor">\n'
+        f'{pad}        <gradient android:type="linear" android:startX="{_num(x1)}" android:startY="{_num(y1)}"'
+        f' android:endX="{_num(x2)}" android:endY="{_num(y2)}">\n'
+        f"{items}\n"
+        f"{pad}        </gradient>\n"
+        f"{pad}    </aapt:attr>\n"
+        f"{pad}</path>\n"
+    )
+
+
+def _mark(marea_svg, js_text, scale, x, y):
+    """The colour mark in a group drawn at [scale], its 100-unit origin at ([x], [y])."""
+    amber_top, amber_bottom, coral_top, coral_bottom = marea_curves(js_text)
+    amber, coral = ribbon_path(amber_top, amber_bottom), ribbon_path(coral_top, coral_bottom)
+    gradients, fills = _gradients(marea_svg), _fills(marea_svg)
+    eye = quoteattr(_circle(*EYE))
+    return (
+        f'    <group android:scaleX="{_num(scale)}" android:scaleY="{_num(scale)}" android:translateX="{_num(x)}" android:translateY="{_num(y)}">\n'
+        + _gradient_path(amber, gradients[fills["Amber"]], 8)
+        + _gradient_path(coral, gradients[fills["Coral"]], 8)
+        # Where the beams overlap, the belly's light: the coral beam again, only inside the amber one.
+        + "        <group>\n"
+        + f"            <clip-path android:pathData={quoteattr(amber)}/>\n"
+        + _gradient_path(coral, gradients[fills["Light"]], 12)
+        + "        </group>\n"
+        + f'        <path android:fillColor="{NIGHT}" android:pathData={eye}/>\n'
+        + "    </group>\n"
+    )
 
 
 def _circle(cx, cy, r):
@@ -62,12 +175,14 @@ def _glyph(svg_text):
     return vector[vector.index("android:pathData=") + len("android:pathData="):].split("/>")[0]
 
 
-def _vector(width, height, body):
+def _vector(width, height, body, viewport=None, gradients=False):
+    vw, vh = viewport or (width, height)
+    aapt = f"\n    {SVG_NS_ATTR}" if gradients else ""
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        f'    android:width="{width}dp"\n    android:height="{height}dp"\n'
-        f'    android:viewportWidth="{width}"\n    android:viewportHeight="{height}">\n'
+        f'<vector xmlns:android="http://schemas.android.com/apk/res/android"{aapt}\n'
+        f'    android:width="{_num(width)}dp"\n    android:height="{_num(height)}dp"\n'
+        f'    android:viewportWidth="{_num(vw)}"\n    android:viewportHeight="{_num(vh)}">\n'
         f"{body}</vector>\n"
     )
 
@@ -78,36 +193,61 @@ def _group(scale, x, y, paths):
     return "\n".join(lines) + "\n    </group>\n"
 
 
-def app_icon(svg_text):
-    """The adaptive icon's foreground and monochrome layers (108 dp, the glyph 32 dp across: 44 % of the
-    72 dp visible tile, as in the design), the start screen's logo and the 320 x 180 TV banner, from launcher.svg."""
-    glyph = _glyph(svg_text)
-    if f"{LURE[0]:g} {LURE[1] + LURE[2]:g}" not in glyph:
-        raise ValueError("launcher.svg has no lure light at LURE: update LURE to match the drawing")
-    light = quoteattr(_circle(*LURE))
-    colored = [(FISH, glyph), (LIGHT, light)]
+def app_icon(launcher_svg, marea_svg, js_text):
+    """The adaptive icon's foreground (the colour mark, 108 dp) and monochrome layer (the glyph), and the 320 x 180 TV
+    banner."""
+    glyph = _glyph(launcher_svg)
     return {
-        "ic_launcher_foreground": _vector(108, 108, _group(1.6, 34.8, 34.8, colored)),
-        "ic_launcher_monochrome": _vector(108, 108, _group(1.6, 34.8, 34.8, [("#FFFFFFFF", glyph)])),
-        "ic_start": _vector(START, START, _group(f"{START / 24:g}", 0, 0, colored)),
-        "banner": _vector(320, 180, '    <path android:fillColor="#FF000000" android:pathData="M0 0 H320 V180 H0 Z"/>\n'
-                          + _group(4.6667, 104, 34, colored)),
+        "ic_launcher_foreground": _vector(108, 108, _mark(marea_svg, js_text, *TILE), gradients=True),
+        "ic_launcher_monochrome": _vector(108, 108, _group(GLYPH[0], GLYPH[1], GLYPH[1], [("#FFFFFFFF", glyph)])),
+        "banner": _vector(
+            320, 180,
+            '    <path android:fillColor="#FF000000" android:pathData="M0 0 H320 V180 H0 Z"/>\n'
+            + _mark(marea_svg, js_text, *BANNER),
+            gradients=True,
+        ),
     }
 
 
-def main_app(svg, res_dir, start_res_dir):
-    drawable_dir = Path(res_dir) / "drawable"
-    start_dir = Path(start_res_dir) / "drawable"
-    for d in (drawable_dir, start_dir):
-        d.mkdir(parents=True, exist_ok=True)
+def start_frame(first_frame_svg):
+    """The start's first frame (first-frame.svg, 1920 x 1080) as the vector the window Android shows while the
+    launcher's process starts: 960 x 540 dp, a TV's whole screen, stretched to the window by start_window."""
+    root = ET.fromstring(first_frame_svg)
+    width, height = (float(v) for v in root.get("viewBox").split()[2:])
+    gradients = {}
+    for g in root.iter(f"{{{SVG_NS}}}linearGradient"):
+        stops = [(float(s.get("offset")), "#FF" + s.get("stop-color").lstrip("#").upper()) for s in g.iter(f"{{{SVG_NS}}}stop")]
+        gradients[g.get("id")] = tuple(float(g.get(k)) for k in ("x1", "y1", "x2", "y2")) + (stops,)
+    body = ""
+    for el in root:
+        tag = el.tag.split("}")[-1]
+        if tag == "rect":
+            body += f'    <path android:fillColor="#FF{el.get("fill").lstrip("#").upper()}" android:pathData="M0 0 H{_num(width)} V{_num(height)} H0 Z"/>\n'
+        elif tag == "path":
+            fill = el.get("fill")
+            if fill.startswith("url("):
+                body += _gradient_path(el.get("d"), gradients[fill[5:-1]], 4)
+            else:
+                body += f'    <path android:fillColor="#FF{fill.lstrip("#").upper()}" android:pathData={quoteattr(el.get("d"))}/>\n'
+    return _vector(width / 2, height / 2, body, viewport=(width, height), gradients=True)
+
+
+def main_app(root, res_dir):
+    """Writes the app icon's layers, the banner and the start frame into [res_dir]'s drawable folder."""
+    root, drawable_dir = Path(root), Path(res_dir) / "drawable"
+    drawable_dir.mkdir(parents=True, exist_ok=True)
+    marea = root / "design/marea"
     try:
-        layers = app_icon(Path(svg).read_text(encoding="utf-8"))
+        layers = app_icon(
+            (root / "design/icons/launcher.svg").read_text(encoding="utf-8"),
+            (marea / "marea.svg").read_text(encoding="utf-8"),
+            (marea / "confluenza.js").read_text(encoding="utf-8"),
+        )
+        layers["start_frame"] = start_frame((marea / "first-frame.svg").read_text(encoding="utf-8"))
     except ValueError as e:
-        raise SystemExit(f"{svg}: {e}")
+        raise SystemExit(f"{marea}: {e}")
     for name, xml in layers.items():
-        # The start screen's logo is drawn by the window's theme and by Compose, both in the design system.
-        out = start_dir if name == "ic_start" else drawable_dir
-        (out / f"{name}.xml").write_text(xml, encoding="utf-8", newline="\n")
+        (drawable_dir / f"{name}.xml").write_text(xml, encoding="utf-8", newline="\n")
 
 
 def main(svg_dir, res_dir):
@@ -126,4 +266,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 1:
         raise SystemExit("usage: python -I design/tools/build_drawables.py (from the repository root)")
     main(ROOT / "design/icons", ROOT / "core/designsystem/src/main/res")
-    main_app(ROOT / "design/icons/launcher.svg", ROOT / "app/src/main/res", ROOT / "core/designsystem/src/main/res")
+    main_app(ROOT, ROOT / "app/src/main/res")
