@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_drawables import LIGHT, app_icon, main, main_app, svg_to_vector
+from build_drawables import (
+    EYE, NIGHT, app_icon, main, main_app, marea_curves, ribbon_path, start_frame, svg_to_vector,
+)
 
 NS = 'xmlns="http://www.w3.org/2000/svg"'
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,30 +56,74 @@ class SvgToVectorTest(unittest.TestCase):
                 self.assertEqual((checked_in / out.name).read_text("utf-8"), out.read_text("utf-8"), out.name)
 
 
-class AppIconTest(unittest.TestCase):
-    def test_layersAndBannerCarryTheGlyphAndItsLight(self):
-        layers = app_icon((ROOT / "design/icons/launcher.svg").read_text("utf-8"))
-        self.assertEqual({"ic_launcher_foreground", "ic_launcher_monochrome", "ic_start", "banner"}, set(layers))
-        self.assertIn(LIGHT, layers["ic_launcher_foreground"])
-        self.assertIn(LIGHT, layers["banner"])
-        self.assertIn(LIGHT, layers["ic_start"])
-        self.assertNotIn(LIGHT, layers["ic_launcher_monochrome"])
-        self.assertEqual(1, layers["ic_launcher_monochrome"].count("<path"))
+def sources():
+    return (
+        (ROOT / "design/icons/launcher.svg").read_text("utf-8"),
+        (ROOT / "design/marea/marea.svg").read_text("utf-8"),
+        (ROOT / "design/marea/confluenza.js").read_text("utf-8"),
+    )
 
-    def test_rejectsAGlyphWithoutTheLight(self):
-        with self.assertRaises(ValueError):
-            app_icon(svg('<path d="M0 0h24v24H0z"/>'))
+
+class MareaCurvesTest(unittest.TestCase):
+    def test_readsTheFourFullBleedCurves(self):
+        curves = marea_curves(sources()[2])
+        self.assertEqual(4, len(curves))
+        self.assertEqual((-220.0, 92.0), curves[0][0])
+        # The amber's top edge: five segments, a quadratic one among them, ending at the head's top.
+        self.assertEqual(5, len(curves[0][1]))
+        self.assertEqual([40.0, 36.0, 36.5, 35.0], curves[0][1][2])
+        self.assertEqual([75.0, 15.0, 92.0, 26.0], curves[0][1][-1][-4:])
+
+    def test_aRibbonRunsAlongOneEdgeAndBackAlongTheOther(self):
+        top = ((0.0, 0.0), [[1.0, 0.0, 2.0, 0.0, 3.0, 0.0]])
+        bottom = ((0.0, 1.0), [[2.0, 1.0, 3.0, 1.0]])
+        self.assertEqual("M0 0 C1 0 2 0 3 0 L3 1 Q2 1 0 1 Z", ribbon_path(top, bottom))
+
+
+class AppIconTest(unittest.TestCase):
+    def test_theForegroundIsTheColourMarkWithItsTailsToTheEdge(self):
+        fg = app_icon(*sources())["ic_launcher_foreground"]
+        for colour in ("#FFFFDC85", "#FFFFAB3D", "#FFFF6626", "#FFFF5E7D", "#FFEF305F", "#FFAB135D", "#FFFFFFE9", "#FFFFCC67"):
+            self.assertIn(colour, fg)
+        # The light is the coral clipped by the amber; the tails start far outside the layer.
+        self.assertIn("<clip-path", fg)
+        self.assertIn('android:pathData="M-220 92 ', fg)
+        self.assertIn(f'android:fillColor="{NIGHT}"', fg)
+        self.assertIn(f"{EYE[0] - EYE[2]:g} {EYE[1]:g}", fg)
+        self.assertIn('android:scaleX="0.72"', fg)
+
+    def test_theMonochromeLayerIsTheGlyphAlone(self):
+        layers = app_icon(*sources())
+        self.assertEqual({"ic_launcher_foreground", "ic_launcher_monochrome", "banner"}, set(layers))
+        mono = layers["ic_launcher_monochrome"]
+        self.assertEqual(1, mono.count("<path"))
+        self.assertIn("M2.5711,17.3323", mono)
+        self.assertNotIn("gradient", mono)
+
+    def test_theBannerIsTheColourMarkOnBlack(self):
+        banner = app_icon(*sources())["banner"]
+        self.assertIn('android:viewportWidth="320"', banner)
+        self.assertIn('android:fillColor="#FF000000"', banner)
+        self.assertIn("<clip-path", banner)
+
+    def test_theStartFrameIsTheFirstFrameOnBlack(self):
+        frame = start_frame((ROOT / "design/marea/first-frame.svg").read_text("utf-8"))
+        self.assertIn('android:viewportWidth="1920"', frame)
+        self.assertIn('android:width="960dp"', frame)
+        self.assertEqual(2, frame.count("<gradient"))
+        for colour in ("#FFFFDF8A", "#FFFF6229", "#FFFF5E7D", "#FFAB135D", "#FF000000"):
+            self.assertIn(colour, frame)
 
     def test_matchesTheCheckedInAppIcon(self):
         with tempfile.TemporaryDirectory() as tmp:
-            app, start = Path(tmp) / "app", Path(tmp) / "start"
-            main_app(ROOT / "design/icons/launcher.svg", app, start)
-            for res, module in ((app, "app"), (start, "core/designsystem")):
-                checked_in = ROOT / module / "src/main/res/drawable"
-                outs = list((res / "drawable").glob("*.xml"))
-                self.assertTrue(outs)
-                for out in outs:
-                    self.assertEqual((checked_in / out.name).read_text("utf-8"), out.read_text("utf-8"), out.name)
+            app = Path(tmp) / "app"
+            main_app(ROOT, app)
+            checked_in = ROOT / "app/src/main/res/drawable"
+            outs = sorted(p.name for p in (app / "drawable").glob("*.xml"))
+            self.assertEqual(["banner.xml", "ic_launcher_foreground.xml", "ic_launcher_monochrome.xml", "start_frame.xml"], outs)
+            for name in outs:
+                self.assertEqual((checked_in / name).read_text("utf-8"), (app / "drawable" / name).read_text("utf-8"), name)
+
 
 
 if __name__ == "__main__":
