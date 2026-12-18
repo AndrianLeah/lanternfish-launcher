@@ -5,7 +5,8 @@ The approved design of the launcher's mark and start. The launcher draws the sta
 Each drawing has an editable VectorCraft source and a matching SVG. The SVGs use explicit paths for the overlap.
 
 - `marea` is the coloured launcher mark with a sample rounded mask. Build the Android adaptive layers from the original full-bleed curves, extending the tail past the mask. Keep the eye and head inside the safe area.
-- `launcher` is the single-colour 24-unit glyph with a cut-out eye and solid belly. Use the same silhouette for themed icons.
+- [`marea-tonal`](marea-tonal.vectorcraft) is the tonal mark for the website. The [SVG](marea-tonal.svg) keeps the body, trail and light separate. The site build embeds it in both headers so the gradient stops follow the page colour. Preserve the layer and gradient IDs when exporting.
+- `launcher-mask` is the 24-unit mask for single-tint Android icons. Keep its cut-out eye and solid belly in sync with `design/icons/launcher.svg`.
 - `first-frame` is the visible start on black, 1920 × 1080. Use it as the Android 11 starting-window reference where available.
 - `swim` shows the settled pose at motion time 2.2 s, without the animated glow. Both tail ribbons continue off screen.
 

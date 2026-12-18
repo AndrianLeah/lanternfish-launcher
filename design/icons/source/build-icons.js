@@ -122,7 +122,7 @@ icon(6, 'ui_move', [line('M3.8 8 H19.6 M15.6 4.2 L19.6 8 L15.6 11.8', 2.4), line
 icon(7, 'ui_remove', [fill(circle(12, 12, 10))], [fill(rr(6.5, 10.75, 11, 2.5, 1.25))]);
 
 // The launcher's own icon: Marea, the lanternfish two beams of light make as they cross, in one colour
-// (design/marea/launcher.vectorcraft): the beams' outline, its tails off to the bottom left, the belly solid and
+// (design/marea/launcher-mask.vectorcraft): the beams' outline, its tails off to the bottom left, the belly solid and
 // the eye cut out of the head.
 icon(8, 'launcher', [fill('M2.5711,17.3323c1.8708,-1.1143 2.9437,-2.6029 3.9895,-4.2266c-1.2653,-0.7773 -2.6491,-2.1686 -4.5606,-3.4988v-4.7706c0,-0.0299 0.0002,-0.0597 0.0007,-0.0895c2.4587,2.8553 4.3481,4.5642 6.5502,5.3809c0.6882,-0.9109 1.4997,-1.8199 2.5532,-2.6902c-0.289,-0.4335 -0.6864,-0.7225 -1.1922,-0.8671c0.9393,-1.4884 2.3483,-2.1387 4.2269,-1.9509c2.7457,-1.5896 5.3468,-1.5896 7.8035,0c0.289,1.5896 -0.5058,3.2514 -2.3844,4.9855c-2.5323,2.3212 -6.708,4.2316 -10.9272,4.1312c-0.749,1.2619 -1.3462,3.5407 -1.7916,6.8363c-1.8881,-0.3297 -3.4651,-1.5642 -4.2678,-3.2403z')],
   [fill(circle(18.0405, 5.9202, 1.2464))]);

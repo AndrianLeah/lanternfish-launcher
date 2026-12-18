@@ -26,7 +26,18 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "build/site")
     output = parser.parse_args().out.resolve()
 
-    for name in ("index.html", "credits.html", "style-v6.css", "app-v4.js", "screens-v3.js", "confluenza-v1.js"):
+    # Inline the drawing so the gradient stops inherit the page's changing colour in every browser.
+    output.mkdir(parents=True, exist_ok=True)
+    mark = (ROOT / "design/marea/marea-tonal.svg").read_text(encoding="utf-8").strip()
+    mark = mark.replace("<svg ", '<svg class="brand__mark" aria-hidden="true" ', 1)
+    fallback = '<img class="brand__mark" src="assets/marea-v1.svg" alt="">'
+    for name in ("index.html", "credits.html"):
+        page = (SITE / name).read_text(encoding="utf-8")
+        if page.count(fallback) != 1:
+            raise SystemExit(f"site/{name}: the header's mark to replace was not found once")
+        (output / name).write_text(page.replace(fallback, mark), encoding="utf-8")
+
+    for name in ("style-v7.css", "app-v4.js", "screens-v3.js", "confluenza-v1.js"):
         copy(SITE / name, output / name)
     for asset in sorted((SITE / "assets").glob("*.svg")):
         copy(asset, output / "assets" / asset.name)

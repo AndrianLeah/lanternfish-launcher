@@ -33,13 +33,14 @@ The launcher's first frame should already be the brand: a moving picture on the 
 | File | What it is | Used for |
 |---|---|---|
 | `marea.vectorcraft` / `.svg` | The full-colour mark on a sample rounded mask, 100 units | The adaptive icon's colours and the website's favicon |
-| `launcher.vectorcraft` / `.svg` | The single-colour 24-unit glyph, eye cut out, belly solid | `design/icons/launcher.svg`, themed icon, UI glyph, website sprite and header |
+| `marea-tonal.vectorcraft` / `.svg` | The mark in the tones of one colour, 100 units, its layers and gradients named | The website's headers, inlined by `site/build.py` so the page colour reaches it |
+| `launcher-mask.vectorcraft` / `.svg` | The single-colour 24-unit glyph, eye cut out, belly solid | `design/icons/launcher.svg`, themed icon, UI glyph, website sprite |
 | `first-frame.vectorcraft` / `.svg` | The start's first frame on black, 1920 × 1080 (motion time 0.23 s) | The window Android 11 shows while the process starts |
 | `swim.vectorcraft` / `.svg` | The settled pose, motion time 2.2 s | Reduced motion on the website, the design files |
 | `confluenza.js` | Curves, colours, the Cookie12 outline and the motion | The start screen and the install band, as a reference: its allocations are not ported |
 | `preview.html` | The approved timing | The timeline below |
 
-`design/icons/launcher.svg` becomes a copy of `design/marea/launcher.svg`; `icons.vectorcraft` and `build-icons.js` draw the same glyph. `build_drawables.py` builds every Android drawable from these files, and its test checks the checked-in ones match.
+`design/icons/launcher.svg` becomes a copy of `design/marea/launcher-mask.svg`; `icons.vectorcraft` and `build-icons.js` draw the same glyph. `build_drawables.py` builds every Android drawable from these files, and its test checks the checked-in ones match.
 
 ## Design
 
@@ -90,17 +91,17 @@ Rendering rules for the 4K path:
 
 ### 5. The website
 
-- **Header:** the single-colour glyph from the sprite, on a 48 tile in the active app's `primary`, glyph in `on-primary`, corner `large` (16), padding 6: it takes the app's colour as the page does. The credits page uses the same header.
+- **Header:** Marea in tones (`marea-tonal.svg`, the tonal variant B Andrian approved on 2026-12-18), 48 with corner `large` (16), written into both pages by the site build. Its tile and eye mix `primary-container` with `secondary-container`; the body, trail and light take `on-primary-container`, `primary`, `primary-fixed` and the shape colours, so the mark changes colour with the page. The credits page uses the same header. It replaced the single-colour glyph on a `primary` tile.
 - **Favicon:** `marea.svg`, full colour.
-- **Sprite:** the `lanternfish` symbol becomes `launcher.svg`'s path.
-- **Install band** ("Put it on your TV"): the lure's light is replaced by Confluenza inside a large dark Cookie12 (the band's own shape, `data-shape="4"`), on the existing amber band. As it comes into view the ribbons cross, form Marea and settle at 2.2 s, their tails cut by the shape; no home reveal. Reduced motion, "Pause motion" or no intersection observer: the settled pose. The copy and the download button show at once. Beside the text on wide screens, under it on narrow ones. The dark shape's colour is a token; the eye is cut out of the canvas so the token shows through.
+- **Sprite:** the `lanternfish` symbol becomes `launcher-mask.svg`'s path.
+- **Install band** ("Put it on your TV"): the lure's light is replaced by Confluenza inside a large dark Cookie12 (the band's own shape, `data-shape="4"`), on the existing amber band. As it comes into view the ribbons cross, form Marea and settle at 2.2 s, their tails cut by the shape; no home reveal. Reduced motion, "Pause motion" or no intersection observer: the settled pose. Without scripts: the sprite's glyph in `primary`. The copy and the download button show at once. Beside the text on wide screens, under it on narrow ones. The dark shape's colour is a token; the eye is cut out of the canvas so the token shows through.
 - **Unchanged:** the layout, the app demo, the copy, the mosaic, every real link.
 - Files that change get new numbers (style, scripts, sprite), as the site requires; `test_style_tokens.py` and `test_style_colours.py` stay green.
 
 ### 6. The design files
 
 - `lanternfish-launcher.figcraft`: the colour swatches (the lure → Marea's tones), the Logo and Start logo components, the Start screen and new states of the start (first frame, formed, settled, reveal), before the code.
-- `landing.figcraft`: the Logo component (tonal tile), the Lanternfish glyph, the install band's Light frames at every width, before the site.
+- `landing.figcraft`: the Logo component (tonal Marea), the Lanternfish glyph, the install band's Light frames at every width, before the site.
 
 ## Testing
 

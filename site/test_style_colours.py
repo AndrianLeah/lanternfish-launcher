@@ -34,7 +34,7 @@ class PageColourRolesTest(unittest.TestCase):
         self.assertEqual({"--x"}, registered_colours(css))
 
     def test_every_role_made_from_the_page_colour_is_a_registered_colour(self):
-        css = (SITE / "style-v6.css").read_text(encoding="utf-8")
+        css = (SITE / "style-v7.css").read_text(encoding="utf-8")
         roles = made_from_the_page_colour(css)
         self.assertGreaterEqual(len(roles), 12, "the stylesheet's colour roles were not found")
         self.assertEqual([], [role for role in roles if role not in registered_colours(css)])

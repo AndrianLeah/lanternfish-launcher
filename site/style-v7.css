@@ -215,7 +215,11 @@
   --brand-gap: var(--space-16);
   /* The logo: Marea on a tile in the page's colour, as the launcher's own icon takes the app's. */
   --brand-mark-size: 48px;
-  --brand-mark-padding: 6px;
+  --marea-light: #fff;
+  --marea-night: color-mix(in srgb, var(--md-sys-color-primary-container) 70%, var(--md-sys-color-secondary-container));
+  --marea-body: color-mix(in srgb, var(--md-sys-color-primary) 64%, var(--md-sys-color-primary-fixed));
+  --marea-trail: color-mix(in srgb, var(--shape-in-focus) 57%, var(--shape-at-rest));
+  --marea-tail: color-mix(in srgb, var(--shape-in-focus) 17%, var(--shape-at-rest));
   --brand-mark-corner: var(--md-sys-shape-corner-large);
   --motion-icon-width: 12px;
   --motion-icon-height: 14px;
@@ -432,14 +436,18 @@ main:focus { outline: none; }
 .brand { display: inline-flex; align-items: center; gap: var(--brand-gap); font-weight: 600; text-decoration: none; }
 .brand__mark {
   flex: none;
-  box-sizing: border-box;
   width: var(--brand-mark-size);
   height: var(--brand-mark-size);
-  padding: var(--brand-mark-padding);
   border-radius: var(--brand-mark-corner);
-  background: var(--md-sys-color-primary);
-  fill: var(--md-sys-color-on-primary);
+  overflow: hidden;
 }
+#marea-mark :is(#Night, #Eye) { fill: var(--marea-night); }
+#marea-body stop:first-child, #marea-light stop:last-child { stop-color: var(--md-sys-color-on-primary-container); }
+#marea-body stop:nth-child(2) { stop-color: var(--marea-body); }
+#marea-body stop:last-child, #marea-trail stop:first-child { stop-color: var(--shape-in-focus); }
+#marea-trail stop:nth-child(2) { stop-color: var(--marea-trail); }
+#marea-trail stop:last-child { stop-color: var(--marea-tail); }
+#marea-light stop:first-child { stop-color: var(--marea-light); }
 .top-bar__actions { display: flex; gap: var(--space-8); }
 .top-bar__actions .button { padding-inline: var(--top-bar-button-padding-inline); background: var(--bar-container); color: var(--bar-content); white-space: nowrap; }
 .top-bar__actions .button:hover { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
