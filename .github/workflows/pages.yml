@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/pages.yml"
       - "site/**"
+      - "design/marea/marea-tonal.svg"
+      - "design/marea/swim.svg"
       - "docs/images/**"
       - "core/designsystem/src/main/res/font/**"
       - "feature/background/src/main/assets/shaders/**"

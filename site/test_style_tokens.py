@@ -111,7 +111,7 @@ class StyleTokensTest(unittest.TestCase):
             self.assertFalse(offends(d), d)
 
     def test_the_stylesheet_holds_no_values_of_its_own(self):
-        css = (SITE / "style-v6.css").read_text(encoding="utf-8")
+        css = (SITE / "style-v7.css").read_text(encoding="utf-8")
         found = declarations(css)
         self.assertGreater(len(found), 500, "the stylesheet was not read")
         self.assertEqual([], [d for d in found if offends(d)])
