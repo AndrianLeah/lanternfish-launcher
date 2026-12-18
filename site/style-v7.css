@@ -442,12 +442,13 @@ main:focus { outline: none; }
   overflow: hidden;
 }
 #marea-mark :is(#Night, #Eye) { fill: var(--marea-night); }
-#marea-body stop:first-child, #marea-light stop:last-child { stop-color: var(--md-sys-color-on-primary-container); }
-#marea-body stop:nth-child(2) { stop-color: var(--marea-body); }
-#marea-body stop:last-child, #marea-trail stop:first-child { stop-color: var(--shape-in-focus); }
-#marea-trail stop:nth-child(2) { stop-color: var(--marea-trail); }
-#marea-trail stop:last-child { stop-color: var(--marea-tail); }
-#marea-light stop:first-child { stop-color: var(--marea-light); }
+/* The header's mark and the install window's still swim (#swim-…) share these tones. */
+:is(#marea-body, #swim-amber) stop:first-child, :is(#marea-light, #swim-light) stop:last-child { stop-color: var(--md-sys-color-on-primary-container); }
+:is(#marea-body, #swim-amber) stop:nth-child(2) { stop-color: var(--marea-body); }
+:is(#marea-body, #swim-amber) stop:last-child, :is(#marea-trail, #swim-coral) stop:first-child { stop-color: var(--shape-in-focus); }
+:is(#marea-trail, #swim-coral) stop:nth-child(2) { stop-color: var(--marea-trail); }
+:is(#marea-trail, #swim-coral) stop:last-child { stop-color: var(--marea-tail); }
+:is(#marea-light, #swim-light) stop:first-child { stop-color: var(--marea-light); }
 .top-bar__actions { display: flex; gap: var(--space-8); }
 .top-bar__actions .button { padding-inline: var(--top-bar-button-padding-inline); background: var(--bar-container); color: var(--bar-content); white-space: nowrap; }
 .top-bar__actions .button:hover { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
@@ -724,8 +725,8 @@ main:focus { outline: none; }
 }
 .install__window { position: absolute; }
 .install__swim { display: block; width: 100%; height: 100%; }
-/* Without the script, the mark in its place, in the band's colour. */
-.install__still { position: absolute; inset: 0; width: 56%; height: 56%; margin: auto; fill: var(--md-sys-color-primary); }
+/* Without the script, the swim settled, in the header mark's tones: site/build.py writes it in from design/marea/swim.svg. */
+.install__still { position: absolute; inset: 0; width: 100%; height: 100%; }
 .js .install__still { display: none; }
 .install__copy { display: grid; max-width: var(--install-copy-width); justify-items: start; gap: var(--install-gap); }
 .steps { display: grid; gap: var(--steps-gap); counter-reset: step; }

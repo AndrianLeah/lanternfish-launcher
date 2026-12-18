@@ -36,7 +36,7 @@ The launcher's first frame should already be the brand: a moving picture on the 
 | `marea-tonal.vectorcraft` / `.svg` | The mark in the tones of one colour, 100 units, its layers and gradients named | The website's headers, inlined by `site/build.py` so the page colour reaches it |
 | `launcher-mask.vectorcraft` / `.svg` | The single-colour 24-unit glyph, eye cut out, belly solid | `design/icons/launcher.svg`, themed icon, UI glyph, website sprite |
 | `first-frame.vectorcraft` / `.svg` | The start's first frame on black, 1920 × 1080 (motion time 0.23 s) | The window Android 11 shows while the process starts |
-| `swim.vectorcraft` / `.svg` | The settled pose, motion time 2.2 s | Reduced motion on the website, the design files |
+| `swim.vectorcraft` / `.svg` | The settled pose, motion time 2.2 s | The design files, and recoloured, the website's install band without scripts |
 | `confluenza.js` | Curves, colours, the Cookie12 outline and the motion | The start screen and the install band, as a reference: its allocations are not ported |
 | `preview.html` | The approved timing | The timeline below |
 
@@ -94,7 +94,7 @@ Rendering rules for the 4K path:
 - **Header:** Marea in tones (`marea-tonal.svg`, the tonal variant B Andrian approved on 2026-12-18), 48 with corner `large` (16), written into both pages by the site build. Its tile and eye mix `primary-container` with `secondary-container`; the body, trail and light take `on-primary-container`, `primary`, `primary-fixed` and the shape colours, so the mark changes colour with the page. The credits page uses the same header. It replaced the single-colour glyph on a `primary` tile.
 - **Favicon:** `marea.svg`, full colour.
 - **Sprite:** the `lanternfish` symbol becomes `launcher-mask.svg`'s path.
-- **Install band** ("Put it on your TV"): the lure's light is replaced by Confluenza inside a large dark Cookie12 (the band's own shape, `data-shape="4"`), on the existing amber band. As it comes into view the ribbons cross, form Marea and settle at 2.2 s, their tails cut by the shape; no home reveal. Reduced motion, "Pause motion" or no intersection observer: the settled pose. Without scripts: the sprite's glyph in `primary`. The copy and the download button show at once. Beside the text on wide screens, under it on narrow ones. The dark shape's colour is a token; the eye is cut out of the canvas so the token shows through.
+- **Install band** ("Put it on your TV"): the lure's light is replaced by Confluenza inside a large dark Cookie12 (the band's own shape, `data-shape="4"`), on the existing amber band. As it comes into view the ribbons cross, form Marea and settle at 2.2 s, their tails cut by the shape; no home reveal. Reduced motion, "Pause motion" or no intersection observer: the settled pose. Without scripts: the same pose from `swim.svg`, recoloured in the header mark's tones and written in by the site build, so the window looks the same, its tails cut by the shape (Andrian, 2026-12-18). The copy and the download button show at once. Beside the text on wide screens, under it on narrow ones. The dark shape's colour is a token; the eye is cut out of the canvas so the token shows through.
 - **Unchanged:** the layout, the app demo, the copy, the mosaic, every real link.
 - Files that change get new numbers (style, scripts, sprite), as the site requires; `test_style_tokens.py` and `test_style_colours.py` stay green.
 

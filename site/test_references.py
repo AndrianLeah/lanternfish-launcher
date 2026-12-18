@@ -84,6 +84,21 @@ class ReferencesTest(unittest.TestCase):
                 for layer in ("marea-mark", "marea-body", "marea-trail", "marea-light", "Night", "Eye"):
                     self.assertEqual(1, header.count(f'id="{layer}"'), f"{name} missing or duplicate {layer}")
 
+    def test_without_scripts_the_install_window_holds_the_swim_in_the_marks_tones(self):
+        with tempfile.TemporaryDirectory() as folder:
+            subprocess.run([sys.executable, "-I", str(SITE / "build.py"), "--out", folder], check=True)
+            page = (Path(folder) / "index.html").read_text(encoding="utf-8")
+        still = re.search(r'<svg class="install__still".*?</svg>', page, re.S).group(0)
+        self.assertRegex(still, r'viewBox="-?\d+ -?\d+ (\d+) \1"', "framed as the canvas frames the swim, square")
+        css = (SITE / "style-v7.css").read_text(encoding="utf-8")
+        for gradient, stops in (("swim-amber", 3), ("swim-coral", 3), ("swim-light", 2)):
+            found = re.search(rf'<linearGradient id="{gradient}"[^>]*>(.*?)</linearGradient>', still)
+            self.assertIsNotNone(found, gradient)
+            self.assertEqual(stops, found.group(1).count("<stop"), gradient)
+            self.assertIn(f'fill="url(#{gradient})"', still)
+            self.assertIn(f"#{gradient})", css, f"the stylesheet does not colour {gradient}")
+        self.assertIn('mask="url(#swim-eye)"', still)
+
 
 if __name__ == "__main__":
     unittest.main()
