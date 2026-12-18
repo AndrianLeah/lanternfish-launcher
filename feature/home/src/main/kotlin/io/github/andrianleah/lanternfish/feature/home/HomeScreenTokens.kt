@@ -1,6 +1,5 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.spring
@@ -34,14 +33,8 @@ internal object HomeScreenTokens {
     /** How far the home's items rise as they come in. */
     val EntranceRise = 70.dp
 
-    /** When the home begins to come in, in seconds after it is ready: the start screen has begun to open it. */
+    /** When the home begins to come in, in seconds after the reveal starts: the start screen has begun to open it. */
     const val ENTRANCE_AFTER = 0.24f
-
-    /** When the start is over: the home is open and every card is in its place. It has the focus from the beginning. */
-    const val STARTED = ENTRANCE_AFTER + Entrance.SECONDS
-
-    /** The start's own clock, in seconds, from the home's first frame to [STARTED]. */
-    val Opening: TweenSpec<Float> = tween((STARTED * 1000).toInt(), easing = LinearEasing)
 }
 
 /** The stage: the app's name large on the left, its art on the right, the clock and the dock around them. */

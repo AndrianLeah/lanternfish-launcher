@@ -2,10 +2,15 @@ package io.github.andrianleah.lanternfish.feature.home
 
 import android.content.Context
 import android.provider.Settings
+import androidx.activity.FullyDrawnReporter
+import androidx.activity.FullyDrawnReporterOwner
+import androidx.activity.compose.LocalFullyDrawnReporterOwner
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
@@ -78,8 +83,13 @@ private const val C = "app.c"
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w960dp-h540dp-xhdpi")
 class HomeEntryTest {
+    /** The device's animation scale, as the effects see it: the test's host does not follow the setting. */
+    private val animations = object : MotionDurationScale {
+        override var scaleFactor = 1f
+    }
+
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createComposeRule(animations)
 
     private val navigator = FakeLauncherNavigator()
     private val focusedApp = FocusedApp()
@@ -91,6 +101,12 @@ class HomeEntryTest {
     private val installedApps = FakeInstalledApps(listOf(testApp(A, "Alfa"), testApp(B, "Bravo"), testApp(C, "Charlie")))
     private val appIcons = FakeAppIcons()
     private val updates = FakeLauncherUpdates()
+
+    /** Whether the home has told the system it is fully drawn. */
+    private var fullyDrawn = false
+    private val reporter = object : FullyDrawnReporterOwner {
+        override val fullyDrawnReporter = FullyDrawnReporter(Runnable::run) { fullyDrawn = true }
+    }
 
     @After fun tearDown() {
         store.clear()
@@ -119,13 +135,15 @@ class HomeEntryTest {
         }
         val vm = ViewModelProvider(store, factory)[HomeViewModel::class.java]
         rule.setContent {
-            LauncherTheme {
-                if (asTheShell) {
-                    val states = rememberSaveableStateHolder()
-                    val screen by navigator.screen.collectAsState()
-                    if (screen == Screen.Home) states.SaveableStateProvider("home") { HomeRoute(vm, navigator, focusedApp, minutes) }
-                } else {
-                    HomeRoute(vm, navigator, focusedApp, minutes)
+            CompositionLocalProvider(LocalFullyDrawnReporterOwner provides reporter) {
+                LauncherTheme {
+                    if (asTheShell) {
+                        val states = rememberSaveableStateHolder()
+                        val screen by navigator.screen.collectAsState()
+                        if (screen == Screen.Home) states.SaveableStateProvider("home") { HomeRoute(vm, navigator, focusedApp, minutes) }
+                    } else {
+                        HomeRoute(vm, navigator, focusedApp, minutes)
+                    }
                 }
             }
         }
@@ -178,16 +196,41 @@ class HomeEntryTest {
         rule.onNodeWithTag(START_SCREEN_TAG).assertIsDisplayed()
         rule.onNodeWithTag(HomeTags.ALL_APPS).assertDoesNotExist()
 
-        // The home has the focus while the light is still opening it: the first key press is never lost.
-        rule.mainClock.autoAdvance = false
         installedApps.apps.value = apps
-        repeat(12) { rule.mainClock.advanceTimeByFrame() }
-        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
-        focused(HomeTags.card(A))
-        rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
         focused(HomeTags.card(A))
+    }
+
+    /** Apps read at once: the beams still form the fish before the home opens, which takes 650 ms. */
+    @Test
+    fun readyEarlyTheStartStillFormsFor850ms() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        rule.mainClock.advanceTimeBy(1200)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+    }
+
+    /** The home has the focus as soon as it is drawn, under the start screen: the first key press is never lost. */
+    @Test
+    fun theHomeHasTheFocusBeforeItShows() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        rule.mainClock.advanceTimeBy(300)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
+        focused(HomeTags.card(A))
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.mainClock.advanceTimeByFrame()
+        focused(HomeTags.card(B))
+        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
     }
 
     /** Back from another screen the home is there at once: the start screen is only for the start. */
@@ -201,6 +244,36 @@ class HomeEntryTest {
         rule.mainClock.advanceTimeByFrame()
         rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
         rule.onNodeWithTag(HomeTags.ALL_APPS).assertExists()
+    }
+
+    /** With the device's animations off the fish stands still, and the home shows as soon as it is drawn. */
+    @Test
+    fun withMotionOffTheHomeShowsAsSoonAsItIsDrawn() {
+        animations.scaleFactor = 0f
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.onNodeWithTag(START_SCREEN_TAG).assertIsDisplayed()
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        repeat(4) { rule.mainClock.advanceTimeByFrame() }
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        focused(HomeTags.card(A))
+    }
+
+    /** The system hears the launcher is fully drawn when the home first shows, as the reveal starts. */
+    @Test
+    fun reportsDrawnWhenTheRevealStarts() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        rule.mainClock.advanceTimeBy(400)
+        assertFalse(fullyDrawn)
+        rule.mainClock.advanceTimeBy(600)
+        assertTrue(fullyDrawn)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
     }
 
     @Test
