@@ -47,6 +47,26 @@ class StartClockTest {
     }
 
     @Test
+    fun theFirstFrameHoldsWhileTheStartingWindowFades() {
+        val clock = StartClock(loaded = false, still = false, holdMillis = 200f)
+        clock.at(0)
+        clock.at(199)
+        assertEquals(StartTimeline.FIRST_MOTION, clock.motion, 0f)
+        clock.at(200 + 850)
+        assertEquals(StartTimeline.FORMED_MOTION, clock.motion, 1e-5f)
+        // A home drawn during the hold still waits for the whole formation.
+        clock.drawnAt(200 + 900)
+        assertTrue(clock.revealed)
+        val held = StartClock(loaded = false, still = false, holdMillis = 200f)
+        held.at(0)
+        held.drawnAt(100)
+        held.at(200 + 849)
+        assertFalse(held.revealed)
+        held.at(200 + 850)
+        assertTrue(held.revealed)
+    }
+
+    @Test
     fun aHomeDrawnLateIsRevealedWhenItIsDrawn() {
         val clock = StartClock(loaded = false, still = false)
         clock.at(0)

@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import android.content.Context
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.FullyDrawnReporter
 import androidx.activity.FullyDrawnReporterOwner
@@ -29,6 +30,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.designsystem.components.START_SCREEN_TAG
+import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.BrandColors
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
@@ -157,6 +159,9 @@ class HomeEntryTest {
 
     private fun focused(tag: String) = rule.onNodeWithTag(tag).assertIsFocused()
 
+    /** How long the first frame holds before the beams move, on this test's Android. */
+    private val hold = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) StartTimeline.STARTING_WINDOW_MILLIS.toLong() else 0L
+
     private fun at(hour: Int, minute: Int) =
         ZonedDateTime.of(2026, 12, 14, hour, minute, 0, 0, ZoneId.of("UTC"))
 
@@ -210,7 +215,7 @@ class HomeEntryTest {
         show(listOf(A, B))
         rule.mainClock.autoAdvance = false
         installedApps.apps.value = apps
-        rule.mainClock.advanceTimeBy(1200)
+        rule.mainClock.advanceTimeBy(hold + 1200)
         rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
         rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
@@ -269,7 +274,7 @@ class HomeEntryTest {
         show(listOf(A, B))
         rule.mainClock.autoAdvance = false
         installedApps.apps.value = apps
-        rule.mainClock.advanceTimeBy(400)
+        rule.mainClock.advanceTimeBy(hold + 400)
         assertFalse(fullyDrawn)
         rule.mainClock.advanceTimeBy(600)
         assertTrue(fullyDrawn)

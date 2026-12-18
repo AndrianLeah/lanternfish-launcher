@@ -31,6 +31,13 @@ object StartTimeline {
     /** The picture's opening when the home is fully open, on its own scale. */
     const val OPEN = 0.85f
 
+    /**
+     * How long the first frame stands, on Android 11 and older, before the clock starts: the starting window, which
+     * shows the same frame, fades out over the app's first frames for 160 ms, and the beams would show twice if they
+     * moved under it. From Android 12 the system's splash shows the icon instead, and the beams move at once.
+     */
+    const val STARTING_WINDOW_MILLIS = 200f
+
     // The formation's curve: FIRST_MOTION + A q + B q² (1 − q), q the part of the formation gone; its slope at the end,
     // (A − B) / FORMATION_MILLIS, is one second a second.
     private const val A = FORMED_MOTION - FIRST_MOTION

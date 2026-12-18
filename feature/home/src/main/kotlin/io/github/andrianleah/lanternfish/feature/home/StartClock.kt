@@ -14,10 +14,11 @@ import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
  *
  * [loaded]: the home is there from the first frame, on the way back from another screen, and there is no start.
  * [still]: the device's animations are off; the start screen shows the fish settled, and leaves as soon as the home is
- * drawn, without a reveal or an entrance.
+ * drawn, without a reveal or an entrance. [holdMillis]: how long the first frame stands before the beams move on
+ * ([StartTimeline.STARTING_WINDOW_MILLIS]).
  */
 @Stable
-internal class StartClock(private val loaded: Boolean, still: Boolean) {
+internal class StartClock(private val loaded: Boolean, still: Boolean, private val holdMillis: Float = 0f) {
     /** The first frame's time, once there has been one. */
     private var origin = NO_FRAME
     private var elapsed by mutableFloatStateOf(0f)
@@ -83,7 +84,7 @@ internal class StartClock(private val loaded: Boolean, still: Boolean) {
     fun onFrame(frameNanos: Long) {
         if (origin == NO_FRAME) origin = frameNanos
         // In double first: a float of nanoseconds is off by hundreds of them within seconds.
-        elapsed = ((frameNanos - origin) / NANOS_PER_MILLI).toFloat()
+        elapsed = (((frameNanos - origin) / NANOS_PER_MILLI).toFloat() - holdMillis).coerceAtLeast(0f)
     }
 
     /** The home's first frame has been drawn, at [frameNanos]; the reveal can start once the fish has formed. */

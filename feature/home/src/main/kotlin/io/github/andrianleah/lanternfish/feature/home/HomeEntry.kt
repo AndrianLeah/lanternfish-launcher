@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import android.os.Build
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.minuteTicker
 import io.github.andrianleah.lanternfish.designsystem.components.StartScreen
+import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
 import kotlinx.coroutines.flow.Flow
 import java.time.ZonedDateTime
 import kotlin.coroutines.CoroutineContext
@@ -59,7 +61,10 @@ internal fun HomeRoute(
 ) {
     val ready by vm.ready.collectAsStateWithLifecycle()
     val effects = rememberCoroutineScope()
-    val clock = remember { StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff()) }
+    val clock = remember {
+        val hold = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) StartTimeline.STARTING_WINDOW_MILLIS else 0f
+        StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff(), holdMillis = hold)
+    }
     // Tells the system when the start is over: the log then says how long it took ("Fully drawn").
     ReportDrawnWhen { clock.revealed }
     LaunchedEffect(clock) {
