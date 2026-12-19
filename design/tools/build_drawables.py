@@ -1,9 +1,10 @@
 """Turn design/icons/*.svg (the launcher's interface icons and app icon) into Android
 VectorDrawables in :core:designsystem, and design/marea into the app's icon layers, TV banner and
-the start's first frame in :app.
+starting window in :app, and the start's name in :core:designsystem.
 
 Run from the repository root: python -I design/tools/build_drawables.py
 """
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -209,33 +210,80 @@ def app_icon(launcher_svg, marea_svg, js_text):
     }
 
 
-def start_frame(first_frame_svg):
-    """The start's first frame (first-frame.svg, 1920 x 1080) as the vector the window Android shows while the
-    launcher's process starts: 960 x 540 dp, a TV's whole screen, stretched to the window by start_window."""
-    root = ET.fromstring(first_frame_svg)
-    width, height = (float(v) for v in root.get("viewBox").split()[2:])
-    gradients = {}
-    for g in root.iter(f"{{{SVG_NS}}}linearGradient"):
-        stops = [(float(s.get("offset")), "#FF" + s.get("stop-color").lstrip("#").upper()) for s in g.iter(f"{{{SVG_NS}}}stop")]
-        gradients[g.get("id")] = tuple(float(g.get(k)) for k in ("x1", "y1", "x2", "y2")) + (stops,)
-    body = ""
-    for el in root:
-        tag = el.tag.split("}")[-1]
-        if tag == "rect":
-            body += f'    <path android:fillColor="#FF{el.get("fill").lstrip("#").upper()}" android:pathData="M0 0 H{_num(width)} V{_num(height)} H0 Z"/>\n'
-        elif tag == "path":
-            fill = el.get("fill")
-            if fill.startswith("url("):
-                body += _gradient_path(el.get("d"), gradients[fill[5:-1]], 4)
-            else:
-                body += f'    <path android:fillColor="#FF{fill.lstrip("#").upper()}" android:pathData={quoteattr(el.get("d"))}/>\n'
-    return _vector(width / 2, height / 2, body, viewport=(width, height), gradients=True)
+# The start's still: the launcher's name on black, bottom right, which Android shows while the process starts and the
+# start screen until the home is ready (marea/start-name.svg, exported with its text outlined from the States page of
+# design/lanternfish-launcher.figcraft). Its words are a drawable as large as they are: a vector drawn over the whole
+# screen would be cached at the screen's size. Its picture is 1920 x 1080 units, half as many dp: a TV's 960 x 540.
+SCREEN = (1920, 1080)
+WORDS = ("Name", "Launcher")
+_NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
 
 
-def main_app(root, res_dir):
-    """Writes the app icon's layers, the banner and the start frame into [res_dir]'s drawable folder."""
+def _translation(transform):
+    match = re.fullmatch(r"matrix\(1 0 0 1 (-?[\d.]+) (-?[\d.]+)\)", transform or "matrix(1 0 0 1 0 0)")
+    if not match:
+        raise ValueError(f"a word may only be moved, not {transform!r}")
+    return float(match.group(1)), float(match.group(2))
+
+
+def start_name(name_svg):
+    """The name's words as one vector as large as they are, and where they sit on the picture: (left, top, right,
+    bottom), rounded out to whole units."""
+    root = ET.fromstring(name_svg)
+    words = []
+    for group in root.iter(f"{{{SVG_NS}}}g"):
+        if group.get("id") not in WORDS:
+            continue
+        (path,) = group.findall(f"{{{SVG_NS}}}path")
+        data = path.get("d")
+        # Outlined text: straight lines and quadratic curves in absolute points, so every number is a point's x or y.
+        if set(re.findall(r"[A-Za-z]", data)) - set("MLQZ"):
+            raise ValueError(f"{group.get('id')}: only absolute M, L, Q and Z are read")
+        x, y = _translation(path.get("transform"))
+        values = [float(v) for v in _NUMBER.findall(data)]
+        words.append((path.get("fill"), data, x, y, min(values[0::2]) + x, min(values[1::2]) + y, max(values[0::2]) + x, max(values[1::2]) + y))
+    if len(words) != len(WORDS):
+        raise ValueError(f"expected the words {WORDS}, found {len(words)}")
+    left, top = math.floor(min(w[4] for w in words)), math.floor(min(w[5] for w in words))
+    right, bottom = math.ceil(max(w[6] for w in words)), math.ceil(max(w[7] for w in words))
+    body = "".join(
+        f'    <group android:translateX="{_num(round(x - left, 3))}" android:translateY="{_num(round(y - top, 3))}">\n'
+        f'        <path android:fillColor="#FF{fill.lstrip("#").upper()}" android:pathData={quoteattr(data)}/>\n'
+        "    </group>\n"
+        for fill, data, x, y, *_ in words
+    )
+    return _vector((right - left) / 2, (bottom - top) / 2, body, viewport=(right - left, bottom - top)), (left, top, right, bottom)
+
+
+def start_window(box):
+    """What Android 11 shows while the launcher's process starts: black, with the name where the start screen draws
+    it, so the two look like one."""
+    left, top, right, bottom = box
+    width, height = SCREEN
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<!-- What Android 11 shows while the launcher's process starts: black, with the name where the start screen\n"
+        "     draws it, so the two look like one. Written by design/tools/build_drawables.py. -->\n"
+        '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <item android:drawable="@android:color/black" />\n'
+        "    <item\n"
+        '        android:drawable="@drawable/start_name"\n'
+        f'        android:width="{_num((right - left) / 2)}dp"\n'
+        f'        android:height="{_num((bottom - top) / 2)}dp"\n'
+        '        android:gravity="bottom|right"\n'
+        f'        android:right="{_num((width - right) / 2)}dp"\n'
+        f'        android:bottom="{_num((height - bottom) / 2)}dp" />\n'
+        "</layer-list>\n"
+    )
+
+
+def main_app(root, res_dir, designsystem_res_dir):
+    """Writes the app icon's layers, the banner and the starting window into [res_dir]'s drawable folder, and the
+    name the starting window and the start screen share into [designsystem_res_dir]'s."""
     root, drawable_dir = Path(root), Path(res_dir) / "drawable"
+    shared_dir = Path(designsystem_res_dir) / "drawable"
     drawable_dir.mkdir(parents=True, exist_ok=True)
+    shared_dir.mkdir(parents=True, exist_ok=True)
     marea = root / "design/marea"
     try:
         layers = app_icon(
@@ -243,11 +291,13 @@ def main_app(root, res_dir):
             (marea / "marea.svg").read_text(encoding="utf-8"),
             (marea / "confluenza.js").read_text(encoding="utf-8"),
         )
-        layers["start_frame"] = start_frame((marea / "first-frame.svg").read_text(encoding="utf-8"))
+        name, box = start_name((marea / "start-name.svg").read_text(encoding="utf-8"))
+        layers["start_window"] = start_window(box)
     except ValueError as e:
         raise SystemExit(f"{marea}: {e}")
-    for name, xml in layers.items():
-        (drawable_dir / f"{name}.xml").write_text(xml, encoding="utf-8", newline="\n")
+    for file, xml in layers.items():
+        (drawable_dir / f"{file}.xml").write_text(xml, encoding="utf-8", newline="\n")
+    (shared_dir / "start_name.xml").write_text(name, encoding="utf-8", newline="\n")
 
 
 def main(svg_dir, res_dir):
@@ -266,4 +316,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 1:
         raise SystemExit("usage: python -I design/tools/build_drawables.py (from the repository root)")
     main(ROOT / "design/icons", ROOT / "core/designsystem/src/main/res")
-    main_app(ROOT, ROOT / "app/src/main/res")
+    main_app(ROOT, ROOT / "app/src/main/res", ROOT / "core/designsystem/src/main/res")
