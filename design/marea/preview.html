@@ -4,31 +4,40 @@
 </style><header><div><img width="42" height="42" src="marea.svg" alt="">Confluenza</div>
 <nav id="load" aria-label="Simulated load time"><button>100 ms</button><button>850 ms</button><button>3 s</button><button>Manual</button></nav><span id="state"></span></header>
 <main><article><canvas width="1920" height="1080" aria-label="Launcher preview" id="tv"></canvas>
-<section><span id="phase">Splash</span><input id="seek" aria-label="Position" type="range" min="0" max="4600" value="0" step="1" style="flex:1"><span id="counter"></span></section>
+<section><span id="phase">Name</span><input id="seek" aria-label="Position" type="range" min="0" max="4600" value="0" step="1" style="flex:1"><span id="counter"></span></section>
 <section id="controls"><div class="row"><button id="run">Play</button><button id="restart">Restart</button><button id="signal" hidden>Home ready</button></div><div class="row"><div id="speeds" class="switch"><button>0.5×</button><button>1×</button></div><button id="full" title="Full screen" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></section>
 <p id="details"></p></article></main>
 
 <script src="confluenza.js"></script>
 <script>
-const $=s=>document.querySelector(s), home=new Image(),tv=$('#tv'),loads=[100,850,3000,Infinity]
+const $=s=>document.querySelector(s), home=new Image(),name=new Image(),tv=$('#tv'),loads=[100,850,3000,Infinity]
 let index=0,ready=100,t=0,speed=1,raf,prev,playing=false,draw
-const intro=850,open=650
-const end=()=>Math.max(ready,intro)+open
+// The name on black until the home is ready and the app quiet (about 70 ms), then the whole motion at once.
+const intro=950,open=650,settle=70,fade=250
+const begin=()=>ready+settle
+const end=()=>begin()+intro+open
 const limit=()=>Number.isFinite(ready)?end()+720:Math.max(6000,t+500)
 const press=(s,i)=>document.querySelectorAll(s+' button').forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)))
 const sec=x=>(x/1000).toFixed(2).trim()+' s'
 function update(){
- const q=Math.min(1,t/intro), start=Math.max(ready,intro)
- const motion=.23+1.31*q+.46*q*q*(1-q)+Math.max(0,t-intro)/1000
- const opening=Math.max(0,t-start)/open*.85
- draw(motion,motion-opening)
+ const e=t-begin(), ctx=tv.getContext('2d')
+ if(e<0)ctx.drawImage(name,0,0,tv.width,tv.height)
+ else{
+  const q=Math.min(1,e/intro)
+  const motion=.05+1.49*q+.54*q*q*(1-q)+Math.max(0,e-intro)/1000
+  const opening=Math.max(0,e-intro)/open*.85
+  draw(motion,motion-opening)
+  // The name fades as the beams come in; drawn lighten, its black adds nothing.
+  const a=1-Math.min(1,e/fade)
+  if(a>0){ctx.save();ctx.globalCompositeOperation='lighten';ctx.globalAlpha=a;ctx.drawImage(name,0,0,tv.width,tv.height);ctx.restore()}
+ }
  $('#seek').max=limit();$('#seek').value=t
  $('#state').textContent=t<ready?'Loading Home':'Home ready'
- $('#phase').textContent=t<180?'Crossing':t<intro?'Formation':t<start?'Waiting':t<end()?'Reveal':'Home'
+ $('#phase').textContent=e<0?'Name':e<intro?'Formation':e<intro+open?'Reveal':'Home'
  $('#counter').textContent=sec(t)+(Number.isFinite(ready)?' / '+sec(end()):'')
  $('#run').textContent=playing?'Pause':t>=limit()?'Replay':'Play'
  $('#signal').hidden=Number.isFinite(ready)
- $('#details').textContent=Number.isFinite(ready)?'First launcher frame to Home in '+sec(end())+'. Formation 850 ms · Waiting '+Math.max(0,Math.round(ready-intro))+' ms · Reveal 650 ms.':'Press “Home ready” at any point to finish loading.'
+ $('#details').textContent=Number.isFinite(ready)?'First launcher frame to Home in '+sec(end())+'. Name '+sec(begin())+' (loading, then calm frames) · Formation 950 ms · Reveal 650 ms.':'Press “Home ready” at any point to finish loading.'
 }
 function tick(now){t=Math.min(limit(),t+(now-prev)*speed);prev=now;if(t>=limit())playing=false;update();if(playing)raf=requestAnimationFrame(tick)}
 function play(state){cancelAnimationFrame(raf);playing=state;if(state){if(t>=limit()){t=0;ready=loads[index]}prev=performance.now();raf=requestAnimationFrame(tick)}update()}
@@ -42,6 +51,7 @@ $('#seek').oninput=e=>{t=Number(e.target.value);play(false)}
 $('#full').onclick=()=>{tv.requestFullscreen?.();go(index)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play(!playing)}if(e.code==='Enter'&&document.fullscreenElement&&!Number.isFinite(ready))$('#signal').click()})
 press('#speeds',1)
-home.onload=()=>{draw=scene(tv.getContext("2d"),home);go(0,!matchMedia('(prefers-reduced-motion: reduce)').matches)}
+Promise.all([home,name].map(i=>new Promise(r=>{i.onload=r}))).then(()=>{draw=scene(tv.getContext("2d"),home);go(0,!matchMedia('(prefers-reduced-motion: reduce)').matches)})
 home.src='../../docs/images/stage-spotify.webp'
+name.src='start-name.svg'
 </script></html>
