@@ -64,6 +64,15 @@ internal object StartScreenTokens {
     const val BELLY_X = 43f
     const val BELLY_Y = 58f
 
+    /**
+     * Where the launcher's name sits on the still, its words' box on the picture: as `design/marea/start-name.svg` has
+     * it, and the starting window with it (`design/tools/test_build_drawables.py` checks both).
+     */
+    const val NAME_LEFT = 1342f
+    const val NAME_TOP = 872f
+    const val NAME_RIGHT = 1770f
+    const val NAME_BOTTOM = 983f
+
     /** The eye, in the fish's units. */
     const val EYE_X = 74f
     const val EYE_Y = 32f

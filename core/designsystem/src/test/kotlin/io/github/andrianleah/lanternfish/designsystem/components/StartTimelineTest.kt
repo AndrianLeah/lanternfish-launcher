@@ -2,26 +2,25 @@ package io.github.andrianleah.lanternfish.designsystem.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The start's timing: the formation, the wait while the home loads and the reveal, on one clock. */
+/** The start's motion: the name fading, the formation and the reveal, on one clock. */
 class StartTimelineTest {
     @Test
-    fun theFirstFrameIsAlreadyMoving() = assertEquals(StartTimeline.FIRST_MOTION, StartTimeline.motion(0f), 0f)
+    fun theMotionBeginsWithTheBeamsComingIn() = assertEquals(StartTimeline.FIRST_MOTION, StartTimeline.motion(0f), 0f)
 
     @Test
-    fun theFormationEndsWhenTheFishHasFormed() = assertEquals(StartTimeline.FORMED_MOTION, StartTimeline.motion(850f), 1e-5f)
+    fun theFormationEndsWhenTheFishHasFormed() = assertEquals(StartTimeline.FORMED_MOTION, StartTimeline.motion(950f), 1e-5f)
 
     @Test
     fun motionIsContinuousAcrossTheFormation() {
-        val before = StartTimeline.motion(849.9f)
-        val after = StartTimeline.motion(850.1f)
+        val before = StartTimeline.motion(949.9f)
+        val after = StartTimeline.motion(950.1f)
         assertEquals(before, after, 1e-3f)
         // From there on it runs at the speed of real time, and arrives at it at that speed.
-        val slopeBefore = (StartTimeline.motion(850f) - StartTimeline.motion(849f)) * 1000f
-        val slopeAfter = (StartTimeline.motion(851f) - StartTimeline.motion(850f)) * 1000f
+        val slopeBefore = (StartTimeline.motion(950f) - StartTimeline.motion(949f)) * 1000f
+        val slopeAfter = (StartTimeline.motion(951f) - StartTimeline.motion(950f)) * 1000f
         assertEquals(1f, slopeBefore, 0.01f)
         assertEquals(1f, slopeAfter, 0.001f)
     }
@@ -37,44 +36,26 @@ class StartTimelineTest {
     }
 
     @Test
-    fun readyEarlyWaitsForTheFormation() = assertEquals(850f, StartTimeline.revealStart(100f)!!, 0f)
-
-    @Test
-    fun readyAtTheFormationsEndRevealsThen() = assertEquals(850f, StartTimeline.revealStart(850f)!!, 0f)
-
-    @Test
-    fun readyLateRevealsAtOnce() = assertEquals(3000f, StartTimeline.revealStart(3000f)!!, 0f)
-
-    @Test
-    fun neverReadyNeverOpens() {
-        assertNull(StartTimeline.revealStart(null))
-        assertEquals(0f, StartTimeline.opening(60_000f, null), 0f)
-        assertFalse(StartTimeline.isOpen(60_000f, null))
+    fun theNameFadesAsTheBeamsComeIn() {
+        assertEquals(1f, StartTimeline.name(0f), 0f)
+        assertEquals(0.5f, StartTimeline.name(125f), 1e-5f)
+        assertEquals(0f, StartTimeline.name(250f), 0f)
+        assertEquals(0f, StartTimeline.name(5000f), 0f)
     }
 
     @Test
-    fun theOpeningRunsOverItsTime() {
-        val start = 1200f
-        assertEquals(0f, StartTimeline.opening(1000f, start), 0f)
-        assertEquals(0f, StartTimeline.opening(start, start), 0f)
-        assertEquals(StartTimeline.OPEN / 2f, StartTimeline.opening(start + 325f, start), 1e-5f)
-        assertEquals(StartTimeline.OPEN, StartTimeline.opening(start + 650f, start), 0f)
-        assertEquals(StartTimeline.OPEN, StartTimeline.opening(start + 5000f, start), 0f)
-        assertFalse(StartTimeline.isOpen(start + 649f, start))
-        assertTrue(StartTimeline.isOpen(start + 650f, start))
+    fun theHomeOpensOnceTheFishHasFormed() {
+        assertEquals(0f, StartTimeline.opening(949f), 0f)
+        assertFalse(StartTimeline.isRevealing(949f))
+        assertTrue(StartTimeline.isRevealing(950f))
+        assertEquals(StartTimeline.OPEN / 2f, StartTimeline.opening(950f + 325f), 1e-5f)
+        assertEquals(StartTimeline.OPEN, StartTimeline.opening(950f + 650f), 0f)
+        assertEquals(StartTimeline.OPEN, StartTimeline.opening(5000f), 0f)
     }
 
     @Test
-    fun theHomeBeingReadyNeverRestartsOrMovesTheFish() {
-        // Motion depends on the clock alone: an early, late or missing home changes only when the reveal starts.
-        for (ms in listOf(0f, 400f, 850f, 1600f)) assertEquals(StartTimeline.motion(ms), StartTimeline.motion(ms), 0f)
-        assertEquals(StartTimeline.revealStart(0f), StartTimeline.revealStart(849f))
-    }
-
-    @Test
-    fun theFastestStartTakes1500ms() {
-        val start = StartTimeline.revealStart(0f)!!
-        assertTrue(StartTimeline.isOpen(1500f, start))
-        assertFalse(StartTimeline.isOpen(1499f, start))
+    fun theMotionTakes1600ms() {
+        assertFalse(StartTimeline.isOpen(1599f))
+        assertTrue(StartTimeline.isOpen(1600f))
     }
 }

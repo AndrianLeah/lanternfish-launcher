@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Android 11 shows while the launcher's process starts: the start's first frame, the two beams on black, over
-     the whole window. The start screen's own first frame is the same picture, so the two look like one. -->
+<!-- What Android 11 shows while the launcher's process starts: black, with the name where the start screen
+     draws it, so the two look like one. Written by design/tools/build_drawables.py. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/black" />
     <item
-        android:drawable="@drawable/start_frame"
-        android:gravity="fill" />
+        android:drawable="@drawable/start_name"
+        android:width="214dp"
+        android:height="55.5dp"
+        android:gravity="bottom|right"
+        android:right="75dp"
+        android:bottom="48.5dp" />
 </layer-list>

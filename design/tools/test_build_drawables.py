@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from build_drawables import (
-    EYE, NIGHT, app_icon, main, main_app, marea_curves, ribbon_path, start_frame, svg_to_vector,
+    EYE, NIGHT, app_icon, main, main_app, marea_curves, ribbon_path, start_name, start_window, svg_to_vector,
 )
 
 NS = 'xmlns="http://www.w3.org/2000/svg"'
@@ -107,23 +107,43 @@ class AppIconTest(unittest.TestCase):
         self.assertIn('android:fillColor="#FF000000"', banner)
         self.assertIn("<clip-path", banner)
 
-    def test_theStartFrameIsTheFirstFrameOnBlack(self):
-        frame = start_frame((ROOT / "design/marea/first-frame.svg").read_text("utf-8"))
-        self.assertIn('android:viewportWidth="1920"', frame)
-        self.assertIn('android:width="960dp"', frame)
-        self.assertEqual(2, frame.count("<gradient"))
-        for colour in ("#FFFFDF8A", "#FFFF6229", "#FFFF5E7D", "#FFAB135D", "#FF000000"):
-            self.assertIn(colour, frame)
+    def test_theNameIsItsTwoWordsAsLargeAsTheyAre(self):
+        name, box = start_name((ROOT / "design/marea/start-name.svg").read_text("utf-8"))
+        left, top, right, bottom = box
+        self.assertEqual(2, name.count("<path"))
+        self.assertIn("#FFF6EEEB", name)
+        self.assertIn("#FFFFD18B", name)
+        self.assertNotIn("#FF000000", name)  # the words alone: the black is the window's
+        self.assertIn(f'android:viewportWidth="{right - left}"', name)
+        # Bottom right, inside the picture.
+        self.assertTrue(1300 < left < right <= 1920 - 100 and 800 < top < bottom <= 1080 - 60, box)
+
+    def test_theStartingWindowPlacesTheNameAsThePictureDoes(self):
+        window = start_window((1342, 872, 1770, 983))
+        self.assertIn('android:drawable="@drawable/start_name"', window)
+        self.assertIn('android:width="214dp"', window)
+        self.assertIn('android:right="75dp"', window)
+        self.assertIn('android:bottom="48.5dp"', window)
+
+    def test_onlyOutlinedWordsAreRead(self):
+        svg_text = f'<svg {NS} viewBox="0 0 1920 1080"><g id="Name"><path d="M0 0C1 1 2 2 3 3Z" fill="#FFFFFF"/></g></svg>'
+        with self.assertRaises(ValueError):
+            start_name(svg_text)
 
     def test_matchesTheCheckedInAppIcon(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = Path(tmp) / "app"
-            main_app(ROOT, app)
+            shared = Path(tmp) / "designsystem"
+            main_app(ROOT, app, shared)
             checked_in = ROOT / "app/src/main/res/drawable"
             outs = sorted(p.name for p in (app / "drawable").glob("*.xml"))
-            self.assertEqual(["banner.xml", "ic_launcher_foreground.xml", "ic_launcher_monochrome.xml", "start_frame.xml"], outs)
+            self.assertEqual(["banner.xml", "ic_launcher_foreground.xml", "ic_launcher_monochrome.xml", "start_window.xml"], outs)
             for name in outs:
                 self.assertEqual((checked_in / name).read_text("utf-8"), (app / "drawable" / name).read_text("utf-8"), name)
+            self.assertEqual(
+                (ROOT / "core/designsystem/src/main/res/drawable/start_name.xml").read_text("utf-8"),
+                (shared / "drawable/start_name.xml").read_text("utf-8"),
+            )
 
     def test_theOldStartLogoIsGone(self):
         self.assertFalse((ROOT / "core/designsystem/src/main/res/drawable/ic_start.xml").exists())
@@ -149,6 +169,12 @@ class StartTokensTest(unittest.TestCase):
     def js_chains(js, name):
         block = re.search(rf"const {name}=\[(.*?)\]\.map", js, re.S).group(1)
         return marea_curves(f"const large=[{block}].map")
+
+    def test_theStartScreenPlacesTheNameAsTheStartingWindowDoes(self):
+        text = self.TOKENS.read_text("utf-8")
+        _, box = start_name((ROOT / "design/marea/start-name.svg").read_text("utf-8"))
+        kotlin = tuple(float(re.search(rf"const val NAME_{side} = (-?[\d.]+)f", text).group(1)) for side in ("LEFT", "TOP", "RIGHT", "BOTTOM"))
+        self.assertEqual(tuple(float(v) for v in box), kotlin)
 
     def test_startTokensMatchTheReference(self):
         text = self.TOKENS.read_text("utf-8")

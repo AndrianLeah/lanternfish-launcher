@@ -1,8 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import android.os.Build
 import androidx.activity.compose.ReportDrawnWhen
-import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -28,7 +26,6 @@ import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.minuteTicker
 import io.github.andrianleah.lanternfish.designsystem.components.StartScreen
-import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
 import kotlinx.coroutines.flow.Flow
 import java.time.ZonedDateTime
 import kotlin.coroutines.CoroutineContext
@@ -48,9 +45,9 @@ internal class HomeEntry @Inject constructor(
 }
 
 /**
- * The home over [vm], under the start screen until it is drawn and revealed: Confluenza's beams form the fish, which
- * swims until the home has drawn its first frame and opens it. On the way back from another screen the cards are
- * there from the first frame, and so is the home.
+ * The home over [vm], under the start screen until it is drawn and revealed: the launcher's name on black stands while
+ * the app loads; once the home has been drawn under it and the app is quiet, Confluenza's beams form the fish, which
+ * opens it. On the way back from another screen the cards are there from the first frame, and so is the home.
  */
 @Composable
 internal fun HomeRoute(
@@ -61,25 +58,14 @@ internal fun HomeRoute(
 ) {
     val ready by vm.ready.collectAsStateWithLifecycle()
     val effects = rememberCoroutineScope()
-    val clock = remember {
-        val hold = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) StartTimeline.STARTING_WINDOW_MILLIS else 0f
-        StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff(), holdMillis = hold)
-    }
+    val clock = remember { StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff()) }
     // Tells the system when the start is over: the log then says how long it took ("Fully drawn").
     ReportDrawnWhen { clock.revealed }
-    LaunchedEffect(clock) {
-        clock.still = coroutineContext.motionIsOff()
-        // Until the home is drawn the fish swims on, for as long as that takes.
-        val frame: (Long) -> Unit = clock::onFrame
-        while (clock.waiting) withInfiniteAnimationFrameNanos(frame)
-    }
+    LaunchedEffect(clock) { clock.still = coroutineContext.motionIsOff() }
     LaunchedEffect(ready) {
-        if (!ready || clock.revealed) return@LaunchedEffect
-        // The home's first frame is the heaviest: the reveal waits until it has been drawn, or it would jump.
-        var drawnAt = 0L
-        repeat(2) { drawnAt = withFrameNanos { it } }
-        clock.onHomeDrawn(drawnAt)
-        // From then on the start has an end: the reveal, then the home's entrance.
+        if (!ready || !clock.running) return@LaunchedEffect
+        // Nothing moves while the app loads. From the home's first frame the clock waits for the app to be quiet, then
+        // runs the motion, the reveal and the home's entrance.
         val frame: (Long) -> Unit = clock::onFrame
         while (clock.running) withFrameNanos(frame)
     }

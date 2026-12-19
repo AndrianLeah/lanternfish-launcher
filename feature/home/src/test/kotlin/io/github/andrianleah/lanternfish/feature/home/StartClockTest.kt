@@ -6,115 +6,120 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The start's clock on its own: what shows, when, as the home is drawn early, late or never. */
+/** The start's clock on its own: the still while the app is busy, then the motion, the reveal and the entrance. */
 class StartClockTest {
     private val start = 5_000_000_000L
 
-    private fun StartClock.at(millis: Int) = onFrame(start + millis * 1_000_000L)
+    private fun StartClock.at(millis: Float) = onFrame(start + (millis * 1_000_000L).toLong())
 
-    private fun StartClock.drawnAt(millis: Int) = onHomeDrawn(start + millis * 1_000_000L)
-
-    @Test
-    fun theFirstFrameHasTheBeamsComingIn() {
-        val clock = StartClock(loaded = false, still = false)
-        assertEquals(StartTimeline.FIRST_MOTION, clock.motion, 0f)
-        clock.at(0)
-        assertEquals(StartTimeline.FIRST_MOTION, clock.motion, 0f)
-        assertTrue(clock.showsStart && clock.waiting && clock.entering && !clock.revealed)
+    /** The home's first frame at 0, then calm frames 16 ms apart: the motion begins on the fifth, at 64 ms. */
+    private fun StartClock.quietFromTheFirstFrame(): Float {
+        for (i in 0..StartClock.CALM_FRAMES) at(i * FRAME)
+        return StartClock.CALM_FRAMES * FRAME
     }
 
     @Test
-    fun aHomeDrawnEarlyWaitsForTheFish() {
+    fun untilTheHomeIsReadyTheNameStandsStill() {
         val clock = StartClock(loaded = false, still = false)
-        clock.at(0)
-        clock.drawnAt(300)
-        assertFalse(clock.waiting)
-        clock.at(849)
+        assertFalse(clock.begun)
+        assertEquals(1f, clock.name, 0f)
         assertEquals(0f, clock.opening, 0f)
+        assertTrue(clock.showsStart && clock.running && clock.entering && !clock.revealed)
+    }
+
+    @Test
+    fun theMotionBeginsOnceFramesAreCalm() {
+        val clock = StartClock(loaded = false, still = false)
+        clock.at(0f)
+        repeat(StartClock.CALM_FRAMES - 1) { clock.at((it + 1) * FRAME) }
+        assertFalse(clock.begun)
+        clock.at(StartClock.CALM_FRAMES * FRAME)
+        assertTrue(clock.begun)
+        assertEquals(StartTimeline.FIRST_MOTION, clock.motion, 0f)
+        assertEquals(1f, clock.name, 0f)
+    }
+
+    @Test
+    fun aSlowFrameStartsTheCountAgain() {
+        val clock = StartClock(loaded = false, still = false)
+        clock.at(0f)
+        clock.at(16f)
+        clock.at(32f)
+        clock.at(32f + 120f) // the first frame of the full-resolution layer, say
+        for (i in 1 until StartClock.CALM_FRAMES) clock.at(152f + i * FRAME)
+        assertFalse(clock.begun)
+        clock.at(152f + StartClock.CALM_FRAMES * FRAME)
+        assertTrue(clock.begun)
+    }
+
+    @Test
+    fun anAppThatStaysBusyStartsAfterASecond() {
+        val clock = StartClock(loaded = false, still = false)
+        var t = 0f
+        while (t < StartClock.CALM_LIMIT_MILLIS - 40f) {
+            clock.at(t)
+            t += 40f
+        }
+        assertFalse(clock.begun)
+        clock.at(StartClock.CALM_LIMIT_MILLIS)
+        assertTrue(clock.begun)
+    }
+
+    @Test
+    fun theNameFadesTheFishFormsAndTheHomeOpens() {
+        val clock = StartClock(loaded = false, still = false)
+        val begun = clock.quietFromTheFirstFrame()
+        var t = begun
+        fun advanceTo(ms: Float) {
+            while (t < begun + ms) {
+                t += FRAME
+                clock.at(t)
+            }
+        }
+        advanceTo(StartTimeline.NAME_FADE_MILLIS)
+        assertEquals(0f, clock.name, 0f)
         assertFalse(clock.revealed)
-        clock.at(850)
+        assertEquals(0f, clock.opening, 0f)
+        advanceTo(StartTimeline.FORMATION_MILLIS)
         assertTrue(clock.revealed)
-        clock.at(850 + 325)
-        assertEquals(StartTimeline.OPEN / 2, clock.opening, 1e-4f)
         assertTrue(clock.showsStart)
-        clock.at(850 + 650)
+        advanceTo(StartTimeline.FORMATION_MILLIS + StartTimeline.REVEAL_MILLIS)
         assertFalse(clock.showsStart)
         // The entrance began 0.24 s into the reveal, and runs on after it.
-        assertEquals(0.65f - HomeScreenTokens.ENTRANCE_AFTER, clock.entranceSeconds, 1e-4f)
         assertTrue(clock.entering && clock.running)
-        clock.at(850 + 240 + 1400 + 1)
+        advanceTo(StartTimeline.FORMATION_MILLIS + 240f + 1400f + FRAME)
         assertFalse(clock.entering || clock.running)
     }
 
     @Test
-    fun theFirstFrameHoldsWhileTheStartingWindowFades() {
-        val clock = StartClock(loaded = false, still = false, holdMillis = 200f)
-        clock.at(0)
-        clock.at(199)
-        assertEquals(StartTimeline.FIRST_MOTION, clock.motion, 0f)
-        clock.at(200 + 850)
-        assertEquals(StartTimeline.FORMED_MOTION, clock.motion, 1e-5f)
-        // A home drawn during the hold still waits for the whole formation.
-        clock.drawnAt(200 + 900)
-        assertTrue(clock.revealed)
-        val held = StartClock(loaded = false, still = false, holdMillis = 200f)
-        held.at(0)
-        held.drawnAt(100)
-        held.at(200 + 849)
-        assertFalse(held.revealed)
-        held.at(200 + 850)
-        assertTrue(held.revealed)
-    }
-
-    @Test
-    fun aHomeDrawnLateIsRevealedWhenItIsDrawn() {
+    fun aLateFrameSlowsTheMotionDownAndNeverJumps() {
         val clock = StartClock(loaded = false, still = false)
-        clock.at(0)
-        clock.at(2999)
+        val begun = clock.quietFromTheFirstFrame()
+        clock.at(begun + 16f)
         val before = clock.motion
-        clock.drawnAt(3000)
-        assertTrue(clock.revealed)
+        clock.at(begun + 16f + 200f)
+        // 200 ms late, the picture moves on by 50 ms of motion only.
+        assertEquals(StartTimeline.motion(16f + StartClock.STEP_LIMIT_MILLIS), clock.motion, 1e-5f)
         assertTrue(clock.motion > before)
-        assertEquals(0f, clock.opening, 0f)
-        clock.at(3650)
-        assertFalse(clock.showsStart)
     }
 
     @Test
-    fun aHomeNeverDrawnKeepsTheFishSwimming() {
-        val clock = StartClock(loaded = false, still = false)
-        clock.at(0)
-        clock.at(60_000)
-        assertTrue(clock.showsStart && clock.waiting && !clock.revealed)
-        assertEquals(StartTimeline.FORMED_MOTION + 59.15f, clock.motion, 1e-3f)
-        assertEquals(0f, clock.opening, 0f)
-    }
-
-    @Test
-    fun theHomeDrawnTwiceCountsOnce() {
-        val clock = StartClock(loaded = false, still = false)
-        clock.at(0)
-        clock.drawnAt(400)
-        clock.drawnAt(1200)
-        clock.at(850)
-        assertTrue(clock.revealed)
-    }
-
-    @Test
-    fun withMotionOffTheFishIsSettledAndTheHomeShowsWhenDrawn() {
+    fun withMotionOffTheNameLeavesOnceTheAppIsQuiet() {
         val clock = StartClock(loaded = false, still = true)
-        assertEquals(StartTimeline.SETTLED_MOTION, clock.motion, 0f)
-        assertTrue(clock.showsStart && !clock.waiting && !clock.running && !clock.entering)
-        clock.drawnAt(40)
-        assertFalse(clock.showsStart)
+        assertTrue(clock.showsStart && clock.running && !clock.entering && !clock.begun)
+        clock.quietFromTheFirstFrame()
+        assertFalse(clock.showsStart || clock.begun || clock.entering || clock.running)
         assertTrue(clock.revealed)
-        assertFalse(clock.entering || clock.running)
     }
 
     @Test
     fun onTheWayBackThereIsNoStart() {
         val clock = StartClock(loaded = true, still = false)
-        assertFalse(clock.showsStart || clock.waiting || clock.entering || clock.running)
+        assertFalse(clock.showsStart || clock.entering || clock.running)
         assertTrue(clock.revealed)
+    }
+
+    private companion object {
+        const val FRAME = 16f
     }
 }
