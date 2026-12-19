@@ -1,7 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import android.content.Context
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.FullyDrawnReporter
 import androidx.activity.FullyDrawnReporterOwner
@@ -30,7 +29,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.designsystem.components.START_SCREEN_TAG
-import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.BrandColors
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
@@ -159,8 +157,8 @@ class HomeEntryTest {
 
     private fun focused(tag: String) = rule.onNodeWithTag(tag).assertIsFocused()
 
-    /** How long the first frame holds before the beams move, on this test's Android. */
-    private val hold = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) StartTimeline.STARTING_WINDOW_MILLIS.toLong() else 0L
+    /** From the apps being read to the motion's start: the home's first frame, then calm ones. */
+    private val quiet = (StartClock.CALM_FRAMES + 2) * 16L
 
     private fun at(hour: Int, minute: Int) =
         ZonedDateTime.of(2026, 12, 14, hour, minute, 0, 0, ZoneId.of("UTC"))
@@ -207,17 +205,20 @@ class HomeEntryTest {
         focused(HomeTags.card(A))
     }
 
-    /** Apps read at once: the beams still form the fish before the home opens, which takes 650 ms. */
+    /** Once the apps are read and the app is quiet, the beams form the fish and it opens the home: 1.6 s in all. */
     @Test
-    fun readyEarlyTheStartStillFormsFor850ms() {
+    fun onceReadyTheMotionPlaysWhole() {
         val apps = installedApps.apps.value
         installedApps.apps.value = emptyList()
         show(listOf(A, B))
         rule.mainClock.autoAdvance = false
+        rule.mainClock.advanceTimeBy(3000)
+        // However long the apps take, nothing moves until they are read.
+        rule.onNodeWithTag(START_SCREEN_TAG).assertIsDisplayed()
         installedApps.apps.value = apps
-        rule.mainClock.advanceTimeBy(hold + 1200)
+        rule.mainClock.advanceTimeBy(quiet + 1500)
         rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
-        rule.mainClock.advanceTimeBy(500)
+        rule.mainClock.advanceTimeBy(200)
         rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
     }
 
@@ -251,9 +252,9 @@ class HomeEntryTest {
         rule.onNodeWithTag(HomeTags.ALL_APPS).assertExists()
     }
 
-    /** With the device's animations off the fish stands still, and the home shows as soon as it is drawn. */
+    /** With the device's animations off the name stays until the home is drawn and the app quiet, then the home shows. */
     @Test
-    fun withMotionOffTheHomeShowsAsSoonAsItIsDrawn() {
+    fun withMotionOffTheHomeShowsOnceTheAppIsQuiet() {
         animations.scaleFactor = 0f
         val apps = installedApps.apps.value
         installedApps.apps.value = emptyList()
@@ -261,7 +262,7 @@ class HomeEntryTest {
         rule.onNodeWithTag(START_SCREEN_TAG).assertIsDisplayed()
         rule.mainClock.autoAdvance = false
         installedApps.apps.value = apps
-        repeat(4) { rule.mainClock.advanceTimeByFrame() }
+        rule.mainClock.advanceTimeBy(quiet)
         rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
         focused(HomeTags.card(A))
     }
@@ -274,9 +275,9 @@ class HomeEntryTest {
         show(listOf(A, B))
         rule.mainClock.autoAdvance = false
         installedApps.apps.value = apps
-        rule.mainClock.advanceTimeBy(hold + 400)
+        rule.mainClock.advanceTimeBy(quiet + 850)
         assertFalse(fullyDrawn)
-        rule.mainClock.advanceTimeBy(600)
+        rule.mainClock.advanceTimeBy(200)
         assertTrue(fullyDrawn)
         rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
     }

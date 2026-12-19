@@ -27,7 +27,7 @@ class ConfluenzaTest {
     @Test
     fun theHoleCoversTheCornersOnTheLastFrame() {
         for ((width, height) in listOf(1920 to 1080, 3840 to 2160, 1280 to 800)) {
-            // Wherever the fish has swum to: the reveal can start at any point of its swim.
+            // Wherever the fish has swum to, the hole reaches every corner.
             for (motion in listOf(1.6f, 2.2f, 3.1f, 4.4f, 5.7f, 9.9f)) {
                 val renderer = ConfluenzaRenderer(android.graphics.Color.BLACK)
                 val canvas = Canvas(Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888))
@@ -72,9 +72,9 @@ class ConfluenzaTest {
     }
 
     @Test
-    fun theFirstFrameHasTheBeamsComingIn() {
-        val (_, bitmap) = drawn(1920, 1080, StartTimeline.FIRST_MOTION, 0f)
-        // The coral beam enters at the top left, the amber at the bottom left (first-frame.svg); the right is still dark.
+    fun earlyInTheFormationTheBeamsComeIn() {
+        val (_, bitmap) = drawn(1920, 1080, EARLY_MOTION, 0f)
+        // The coral beam enters at the top left, the amber at the bottom left; the right is still dark.
         assertTrue(red(bitmap.getPixel(40, 130)) > 120)
         assertTrue(red(bitmap.getPixel(40, 940)) > 200)
         assertTrue(bitmap.getPixel(1800, 540) == android.graphics.Color.BLACK)
@@ -82,7 +82,7 @@ class ConfluenzaTest {
 
     @Test
     fun theSettledFishHasItsEyeAndItsLight() {
-        val (_, bitmap) = drawn(1920, 1080, StartTimeline.SETTLED_MOTION, 0f)
+        val (_, bitmap) = drawn(1920, 1080, SETTLED_MOTION, 0f)
         // swim.svg: the eye at (1339, 381), dark; the head around it, bright amber.
         val eye = bitmap.getPixel(1339, 381)
         assertTrue(red(eye) < 40 && green(eye) < 40)
@@ -116,4 +116,12 @@ class ConfluenzaTest {
     private fun red(pixel: Int) = android.graphics.Color.red(pixel)
 
     private fun green(pixel: Int) = android.graphics.Color.green(pixel)
+
+    private companion object {
+        /** A quarter of a second into the beams' crossing, both on screen. */
+        const val EARLY_MOTION = 0.23f
+
+        /** The fish settled in its swim, as swim.svg draws it. */
+        const val SETTLED_MOTION = 2.2f
+    }
 }
