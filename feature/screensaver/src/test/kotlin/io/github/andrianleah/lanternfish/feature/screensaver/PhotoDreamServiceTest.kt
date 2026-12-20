@@ -10,7 +10,9 @@ import io.github.andrianleah.lanternfish.core.testing.stillAnimations
 import android.app.Activity
 import android.os.Looper
 import android.service.dreams.DreamService
+import androidx.compose.runtime.Recomposer
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.findViewTreeCompositionContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -107,14 +109,25 @@ class PhotoDreamServiceTest {
         }
     }
 
-    /** Ends the dream as the system does, and its window with it, so that no slideshow work outlives the test. */
+    /**
+     * Ends the dream as the system does, and its window with it, then lets the work it started on other threads come
+     * back and end. A photo's colour is worked out on another thread, and ends on this one even once the dream is gone.
+     * Robolectric empties this thread's queue between tests: a call to Compose still in it would be lost, and Compose,
+     * waiting for it, would run nothing more in the tests after.
+     */
     @After fun stopDream() {
+        val compose = dream?.window?.findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)
+            ?.findViewTreeCompositionContext() as? Recomposer
         dream?.run {
             onDreamingStopped()
             onDetachedFromWindow()
         }
         host?.pause()?.stop()?.destroy()
         shadowOf(Looper.getMainLooper()).idle()
+        if (compose != null) {
+            until { compose.currentState.value == Recomposer.State.ShutDown }
+            assertEquals("The dream's work outlived it", Recomposer.State.ShutDown, compose.currentState.value)
+        }
     }
 
     @Test
