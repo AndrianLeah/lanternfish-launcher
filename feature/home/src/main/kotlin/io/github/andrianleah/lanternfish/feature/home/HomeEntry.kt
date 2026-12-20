@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -14,6 +15,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import io.github.andrianleah.lanternfish.core.navigation.FeatureEntry
 import io.github.andrianleah.lanternfish.core.navigation.FocusedApp
 import io.github.andrianleah.lanternfish.core.navigation.FocusedAppState
@@ -47,7 +55,12 @@ internal class HomeEntry @Inject constructor(
 /**
  * The home over [vm], under the start screen until it is drawn and revealed: the launcher's name on black stands while
  * the app loads; once the home has been drawn under it and the app is quiet, Confluenza's beams form the fish, which
- * opens it. On the way back from another screen the cards are there from the first frame, and so is the home.
+ * opens it, on the first start of a boot ([HomeViewModel.startMotion]); on any other the name fades over the home. On
+ * the way back from another screen the cards are there from the first frame, and so is the home.
+ *
+ * While the start shows, every key is its own: it ends the start sooner ([StartClock.skip]) and does nothing else. A key
+ * pressed then stays the start's until it is released, so its repeats and its release, which TV clicks act on, never
+ * reach the home.
  */
 @Composable
 internal fun HomeRoute(
@@ -58,7 +71,9 @@ internal fun HomeRoute(
 ) {
     val ready by vm.ready.collectAsStateWithLifecycle()
     val effects = rememberCoroutineScope()
-    val clock = remember { StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff()) }
+    val clock = remember {
+        StartClock(loaded = ready, still = effects.coroutineContext.motionIsOff(), playsMotion = vm.startMotion)
+    }
     // Tells the system when the start is over: the log then says how long it took ("Fully drawn").
     ReportDrawnWhen { clock.revealed }
     LaunchedEffect(clock) { clock.still = coroutineContext.motionIsOff() }
@@ -72,9 +87,35 @@ internal fun HomeRoute(
     val starting by remember { derivedStateOf { clock.showsStart } }
     val entering by remember { derivedStateOf { clock.entering } }
     val entrance = remember { Entrance { clock.entranceSeconds } }
-    Box(Modifier.fillMaxSize()) {
+    val startFocus = remember { FocusRequester() }
+    val held = remember { HashSet<Key>() }
+    Box(
+        Modifier.fillMaxSize().onPreviewKeyEvent { event ->
+            when {
+                starting -> {
+                    when (event.type) {
+                        KeyEventType.KeyDown -> {
+                            held += event.key
+                            clock.skip()
+                        }
+                        KeyEventType.KeyUp -> held -= event.key
+                    }
+                    true
+                }
+                event.key in held -> {
+                    if (event.type == KeyEventType.KeyUp) held -= event.key
+                    true
+                }
+                else -> false
+            }
+        },
+    ) {
         if (ready) ReadyHome(vm, navigator, focusedApp, minutes, entrance.takeIf { entering })
-        if (starting) StartScreen(clock)
+        if (starting) {
+            // Until the home is drawn nothing else holds the focus, and a key needs a focused place to arrive at.
+            StartScreen(clock, Modifier.focusRequester(startFocus).focusable(enabled = !ready))
+            if (!ready) LaunchedEffect(Unit) { startFocus.requestFocus() }
+        }
     }
 }
 

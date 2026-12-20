@@ -53,7 +53,8 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
                     if (frame.begun) {
                         fish.draw(canvas, size.width, size.height, renderer, frame.motion, frame.opening)
                     } else {
-                        canvas.drawColor(background)
+                        // The still, fading out by the colour's own alpha: no layer, so the home under it costs nothing more.
+                        canvas.drawColor(withAlpha(background, frame.cover))
                     }
                     name.draw(canvas, size.width, size.height, frame.name)
                 }
@@ -63,15 +64,26 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
 
 /**
  * What the start shows on a frame, as [StartTimeline] has it: whether the motion has [begun] (until then the still),
- * [motion], the picture's time in seconds, [opening], how far the home is open, and [name], how much of the name
- * shows. Plain values, read on every frame without boxing.
+ * [motion], the picture's time in seconds, [opening], how far the home is open, [name], how much of the name shows,
+ * and [cover], how much of the still's black does: all of it, but as a start without the motion fades out. Plain
+ * values, read on every frame without boxing.
  */
 interface StartFrame {
     val begun: Boolean
     val motion: Float
     val opening: Float
     val name: Float
+    val cover: Float get() = 1f
 }
+
+/** [argb] with its alpha times [alpha] (1 to 0). */
+private fun withAlpha(argb: Int, alpha: Float): Int {
+    val a = ((argb ushr ALPHA_SHIFT) * alpha.coerceIn(0f, 1f)).roundToInt()
+    return (argb and RGB) or (a shl ALPHA_SHIFT)
+}
+
+private const val ALPHA_SHIFT = 24
+private const val RGB = 0x00FFFFFF
 
 /**
  * The launcher's name, bottom right on the picture: the drawable the starting window shows too (`start_name`, made

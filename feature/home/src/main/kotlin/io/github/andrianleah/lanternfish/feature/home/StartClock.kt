@@ -23,9 +23,14 @@ import io.github.andrianleah.lanternfish.designsystem.components.StartTimeline
  * [loaded]: the home is there from the first frame, on the way back from another screen, and there is no start.
  * [still]: the device's animations are off: the name stays until the app is quiet, then leaves at once, with no motion
  * or entrance.
+ * [playsMotion]: false on a boot the motion has played on: once the app is quiet the still fades out over
+ * [StartTimeline.NAME_FADE_MILLIS], with the home already there under it, and nothing else moves.
+ *
+ * A key ends the start sooner ([skip]): pressed during the still, the start leaves by the fade as soon as the home is
+ * ready; pressed once it has begun, the start screen goes at once and the home shows without its entrance.
  */
 @Stable
-internal class StartClock(private val loaded: Boolean, still: Boolean) : StartFrame {
+internal class StartClock(private val loaded: Boolean, still: Boolean, playsMotion: Boolean = true) : StartFrame {
     /** The last frame's time, once there has been one. */
     private var last = NO_FRAME
     private var calmFrames = 0
@@ -33,11 +38,24 @@ internal class StartClock(private val loaded: Boolean, still: Boolean) : StartFr
     private var started by mutableStateOf(false)
     private var elapsed by mutableFloatStateOf(0f)
 
+    /** Whether the still fades out instead of the motion: on a boot the motion has played on, or after a key in the still. */
+    private var quiet by mutableStateOf(!playsMotion)
+
+    /** A key came before the start began: it begins on the home's first frame, without waiting for calm ones. */
+    private var hurried = false
+
+    /** A key came once the start had begun: the start screen is gone, and the home is there without its entrance. */
+    private var skipped by mutableStateOf(false)
+
     var still by mutableStateOf(still)
 
     /** Whether the motion has begun: until then the start screen shows the still. */
     override val begun: Boolean
-        get() = started && !still
+        get() = started && !still && !quiet
+
+    /** Whether the still is fading out, the start without the motion. */
+    private val fading: Boolean
+        get() = started && quiet && !still
 
     /** The picture's motion time, in seconds. */
     override val motion: Float
@@ -49,14 +67,19 @@ internal class StartClock(private val loaded: Boolean, still: Boolean) : StartFr
 
     /** How much of the name shows. */
     override val name: Float
-        get() = if (begun) StartTimeline.name(elapsed) else 1f
+        get() = if (begun || fading) StartTimeline.name(elapsed) else 1f
+
+    /** How much of the still's black shows: it fades with the name in a start without the motion. */
+    override val cover: Float
+        get() = if (fading) StartTimeline.name(elapsed) else 1f
 
     /** Whether the start screen has anything left to show. */
     val showsStart: Boolean
         get() = when {
             loaded -> false
             !started -> true
-            still -> false
+            still || skipped -> false
+            quiet -> elapsed < StartTimeline.NAME_FADE_MILLIS
             else -> !StartTimeline.isOpen(elapsed)
         }
 
@@ -65,7 +88,7 @@ internal class StartClock(private val loaded: Boolean, still: Boolean) : StartFr
         get() = when {
             loaded -> true
             !started -> false
-            still -> true
+            still || quiet || skipped -> true
             else -> StartTimeline.isRevealing(elapsed)
         }
 
@@ -78,11 +101,22 @@ internal class StartClock(private val loaded: Boolean, still: Boolean) : StartFr
      * frame all the same.
      */
     val entering: Boolean
-        get() = !loaded && !still && entranceSeconds < Entrance.SECONDS
+        get() = !loaded && !still && !quiet && !skipped && entranceSeconds < Entrance.SECONDS
 
     /** Whether the clock still needs frames: it is waiting for the app to be quiet, or something moves with it. */
     val running: Boolean
         get() = !loaded && (!started || showsStart && !still || entering)
+
+    /** A key while the start shows: it ends sooner, as the class says. Nothing changes with animations off. */
+    fun skip() {
+        if (loaded || still || skipped) return
+        if (started) {
+            skipped = true
+        } else {
+            quiet = true
+            hurried = true
+        }
+    }
 
     /** A frame at [frameNanos], from the home's first one on. */
     fun onFrame(frameNanos: Long) {
@@ -96,7 +130,7 @@ internal class StartClock(private val loaded: Boolean, still: Boolean) : StartFr
         }
         waited += step
         calmFrames = if (!first && step <= CALM_FRAME_MILLIS) calmFrames + 1 else 0
-        if (calmFrames >= CALM_FRAMES || waited >= CALM_LIMIT_MILLIS) started = true
+        if (hurried || calmFrames >= CALM_FRAMES || waited >= CALM_LIMIT_MILLIS) started = true
     }
 
     internal companion object {

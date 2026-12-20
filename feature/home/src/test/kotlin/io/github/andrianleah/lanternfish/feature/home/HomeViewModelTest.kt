@@ -88,6 +88,7 @@ class HomeViewModelTest {
     private suspend fun TestScope.create(
         home: List<String>,
         settings: LauncherSettings = LauncherSettings(),
+        gate: StartGate = StartGate { true },
     ): HomeViewModel {
         settingsStore.update { settings.copy(homeApps = home) }
         // Loaded at app start: long before the home opens.
@@ -100,7 +101,7 @@ class HomeViewModelTest {
         val brandColors = BrandColors(homeAppsStore, appIcons, backgroundScope)
         val factory = viewModelFactory {
             initializer {
-                HomeViewModel(homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, updates) { now }
+                HomeViewModel(homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, updates, gate) { now }
             }
         }
         return ViewModelProvider(store, factory)[HomeViewModel::class.java]
@@ -262,5 +263,14 @@ class HomeViewModelTest {
         updates.state.value = UpdateState.UpToDate
         runCurrent()
         assertFalse(vm.updateAvailable.value)
+    }
+
+    /** The gate is asked once, as the home's view model is made: a new process on the same boot gets no motion. */
+    @Test
+    fun startMotionComesFromTheGateAskedOnce() = test {
+        var asked = 0
+        val vm = create(emptyList(), gate = StartGate { asked++; false })
+        assertFalse(vm.startMotion)
+        assertEquals(1, asked)
     }
 }

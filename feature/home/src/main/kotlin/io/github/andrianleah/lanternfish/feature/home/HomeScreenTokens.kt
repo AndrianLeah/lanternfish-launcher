@@ -35,6 +35,9 @@ internal object HomeScreenTokens {
 
     /** When the home begins to come in, in seconds after the reveal starts: the start screen has begun to open it. */
     const val ENTRANCE_AFTER = 0.24f
+
+    /** Where the device's boot count cannot be read, the start's motion plays only this early in a boot: 10 minutes. */
+    const val START_UPTIME_LIMIT_MILLIS = 600_000L
 }
 
 /** The stage: the app's name large on the left, its art on the right, the clock and the dock around them. */

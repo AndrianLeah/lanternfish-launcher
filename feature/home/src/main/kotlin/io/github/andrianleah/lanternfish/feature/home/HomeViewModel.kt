@@ -45,6 +45,7 @@ class HomeViewModel internal constructor(
     currentSettings: CurrentSettings,
     launcherLifecycle: LauncherLifecycle,
     updates: LauncherUpdates,
+    startGate: StartGate = StartGate { true },
     private val now: () -> ZonedDateTime,
 ) : ViewModel() {
     @Inject constructor(
@@ -55,9 +56,13 @@ class HomeViewModel internal constructor(
         currentSettings: CurrentSettings,
         launcherLifecycle: LauncherLifecycle,
         updates: LauncherUpdates,
+        startGate: StartGate,
     ) : this(
-        homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, updates, ZonedDateTime::now,
+        homeAppsStore, brandColors, usage, appActions, currentSettings, launcherLifecycle, updates, startGate, ZonedDateTime::now,
     )
+
+    /** Whether the start plays its motion: once per boot ([StartGate]); otherwise the name fades over the home. */
+    val startMotion: Boolean = startGate.take()
 
     private val lastUsed = MutableStateFlow<Map<String, Long>>(emptyMap())
 
