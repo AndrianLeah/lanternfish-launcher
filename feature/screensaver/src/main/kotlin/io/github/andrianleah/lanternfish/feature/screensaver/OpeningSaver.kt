@@ -6,8 +6,6 @@ import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
 import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutCubic
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -17,6 +15,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +40,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
-import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
+import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTime
 import kotlinx.coroutines.launch
 
 /** The clock's shapes: those whose hollows leave room for any time, however they are turned. */
@@ -50,7 +49,10 @@ internal val OpeningShapes = intArrayOf(4, 6, 3, 7, 2, 10, 1)
 /** How far ahead of an opening photo the wave of its colour goes. */
 private const val WAVE_AHEAD = 0.085f
 
-/** Over the whole slide a photo grows by this much, and drifts by this share of the width. */
+/**
+ * Over the whole slide a photo grows by this much, and drifts by this share of the width. It moves on every second
+ * frame, with the clock's turn, which at its speed looks the same.
+ */
 private const val ZOOM = 0.08f
 private const val DRIFT = 0.02f
 
@@ -76,15 +78,18 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
     val swell = remember { Animatable(1f) }
     val side = remember { Animatable(if (left) 0f else 1f) }
     var from by remember { mutableFloatStateOf(0f) }
-    val zoom = remember { Animatable(0f) }
-    val turn = rememberSlowTurn(running = true, 0.06f)
+    // The badge's turn and the photo's zoom come from one slow time, so the two move on the same frames.
+    val time = rememberSlowTime(running = true)
+    var zoomFrom by remember { mutableDoubleStateOf(0.0) }
+    val zoomLength = (slideMs + OpeningSaverTokens.OPENING_MS) / 1000f
+    val zoom = { time.since(zoomFrom, zoomLength) }
     LaunchedEffect(show.index) {
         val next = OpeningShapes[show.index % OpeningShapes.size]
         if (show.index > 0) {
             before = now
             now = Opened(slide, show.index)
             from = side.value
-            before?.zoom = zoom.value
+            before?.zoom = zoom()
             open.snapTo(0f)
             launch { hole.become(next) }
             launch {
@@ -95,8 +100,7 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
         }
         launch { shape.become(next) }
         launch { side.animateTo(if (left) 0f else 1f, OpeningSaverTokens.Crossing) }
-        zoom.snapTo(0f)
-        zoom.animateTo(1f, tween(slideMs + OpeningSaverTokens.OPENING_MS, easing = LinearEasing))
+        zoomFrom = time.now
     }
     Box(
         Modifier.fillMaxSize().drawBehind {
@@ -112,13 +116,13 @@ internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slid
                 val start = if (captions) OpeningSaverTokens.HoleStart.toPx() else 0f
                 val wave = EaseInOutCubic.transform((opened + WAVE_AHEAD).coerceAtMost(1f))
                 with(hole) { drawShape(centre, start + wave * reach, 0.8f * opened, tones.colors.primary) }
-                drawSlide(now, screen, zoom.value, Opening(hole, centre, arrived * reach, 0.8f * opened, arrived))
+                drawSlide(now, screen, zoom(), Opening(hole, centre, arrived * reach, 0.8f * opened, arrived))
             } else {
-                drawSlide(now, screen, zoom.value)
+                drawSlide(now, screen, zoom())
             }
             if (captions) {
                 drawRect(shade(side.value))
-                with(shape) { drawShape(badgeAt(side.value, true), OpeningSaverTokens.Badge.toPx() * swell.value, turn(), colours.solid.value) }
+                with(shape) { drawShape(badgeAt(side.value, true), OpeningSaverTokens.Badge.toPx() * swell.value, time.turn(OpeningSaverTokens.BADGE_TURN), colours.solid.value) }
             }
         },
     ) {

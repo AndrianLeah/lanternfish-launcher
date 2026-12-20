@@ -28,7 +28,7 @@ The analysis is in `.superpowers/perf/2026-12-20-performance-analysis.md` (local
 2. **Confluenza costs at 4K what it costs at 1080p,** with the name still drawn sharp.
 3. **The start plays once per boot.** Any other cold start, for instance after Android killed the launcher, goes from the name on black straight to the home. Any key skips the start.
 4. **Compiled code from the first start after an update** made by the launcher's own updater.
-5. **Slow turning shapes step at 30 fps** on Stage, Blocks, Board and the screensaver.
+5. **Slow motion steps at 30 fps:** the turning shapes on Stage, Blocks, Board and the screensaver, and the Opening screensaver's photo zoom.
 
 ## Non-goals
 
@@ -131,10 +131,12 @@ The analysis is in `.superpowers/perf/2026-12-20-performance-analysis.md` (local
   - A missing `.dm`, a failed download or a size mismatch leaves the update as it is today: the APK alone. If Android refuses the session because of the `.dm`, the updater installs the APK alone at once, without asking again.
 - **Manual installs:** `docs/development.md` shows how to install the two together, `adb install-multiple app-release.apk app-release.dm`, both renamed to the same base name if the tool asks.
 
-### 5. Slow turns at 30 fps
+### 5. Slow motion at 30 fps
 
-- **The slow turn** (`rememberSlowTurn`, used by Stage's art, open blocks and board tiles, and the Opening, Window and Album screensavers) changes its angle on every second frame. The angle still follows the time that has passed, so the speed is unchanged.
-- **What stays at 60 fps:** frames that something else draws (a focus spring, a morph, the start).
+- **Slow time** (`SlowTime`, `rememberSlowTime`) gives the seconds that have passed and moves on every second frame, by the time those frames took, so whatever follows it keeps its speed.
+- **The slow turn** (`rememberSlowTurn`, used by Stage's art, open blocks and board tiles, and the Window and Album screensavers) is an angle read from its own slow time.
+- **The Opening screensaver** reads its badge's turn and its photo's zoom and drift from one slow time, so they move on the same frames. Two clocks could move on alternate frames and draw on every one.
+- **What stays at 60 fps:** frames that something else draws (a focus spring, a morph, the start, a photo opening over the one before).
 - **The step** is a token: two frames.
 
 ## Verification
@@ -144,12 +146,13 @@ The analysis is in `.superpowers/perf/2026-12-20-performance-analysis.md` (local
   - The capped scale: a stored height the display lacks falls back as described.
   - The once-per-boot rule: a new count plays; the same count doesn't; an unreadable count follows the uptime rule.
   - `StartClock`: a key during the still, or during the motion, ends as described.
-  - The slow turn: one change every two frames, at the same speed.
+  - Slow time: one change every two frames, at the same speed; a turn and a zoom read from it change on the same frames.
   - Release parsing: the right `.dm` for API 30 and 31; none present.
 - **Robolectric:**
   - The host with a capped scale: a 2560 × 1440 layer at 1440p, and no layer at 1080p.
   - The settings row hidden at 1080p and shown with the right options; choosing an option rescales the host.
   - The start without motion on the same boot count.
+  - The Opening screensaver at rest changes on every second frame; a photo opening over it changes on every frame.
   - The updater's session gets `base.dm` when there is one.
   - All existing tests, lint and the token check pass.
 - **Emulator** (`LanternfishShield4K`, the scripts in `.superpowers/perf/tools/`, release build, compiled as the nightly job would compile it):
