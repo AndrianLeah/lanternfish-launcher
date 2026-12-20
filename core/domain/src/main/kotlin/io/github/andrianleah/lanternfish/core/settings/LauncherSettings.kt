@@ -31,6 +31,8 @@ data class LauncherSettings(
     val nightClockOnly: Boolean = true,
     /** Whether the launcher looks for updates by itself, once a day. */
     val checkUpdates: Boolean = true,
+    /** How many lines of the display the launcher draws at most; the display's own when it has fewer. */
+    val renderResolution: RenderResolution = RenderResolution.UHD,
 ) {
     /** The icon pack to use, or null for none. */
     val chosenIconPack: String? get() = iconPack.ifEmpty { null }
