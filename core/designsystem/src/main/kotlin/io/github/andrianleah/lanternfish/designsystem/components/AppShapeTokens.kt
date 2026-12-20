@@ -8,4 +8,7 @@ import androidx.compose.ui.graphics.Color
 internal object AppShapeTokens {
     val Morph: SpringSpec<Float> = spring(dampingRatio = 0.55f, stiffness = 120f)
     val Untinted = Color.White
+
+    /** A slow turn moves on every this many frames: 30 times a second at 60 Hz, which looks the same at its speed and costs half. */
+    const val SLOW_TURN_FRAMES = 2
 }

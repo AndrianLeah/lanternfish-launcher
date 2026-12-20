@@ -158,21 +158,52 @@ internal fun rememberAppShape(key: String): LiveShape = remember(key) { LiveShap
 
 /**
  * An angle in radians that grows by [speed] each second while [running], for a shape that turns slowly: it is read as
- * things are drawn, so nothing is composed again. It stands still when the device's animations are off.
+ * things are drawn, so nothing is composed again. It moves on every [AppShapeTokens.SLOW_TURN_FRAMES]th frame only,
+ * which halves what an idle home draws, and stands still when the device's animations are off.
  */
 @Composable
 fun rememberSlowTurn(running: Boolean, speed: Float): () -> Float {
     val angle = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(running, speed) {
         if (!running || coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
-        var last = withInfiniteAnimationFrameNanos { it }
-        while (true) {
-            withInfiniteAnimationFrameNanos { now ->
-                // A frame that comes late must not make it jump.
-                angle.floatValue = (angle.floatValue + speed * ((now - last) / 1e9f).coerceAtMost(0.05f)) % TURN
-                last = now
-            }
-        }
+        val clock = SlowTurnClock(speed, AppShapeTokens.SLOW_TURN_FRAMES, angle.floatValue)
+        val frame: (Long) -> Unit = { now -> if (clock.onFrame(now)) angle.floatValue = clock.angle }
+        while (true) withInfiniteAnimationFrameNanos(frame)
     }
     return remember { { angle.floatValue } }
+}
+
+/**
+ * The slow turn's clock: given every frame, it moves the [angle] on every [frames]th by [speed] times the time those
+ * frames took, so the speed is the same as on every frame. A frame that comes late counts for [STEP_LIMIT] seconds at
+ * most: the turn never jumps.
+ */
+internal class SlowTurnClock(private val speed: Float, private val frames: Int, start: Float = 0f) {
+    var angle: Float = start
+        private set
+
+    private var last = NO_FRAME
+    private var count = 0
+    private var pending = 0f
+
+    /** A frame at [nanos]; true when the angle changed. */
+    fun onFrame(nanos: Long): Boolean {
+        if (last == NO_FRAME) {
+            last = nanos
+            return false
+        }
+        pending += ((nanos - last) / NANOS_PER_SECOND).coerceAtMost(STEP_LIMIT)
+        last = nanos
+        if (++count < frames) return false
+        count = 0
+        angle = (angle + speed * pending) % TURN
+        pending = 0f
+        return true
+    }
+
+    private companion object {
+        const val NO_FRAME = Long.MIN_VALUE
+        const val NANOS_PER_SECOND = 1e9f
+        const val STEP_LIMIT = 0.05f
+    }
 }
