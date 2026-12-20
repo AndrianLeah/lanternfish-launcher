@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -30,7 +31,8 @@ const val START_SCREEN_TAG = "start"
  * from its belly. The home lies under this screen and shows through the hole.
  *
  * [frame] is read while drawing, so a new frame of the start redraws this screen and composes nothing. The screen
- * has a layer of its own, with no buffer: a new frame records only its picture, not the home under it.
+ * has a layer of its own, with no buffer: a new frame records only its picture, not the home under it. The beams are
+ * drawn in a [FishLayer], at no more than 1080p, and the name over them at the screen's own resolution.
  */
 @Composable
 fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
@@ -38,6 +40,8 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
     val renderer = remember(background) { ConfluenzaRenderer(background) }
     val context = LocalContext.current
     val name = remember(context) { StartName(context) }
+    val fish = remember { FishLayer() }
+    DisposableEffect(fish) { onDispose { fish.release() } }
     Spacer(
         modifier
             .fillMaxSize()
@@ -47,7 +51,7 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
                 drawIntoCanvas {
                     val canvas = it.nativeCanvas
                     if (frame.begun) {
-                        renderer.draw(canvas, size.width, size.height, frame.motion, frame.opening)
+                        fish.draw(canvas, size.width, size.height, renderer, frame.motion, frame.opening)
                     } else {
                         canvas.drawColor(background)
                     }
