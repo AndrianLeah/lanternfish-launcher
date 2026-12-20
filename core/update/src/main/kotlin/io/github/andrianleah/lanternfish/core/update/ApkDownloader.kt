@@ -4,6 +4,7 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -77,7 +78,10 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
         return connection
     }
 
-    /** The release's dex metadata, exactly its size, or null: nothing of it stays then. */
+    /**
+     * The release's dex metadata, exactly its size and holding only the start-up profile, or null: nothing of it stays
+     * then. The APK's signature does not cover this file, so a compiler input in it, such as a vdex, never reaches Android.
+     */
     private fun dexMetadata(release: Release): File? {
         val wanted = release.dexMetadata ?: return null
         val file = File(dir, "lanternfish-launcher-${release.version}.dm")
@@ -100,11 +104,17 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
             } finally {
                 connection.disconnect()
             }
-            if (file.length() == wanted.size) file else null.also { file.delete() }
+            if (file.length() == wanted.size && holdsOnlyTheProfile(file)) file else null.also { file.delete() }
         } catch (e: IOException) {
             file.delete()
             null
         }
+    }
+
+    /** What the build puts in dex metadata: the profile, and its metadata. A file that is no archive throws. */
+    private fun holdsOnlyTheProfile(file: File): Boolean = ZipFile(file).use { zip ->
+        val names = zip.entries().asSequence().map { it.name }.toSet()
+        PROFILE in names && PROFILE_FILES.containsAll(names)
     }
 
     /** Deletes APKs and dex metadata left by an earlier run (an install that never started, or the launcher closed mid-download). */
@@ -116,5 +126,7 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
         const val BUFFER = 64 * 1024
         const val STEP = 256 * 1024L
         const val TIMEOUT_MS = 15_000
+        const val PROFILE = "primary.prof"
+        val PROFILE_FILES = setOf(PROFILE, "primary.profm")
     }
 }

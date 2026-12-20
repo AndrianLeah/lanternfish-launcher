@@ -1,9 +1,12 @@
 package io.github.andrianleah.lanternfish.core.update
 
 import com.sun.net.httpserver.HttpServer
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -97,15 +100,51 @@ class ApkDownloaderTest {
         assertEquals(listOf("keep.txt"), dir.listFiles().orEmpty().map { it.name })
     }
 
+    /** A dex metadata file holding [names], each a few bytes: the build's holds the profile and its metadata. */
+    private fun dexMetadataOf(vararg names: String): ByteArray = ByteArrayOutputStream().also { bytes ->
+        ZipOutputStream(bytes).use { zip ->
+            names.forEach { name ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(ByteArray(ENTRY_BYTES) { 1 })
+                zip.closeEntry()
+            }
+        }
+    }.toByteArray()
+
     @Test
     fun theDexMetadataComesWithTheApk() {
         body = ByteArray(600_000)
-        dmBody = ByteArray(4_000) { 7 }
-        val done = done(withDm(4_000))
+        dmBody = dexMetadataOf("primary.prof", "primary.profm")
+        val done = done(withDm(dmBody.size.toLong()))
         assertEquals(600_000L, done.file.length())
         val dm = checkNotNull(done.dexMetadata)
-        assertEquals(4_000L, dm.length())
+        assertEquals(dmBody.size.toLong(), dm.length())
         assertTrue(dm.name.endsWith(".dm"))
+    }
+
+    /** The APK's signature does not cover the dex metadata: a compiler input in it, such as a vdex, never reaches Android. */
+    @Test
+    fun aDexMetadataHoldingMoreThanTheProfileIsDropped() {
+        body = ByteArray(600_000)
+        dmBody = dexMetadataOf("primary.prof", "primary.profm", "primary.vdex")
+        assertNull(done(withDm(dmBody.size.toLong())).dexMetadata)
+        assertEquals(emptyList<File>(), dms())
+    }
+
+    @Test
+    fun aDexMetadataThatIsNotAnArchiveIsDropped() {
+        body = ByteArray(600_000)
+        dmBody = ByteArray(4_000) { 7 }
+        assertNull(done(withDm(4_000)).dexMetadata)
+        assertEquals(emptyList<File>(), dms())
+    }
+
+    @Test
+    fun aDexMetadataWithoutTheProfileIsDropped() {
+        body = ByteArray(600_000)
+        dmBody = dexMetadataOf("primary.profm")
+        assertNull(done(withDm(dmBody.size.toLong())).dexMetadata)
+        assertEquals(emptyList<File>(), dms())
     }
 
     @Test
@@ -132,5 +171,9 @@ class ApkDownloaderTest {
         File(dir, "keep.txt").writeText("keep")
         ApkDownloader(dir, "LanternfishLauncher/0.1.0").clean()
         assertEquals(listOf("keep.txt"), dir.listFiles().orEmpty().map { it.name })
+    }
+
+    private companion object {
+        const val ENTRY_BYTES = 64
     }
 }
