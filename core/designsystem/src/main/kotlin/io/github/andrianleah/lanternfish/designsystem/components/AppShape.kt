@@ -4,24 +4,19 @@ import android.graphics.Shader
 import android.graphics.Paint
 import android.graphics.Canvas
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import kotlin.coroutines.coroutineContext
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -158,21 +153,12 @@ internal fun rememberAppShape(key: String): LiveShape = remember(key) { LiveShap
 
 /**
  * An angle in radians that grows by [speed] each second while [running], for a shape that turns slowly: it is read as
- * things are drawn, so nothing is composed again. It stands still when the device's animations are off.
+ * things are drawn, so nothing is composed again. It follows a [SlowTime], so it moves on every
+ * [AppShapeTokens.SLOW_TURN_FRAMES]th frame only, which halves what an idle home draws, and stands still when the
+ * device's animations are off. A screen with more slow motion reads it all from one [SlowTime] instead.
  */
 @Composable
 fun rememberSlowTurn(running: Boolean, speed: Float): () -> Float {
-    val angle = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(running, speed) {
-        if (!running || coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
-        var last = withInfiniteAnimationFrameNanos { it }
-        while (true) {
-            withInfiniteAnimationFrameNanos { now ->
-                // A frame that comes late must not make it jump.
-                angle.floatValue = (angle.floatValue + speed * ((now - last) / 1e9f).coerceAtMost(0.05f)) % TURN
-                last = now
-            }
-        }
-    }
-    return remember { { angle.floatValue } }
+    val time = rememberSlowTime(running)
+    return remember(time, speed) { { time.turn(speed) } }
 }

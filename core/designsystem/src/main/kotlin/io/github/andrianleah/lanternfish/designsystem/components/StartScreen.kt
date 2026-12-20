@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -30,7 +31,8 @@ const val START_SCREEN_TAG = "start"
  * from its belly. The home lies under this screen and shows through the hole.
  *
  * [frame] is read while drawing, so a new frame of the start redraws this screen and composes nothing. The screen
- * has a layer of its own, with no buffer: a new frame records only its picture, not the home under it.
+ * has a layer of its own, with no buffer: a new frame records only its picture, not the home under it. The beams are
+ * drawn in a [FishLayer], at no more than 1080p, and the name over them at the screen's own resolution.
  */
 @Composable
 fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
@@ -38,6 +40,8 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
     val renderer = remember(background) { ConfluenzaRenderer(background) }
     val context = LocalContext.current
     val name = remember(context) { StartName(context) }
+    val fish = remember { FishLayer() }
+    DisposableEffect(fish) { onDispose { fish.release() } }
     Spacer(
         modifier
             .fillMaxSize()
@@ -47,9 +51,10 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
                 drawIntoCanvas {
                     val canvas = it.nativeCanvas
                     if (frame.begun) {
-                        renderer.draw(canvas, size.width, size.height, frame.motion, frame.opening)
+                        fish.draw(canvas, size.width, size.height, renderer, frame.motion, frame.opening)
                     } else {
-                        canvas.drawColor(background)
+                        // The still, fading out by the colour's own alpha: no layer, so the home under it costs nothing more.
+                        canvas.drawColor(withAlpha(background, frame.cover))
                     }
                     name.draw(canvas, size.width, size.height, frame.name)
                 }
@@ -59,15 +64,26 @@ fun StartScreen(frame: StartFrame, modifier: Modifier = Modifier) {
 
 /**
  * What the start shows on a frame, as [StartTimeline] has it: whether the motion has [begun] (until then the still),
- * [motion], the picture's time in seconds, [opening], how far the home is open, and [name], how much of the name
- * shows. Plain values, read on every frame without boxing.
+ * [motion], the picture's time in seconds, [opening], how far the home is open, [name], how much of the name shows,
+ * and [cover], how much of the still's black does: all of it, but as a start without the motion fades out. Plain
+ * values, read on every frame without boxing.
  */
 interface StartFrame {
     val begun: Boolean
     val motion: Float
     val opening: Float
     val name: Float
+    val cover: Float get() = 1f
 }
+
+/** [argb] with its alpha times [alpha] (1 to 0). */
+private fun withAlpha(argb: Int, alpha: Float): Int {
+    val a = ((argb ushr ALPHA_SHIFT) * alpha.coerceIn(0f, 1f)).roundToInt()
+    return (argb and RGB) or (a shl ALPHA_SHIFT)
+}
+
+private const val ALPHA_SHIFT = 24
+private const val RGB = 0x00FFFFFF
 
 /**
  * The launcher's name, bottom right on the picture: the drawable the starting window shows too (`start_name`, made

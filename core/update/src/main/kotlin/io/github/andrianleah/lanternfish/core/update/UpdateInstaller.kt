@@ -23,12 +23,17 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
 
     override fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** Copies [apk] into an install session and commits it, off the main thread; the file is deleted either way. */
-    override suspend fun install(apk: File): InstallResult = withContext(Dispatchers.IO) { installNow(apk) }
+    /**
+     * Copies [apk], and [dexMetadata] when there is one, into an install session and commits it, off the main thread;
+     * the files are deleted either way.
+     */
+    override suspend fun install(apk: File, dexMetadata: File?): InstallResult =
+        withContext(Dispatchers.IO) { installNow(apk, dexMetadata) }
 
-    private fun installNow(apk: File): InstallResult {
+    private fun installNow(apk: File, dexMetadata: File?): InstallResult {
+        val files = sessionFiles(apk, dexMetadata)
         if (!canInstall()) {
-            apk.delete()
+            files.forEach { (_, file) -> file.delete() }
             return InstallResult.NeedsPermission
         }
         val installer = context.packageManager.packageInstaller
@@ -36,14 +41,16 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
         return try {
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(context.packageName)
-                setSize(apk.length())
+                setSize(files.sumOf { (_, file) -> file.length() })
             }
             sessionId = installer.createSession(params)
             installer.openSession(sessionId).use { session ->
-                apk.inputStream().use { input ->
-                    session.openWrite("base.apk", 0, apk.length()).use { output ->
-                        input.copyTo(output)
-                        session.fsync(output)
+                for ((name, file) in files) {
+                    file.inputStream().use { input ->
+                        session.openWrite(name, 0, file.length()).use { output ->
+                            input.copyTo(output)
+                            session.fsync(output)
+                        }
                     }
                 }
                 val status = Intent(context, UpdateInstallReceiver::class.java).setAction(UpdateInstallReceiver.ACTION)
@@ -62,7 +69,7 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
             }
             InstallResult.Failed(e.message ?: e.javaClass.simpleName)
         } finally {
-            apk.delete()
+            files.forEach { (_, file) -> file.delete() }
         }
     }
 
@@ -90,3 +97,10 @@ class UpdateInstaller @Inject constructor(@ApplicationContext private val contex
         const val TAG = "LauncherUpdate"
     }
 }
+
+/**
+ * The files of an install session, by the names Android reads them by: the APK, then the profile Android compiles it
+ * with as it installs it, which must share the APK's name ("base").
+ */
+internal fun sessionFiles(apk: File, dexMetadata: File?): List<Pair<String, File>> =
+    listOfNotNull("base.apk" to apk, dexMetadata?.let { "base.dm" to it })

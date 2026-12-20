@@ -101,6 +101,7 @@ class HomeEntryTest {
     private val installedApps = FakeInstalledApps(listOf(testApp(A, "Alfa"), testApp(B, "Bravo"), testApp(C, "Charlie")))
     private val appIcons = FakeAppIcons()
     private val updates = FakeLauncherUpdates()
+    private val appActions = FakeAppActions()
 
     /** Whether the home has told the system it is fully drawn. */
     private var fullyDrawn = false
@@ -118,6 +119,7 @@ class HomeEntryTest {
         home: List<String>,
         asTheShell: Boolean = false,
         minutes: Flow<ZonedDateTime> = minuteTicker(),
+        motion: Boolean = true,
     ) {
         runBlocking { settingsStore.update { it.copy(homeApps = home) } }
         val usage = FakeUsageStatsSource()
@@ -128,8 +130,8 @@ class HomeEntryTest {
         val factory = viewModelFactory {
             initializer {
                 HomeViewModel(
-                    homeAppsStore, brandColors, usage, FakeAppActions(), StoredSettings(settingsStore, scope), LauncherLifecycle(),
-                    updates,
+                    homeAppsStore, brandColors, usage, appActions, StoredSettings(settingsStore, scope), LauncherLifecycle(),
+                    updates, StartGate { motion },
                 )
             }
         }
@@ -222,9 +224,12 @@ class HomeEntryTest {
         rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
     }
 
-    /** The home has the focus as soon as it is drawn, under the start screen: the first key press is never lost. */
+    /**
+     * The home has the focus as soon as it is drawn, under the start screen. A key pressed then skips the start and does
+     * nothing else: the home shows at once, the focus where it put it.
+     */
     @Test
-    fun theHomeHasTheFocusBeforeItShows() {
+    fun theHomeHasTheFocusBeforeItShowsAndAKeySkipsTheStart() {
         val apps = installedApps.apps.value
         installedApps.apps.value = emptyList()
         show(listOf(A, B))
@@ -235,8 +240,61 @@ class HomeEntryTest {
         focused(HomeTags.card(A))
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.mainClock.advanceTimeByFrame()
-        focused(HomeTags.card(B))
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        focused(HomeTags.card(A))
+    }
+
+    /** TV clicks happen as OK is released: the release of an OK that skipped the start must not open the focused app. */
+    @Test
+    fun anOkPressedDuringTheStartSkipsItAndItsReleaseDoesNotOpenTheFocusedApp() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        rule.mainClock.advanceTimeBy(quiet + 300)
         rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
+        rule.onRoot().performKeyInput { keyDown(Key.DirectionCenter) }
+        rule.mainClock.advanceTimeByFrame()
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        rule.mainClock.advanceTimeBy(800)
+        rule.onRoot().performKeyInput { keyUp(Key.DirectionCenter) }
+        rule.mainClock.advanceTimeBy(100)
+        assertEquals(emptyList<String>(), appActions.launched)
+        focused(HomeTags.card(A))
+    }
+
+    /** A key while the apps are still being read is the start screen's: the start then leaves by the fade, not the beams. */
+    @Test
+    fun aKeyDuringTheStillIsTakenByTheStartScreen() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B))
+        rule.mainClock.autoAdvance = false
+        rule.mainClock.advanceTimeBy(100)
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.mainClock.advanceTimeByFrame()
+        rule.onNodeWithTag(START_SCREEN_TAG).assertIsDisplayed()
+        installedApps.apps.value = apps
+        rule.mainClock.advanceTimeBy(400)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        focused(HomeTags.card(A))
+    }
+
+    /** On the same boot the start has no beams: once the home is drawn and the app quiet, the name fades over it. */
+    @Test
+    fun onTheSameBootTheHomeAppearsAfterTheStillsFade() {
+        val apps = installedApps.apps.value
+        installedApps.apps.value = emptyList()
+        show(listOf(A, B), motion = false)
+        rule.mainClock.autoAdvance = false
+        installedApps.apps.value = apps
+        rule.mainClock.advanceTimeBy(quiet + 100)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertExists()
+        assertTrue(fullyDrawn)
+        rule.mainClock.advanceTimeBy(250)
+        rule.onNodeWithTag(START_SCREEN_TAG).assertDoesNotExist()
+        focused(HomeTags.card(A))
     }
 
     /** Back from another screen the home is there at once: the start screen is only for the start. */

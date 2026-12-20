@@ -130,4 +130,24 @@ class UpdateInstallerTest {
             packages.queryBroadcastReceivers(replaced, 0).map { it.activityInfo.name },
         )
     }
+
+    /** Android takes a profile for the app in the same session, as base.dm next to base.apk. */
+    @Test
+    fun theSessionGetsTheApkThenTheDexMetadata() {
+        val apk = File("a.apk")
+        val dm = File("a.dm")
+        assertEquals(listOf("base.apk" to apk, "base.dm" to dm), sessionFiles(apk, dm))
+        assertEquals(listOf("base.apk" to apk), sessionFiles(apk, null))
+    }
+
+    @Test
+    fun bothFilesAreDeletedOnceHandedOver() = runBlocking {
+        shadowOf(context.packageManager).setCanRequestPackageInstalls(true)
+        val apk = File.createTempFile("update", ".apk").apply { writeText("apk") }
+        val dm = File.createTempFile("update", ".dm").apply { writeText("dm") }
+        assertEquals(InstallResult.Started, installer.install(apk, dm))
+        assertFalse(apk.exists())
+        assertFalse(dm.exists())
+    }
 }
+

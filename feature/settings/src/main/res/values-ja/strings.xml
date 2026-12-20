@@ -21,6 +21,7 @@
     <string name="settings_clock_auto">自動</string>
     <string name="settings_clock_24">24時間</string>
     <string name="settings_clock_12">12時間</string>
+    <string name="settings_resolution">解像度</string>
     <string name="settings_order">すべてのアプリの順序</string>
     <string name="settings_order_alphabetical">名前順</string>
     <string name="settings_order_recent">最近使った順</string>

@@ -15,6 +15,25 @@ object DisplayScale {
         val ratio = minOf(physicalWidth.toFloat() / windowWidth, physicalHeight.toFloat() / windowHeight)
         return ratio.coerceAtLeast(1f)
     }
+
+    /**
+     * The [displayScale] lowered so that the window's [windowHeight] lines are drawn as at most [renderHeight]: 4/3 for
+     * 1440 lines in a 1080 window. Never above the display's own scale, never below 1; the display's scale when the
+     * window's height is unknown.
+     */
+    fun capped(displayScale: Float, renderHeight: Int, windowHeight: Int): Float {
+        if (windowHeight <= 0) return displayScale
+        return minOf(displayScale, (renderHeight.toFloat() / windowHeight).coerceAtLeast(1f))
+    }
+
+    /**
+     * The heights among [candidates] a display offers: those from the window's [windowHeight] up to its
+     * [tallestModeHeight], tallest first. None when fewer than two are left, since there is nothing to choose.
+     */
+    fun renderHeights(candidates: List<Int>, tallestModeHeight: Int, windowHeight: Int): List<Int> {
+        val offered = candidates.filter { it in windowHeight..tallestModeHeight }.sortedDescending()
+        return if (offered.size < 2) emptyList() else offered
+    }
 }
 
 /**

@@ -21,6 +21,7 @@
     <string name="settings_clock_auto">Automatico</string>
     <string name="settings_clock_24">24 ore</string>
     <string name="settings_clock_12">12 ore</string>
+    <string name="settings_resolution">Risoluzione</string>
     <string name="settings_order">Ordine di Tutte le app</string>
     <string name="settings_order_alphabetical">Alfabetico</string>
     <string name="settings_order_recent">Usate di recente</string>

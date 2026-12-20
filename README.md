@@ -61,6 +61,7 @@ Choose a folder on the TV, and the screensaver dresses itself in the colours of 
 
 - **Everything with the remote.** Once it's installed, every setting is in the launcher or in the Android screen it opens for you. No PC, no commands.
 - **Kind to OLED.** Black wherever it can be, and whatever is large and bright turns or moves, so nothing burns in.
+- **Sharp, or lighter.** On a 4K TV it draws at the TV's own resolution; **Settings › Home › Resolution** lowers it to 1440p or 1080p to make it lighter.
 - **Speaks your language.** It follows your TV's, in any of 13 languages.
 - **Keeps itself up to date.** A dot on the gear means a new version, and **Settings › About › Updates** installs it. It connects only to GitHub, once a day, to look for new versions of itself and of the icon pack, and you can turn that off there.
 

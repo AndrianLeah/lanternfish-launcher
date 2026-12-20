@@ -1,6 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import io.github.andrianleah.lanternfish.core.settings.RenderResolution
+import android.view.Display
+import org.robolectric.shadows.ShadowDisplayManager
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 import org.junit.Assert.assertFalse
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -104,5 +109,58 @@ class SectionHomeTest {
         settings = settings.copy(clock = ClockFormat.H12)
         rule.waitForIdle()
         in24.zip(pictures()).forEach { (a, b) -> assertFalse(a.sameAs(b)) }
+    }
+
+    /** The TV's tallest mode: the window stays 1920 × 1080, as the Shield gives it. */
+    private fun aDisplayUpTo(width: Int, height: Int) {
+        val mode = ReflectionHelpers.callConstructor(
+            Display.Mode::class.java,
+            ClassParameter.from(Int::class.javaPrimitiveType, 2),
+            ClassParameter.from(Int::class.javaPrimitiveType, width),
+            ClassParameter.from(Int::class.javaPrimitiveType, height),
+            ClassParameter.from(Float::class.javaPrimitiveType, 60f),
+        )
+        ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, mode)
+    }
+
+    @Test
+    fun theResolutionRowIsHiddenWhereTheDisplayOffersOneHeight() {
+        show()
+        rule.onNodeWithTag(SettingsTags.RESOLUTION).assertDoesNotExist()
+    }
+
+    @Test
+    fun aResolutionRowOn4kTvOffers4k1440pAnd1080p() {
+        aDisplayUpTo(3840, 2160)
+        show()
+        listOf("4K", "1440p", "1080p").forEach { rule.onNodeWithTag(SettingsTags.RESOLUTION).assertTextContains(it) }
+        chosen("4K")
+    }
+
+    /** A 4K chosen on another TV is drawn at this one's tallest: that is the one marked. */
+    @Test
+    fun aResolutionRowOn1440pDisplayOffersTwoWithTheStored4kShownAs1440p() {
+        aDisplayUpTo(2560, 1440)
+        show()
+        listOf("1440p", "1080p").forEach { rule.onNodeWithTag(SettingsTags.RESOLUTION).assertTextContains(it) }
+        rule.onNodeWithText("4K", useUnmergedTree = true).assertDoesNotExist()
+        chosen("1440p")
+    }
+
+    @Test
+    fun choosing1080pStoresItAndKeepsTheFocusOnTheRow() {
+        aDisplayUpTo(3840, 2160)
+        show()
+        // The style, Last used, the clock, then the resolution.
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        focused(SettingsTags.RESOLUTION)
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        assertEquals(RenderResolution.FHD, settings.renderResolution)
+        focused(SettingsTags.RESOLUTION)
+        chosen("1080p")
     }
 }

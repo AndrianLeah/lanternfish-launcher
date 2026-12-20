@@ -21,6 +21,7 @@
     <string name="settings_clock_auto">自动</string>
     <string name="settings_clock_24">24 小时制</string>
     <string name="settings_clock_12">12 小时制</string>
+    <string name="settings_resolution">分辨率</string>
     <string name="settings_order">“所有应用”排序</string>
     <string name="settings_order_alphabetical">按名称</string>
     <string name="settings_order_recent">最近使用</string>

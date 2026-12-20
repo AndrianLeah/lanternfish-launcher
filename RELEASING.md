@@ -1,6 +1,6 @@
 # Releasing Lanternfish Launcher
 
-The [Release workflow](.github/workflows/release.yml) tests the tagged commit, signs and verifies its APK, then publishes `lanternfish-launcher.apk` with the annotated tag’s message as the release notes.
+The [Release workflow](.github/workflows/release.yml) tests the tagged commit, signs and verifies its APK, then publishes `lanternfish-launcher.apk` with the annotated tag’s message as the release notes. Beside it go the APK’s start-up profiles, one for each range of Android, named after it: `lanternfish-launcher-sdk28-30.dm` and `lanternfish-launcher-sdk31.dm` (from Android 12 on). The launcher’s updater installs the one for the TV’s Android with the APK, so Android compiles the launcher’s start, home and settings as it installs it; without one, the update installs all the same.
 
 ## Cut a release
 

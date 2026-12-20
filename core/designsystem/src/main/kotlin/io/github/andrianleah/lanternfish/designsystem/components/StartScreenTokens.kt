@@ -12,6 +12,13 @@ internal object StartScreenTokens {
     const val SCREEN_WIDTH = 1920f
     const val SCREEN_HEIGHT = 1080f
 
+    /**
+     * The most pixels the beams are drawn at, then scaled to the screen: at 4K the soft-edged beams look the same, and
+     * cost a quarter. The name is drawn over them at the screen's own resolution.
+     */
+    const val FISH_MAX_WIDTH = 1920
+    const val FISH_MAX_HEIGHT = 1080
+
     /** The amber beam, head to tail; the last tone is the tail's once the fish has formed. */
     val Amber = listOf(Color(0xFFFFDF8A), Color(0xFFFFAB36), Color(0xFFFF6229), Color(0xFF96123C))
 

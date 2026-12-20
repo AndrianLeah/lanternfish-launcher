@@ -21,6 +21,7 @@
     <string name="settings_clock_auto">자동</string>
     <string name="settings_clock_24">24시간</string>
     <string name="settings_clock_12">12시간</string>
+    <string name="settings_resolution">해상도</string>
     <string name="settings_order">모든 앱 순서</string>
     <string name="settings_order_alphabetical">가나다순</string>
     <string name="settings_order_recent">최근 사용순</string>

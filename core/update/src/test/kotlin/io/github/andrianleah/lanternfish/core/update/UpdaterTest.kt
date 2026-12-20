@@ -50,15 +50,23 @@ class UpdaterTest {
         var downloads = 0
         var cleans = 0
         var error: Exception? = null
+
+        /** The releases asked for, as the updater passed them. */
+        val asked = mutableListOf<Release>()
         override fun download(release: Release): Flow<Download> = flow {
-            steps.forEach { emit(it) }
+            // A release without its dex metadata gets the APK alone.
+            steps.forEach { emit(if (it is Download.Done && release.dexMetadata == null) Download.Done(it.file) else it) }
             error?.let { throw it }
-        }.also { downloads++ }
+        }.also {
+            downloads++
+            asked += release
+        }
         override fun clean() { cleans++ }
     }
 
     private class FakeInstaller(var allowed: Boolean) : ApkInstaller {
         val installed = mutableListOf<File>()
+        val dexMetadata = mutableListOf<File?>()
         var settingsOpened = 0
         override val events = MutableSharedFlow<InstallEvent>(extraBufferCapacity = 4)
         val abandoned = mutableListOf<Int>()
@@ -68,8 +76,9 @@ class UpdaterTest {
         /** An outcome Android sends before `install` has even returned. */
         var fastOutcome: Int? = null
         override fun canInstall() = allowed
-        override suspend fun install(apk: File): InstallResult {
+        override suspend fun install(apk: File, dexMetadata: File?): InstallResult {
             installed += apk
+            this.dexMetadata += dexMetadata
             fastOutcome?.let { finish(it); yield() }
             return InstallResult.Started
         }
@@ -603,5 +612,52 @@ class UpdaterTest {
         resume(updater)
         assertEquals(UpdateState.CheckFailed, updater.state.value)
         assertEquals(1, source.calls)
+    }
+
+    private val dm = File.createTempFile("lanternfish-launcher", ".dm").apply { deleteOnExit() }
+    private val withDm = release.copy(dexMetadata = ReleaseFile("https://x/a-sdk28-30.dm", 4_000))
+
+    /** An updater in front offering a release with dex metadata, handed to Android with it. */
+    private fun TestScope.handedWithDexMetadata(): Updater {
+        source.latest = withDm
+        downloader.steps = listOf(Download.Done(apk, dm))
+        val updater = updater()
+        resume(updater)
+        updater.install()
+        advanceUntilIdle()
+        assertEquals(listOf<File?>(dm), installer.dexMetadata)
+        return updater
+    }
+
+    /** Android may refuse a session for its dex metadata: the APK alone is installed at once, without asking again. */
+    @Test
+    fun aRefusedInstallWithDexMetadataIsRetriedOnceWithoutIt() = runTest {
+        val updater = handedWithDexMetadata()
+        installer.finish(PackageInstaller.STATUS_FAILURE_INVALID)
+        advanceUntilIdle()
+        assertEquals(2, downloader.downloads)
+        assertNull(downloader.asked.last().dexMetadata)
+        assertEquals(listOf<File?>(dm, null), installer.dexMetadata)
+        assertEquals(UpdateState.Installing(withDm), updater.state.value)
+    }
+
+    @Test
+    fun aSecondRefusalEndsInInstallFailed() = runTest {
+        val updater = handedWithDexMetadata()
+        installer.finish(PackageInstaller.STATUS_FAILURE_INVALID)
+        advanceUntilIdle()
+        installer.finish(PackageInstaller.STATUS_FAILURE_INVALID)
+        advanceUntilIdle()
+        assertEquals(2, downloader.downloads)
+        assertEquals(UpdateState.InstallFailed(withDm), updater.state.value)
+    }
+
+    @Test
+    fun anAbortedInstallWithDexMetadataIsNeverRetried() = runTest {
+        val updater = handedWithDexMetadata()
+        installer.finish(PackageInstaller.STATUS_FAILURE_ABORTED)
+        advanceUntilIdle()
+        assertEquals(1, downloader.downloads)
+        assertEquals(UpdateState.Available(withDm), updater.state.value)
     }
 }

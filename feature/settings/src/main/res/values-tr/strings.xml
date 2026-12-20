@@ -21,6 +21,7 @@
     <string name="settings_clock_auto">Otomatik</string>
     <string name="settings_clock_24">24 saatlik</string>
     <string name="settings_clock_12">12 saatlik</string>
+    <string name="settings_resolution">Çözünürlük</string>
     <string name="settings_order">Tüm uygulamalar sırası</string>
     <string name="settings_order_alphabetical">Alfabetik</string>
     <string name="settings_order_recent">Son kullanılana göre</string>

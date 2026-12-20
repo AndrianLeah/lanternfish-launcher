@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.IntSize
 import androidx.core.view.isGone
+import io.github.andrianleah.lanternfish.designsystem.DisplayScale
 import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
 import kotlin.math.roundToInt
 
@@ -55,6 +56,17 @@ class FullResolutionHost internal constructor(
 
     /** Where the interface is composed. */
     val content = ComposeView(context)
+
+    /**
+     * The most lines of the display the content is drawn at: 1440 draws a 4K display's interface at 2560 × 1440, which
+     * the display enlarges; as many as the display has by default. A new value takes effect at once.
+     */
+    var renderHeight: Int = Int.MAX_VALUE
+        set(value) {
+            if (field == value) return
+            field = value
+            if (isAttachedToWindow) rescale()
+        }
 
     private val scaleState = mutableFloatStateOf(1f)
     private var layer: SurfaceView? = null
@@ -185,9 +197,9 @@ class FullResolutionHost internal constructor(
         }
     }
 
-    /** Reads the display scale again, and adds, resizes or removes the layer to match it. */
+    /** Reads the display scale again, capped by [renderHeight], and adds, resizes or removes the layer to match it. */
     internal fun rescale() {
-        val scale = scaleSource.scaleOf(this)
+        val scale = DisplayScale.capped(scaleSource.scaleOf(this), renderHeight, resources.displayMetrics.heightPixels)
         if (scale != scaleState.floatValue) {
             scaleState.floatValue = scale
             // The content is laid out at the display's size. Posted: this may run while the host is being laid out.

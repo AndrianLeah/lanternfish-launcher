@@ -63,6 +63,7 @@ class SettingsStoreTest {
             captions = false,
             nightClockOnly = false,
             checkUpdates = false,
+            renderResolution = RenderResolution.FHD,
         )
         store.update { all }
         assertEquals(all, store.settings.first())
@@ -121,6 +122,23 @@ class SettingsStoreTest {
         val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
         ds.edit { it[stringPreferencesKey("clock")] = "H24" }
         assertEquals(ClockFormat.H24, SettingsStore(ds).settings.first().clock)
+    }
+
+    @Test
+    fun renderResolutionIsStoredAndReadBack() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        SettingsStore(ds).update { it.copy(renderResolution = RenderResolution.QHD) }
+        assertEquals(RenderResolution.QHD, SettingsStore(ds).settings.first().renderResolution)
+    }
+
+    /** No choice yet, or one a later version wrote: the display's own 4K. */
+    @Test
+    fun missingOrUnknownRenderResolutionReadsAs4K() = runTest {
+        val ds = PreferenceDataStoreFactory.create(scope = backgroundScope) { tmp.newFile("s.preferences_pb") }
+        ds.edit { it[booleanPreferencesKey("show_last_used")] = false }
+        assertEquals(RenderResolution.UHD, SettingsStore(ds).settings.first().renderResolution)
+        ds.edit { it[stringPreferencesKey("render_resolution")] = "EIGHT_K" }
+        assertEquals(RenderResolution.UHD, SettingsStore(ds).settings.first().renderResolution)
     }
 
     @Test

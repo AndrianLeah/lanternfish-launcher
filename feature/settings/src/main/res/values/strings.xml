@@ -21,6 +21,11 @@
     <string name="settings_clock_auto">Automatic</string>
     <string name="settings_clock_24">24-hour</string>
     <string name="settings_clock_12">12-hour</string>
+    <string name="settings_resolution">Resolution</string>
+    <!-- The heights the launcher can draw at, as TVs and their menus name them. -->
+    <string name="settings_resolution_uhd" translatable="false">4K</string>
+    <string name="settings_resolution_qhd" translatable="false">1440p</string>
+    <string name="settings_resolution_fhd" translatable="false">1080p</string>
     <string name="settings_order">All apps order</string>
     <string name="settings_order_alphabetical">Alphabetical</string>
     <string name="settings_order_recent">Recently used</string>

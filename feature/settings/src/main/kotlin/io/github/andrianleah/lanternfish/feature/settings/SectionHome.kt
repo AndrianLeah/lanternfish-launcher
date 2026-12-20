@@ -1,6 +1,9 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
+import io.github.andrianleah.lanternfish.core.ui.fullres.renderHeights
+import io.github.andrianleah.lanternfish.core.settings.RenderResolution
+import androidx.compose.ui.platform.LocalView
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
 import io.github.andrianleah.lanternfish.designsystem.components.SegmentRow
@@ -24,8 +27,8 @@ import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 
 /**
- * Home: its style, to choose by its looks; Last used, the clock and the order of All apps; then system apps and how many
- * apps the home holds.
+ * Home: its style, to choose by its looks; Last used, the clock, the resolution where the display offers a choice and
+ * the order of All apps; then system apps and how many apps the home holds.
  */
 @Composable
 internal fun SectionHome(
@@ -43,6 +46,8 @@ internal fun SectionHome(
         description = stringResource(R.string.settings_home_description),
     ) {
         val h24 = clockUses24Hour(settings.clock)
+        val view = LocalView.current
+        val heights = remember(view) { view.renderHeights(RenderResolution.entries.map { it.height }) }
         PreviewRow(selected = firstRow) {
             HomeStyles.forEach { (style, label) ->
                 val selected = settings.homeStyle == style
@@ -74,6 +79,7 @@ internal fun SectionHome(
                     modifier = Modifier.testTag(SettingsTags.CLOCK),
                 )
             }
+            if (heights.isNotEmpty()) row { ResolutionRow(settings, heights, onUpdate) }
             row { OrderRow(settings, usageAccess, onAllowUsage, onUpdate, openSheet) }
         }
         RowGroup {
@@ -105,6 +111,30 @@ private val HomeStyles = listOf(
     HomeStyle.BLOCKS to R.string.settings_home_blocks,
     HomeStyle.BOARD to R.string.settings_home_board,
 )
+
+/**
+ * The resolution the launcher draws at, among the [heights] the display offers, tallest first. A stored one this display
+ * does not offer, as a 4K chosen on another TV, is drawn at its tallest: that one is marked.
+ */
+@Composable
+private fun ResolutionRow(settings: LauncherSettings, heights: List<Int>, onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit) {
+    val offered = RenderResolution.entries.filter { it.height in heights }
+    SegmentRow(
+        label = stringResource(R.string.settings_resolution),
+        icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_tv),
+        options = offered.map { it to stringResource(it.label) },
+        selected = settings.renderResolution.takeIf { it in offered } ?: offered.first(),
+        onSelect = { resolution -> onUpdate { it.copy(renderResolution = resolution) } },
+        modifier = Modifier.testTag(SettingsTags.RESOLUTION),
+    )
+}
+
+private val RenderResolution.label: Int
+    get() = when (this) {
+        RenderResolution.UHD -> R.string.settings_resolution_uhd
+        RenderResolution.QHD -> R.string.settings_resolution_qhd
+        RenderResolution.FHD -> R.string.settings_resolution_fhd
+    }
 
 /** Last used: a switch, but until the launcher may see when apps were used, it says so and leads there. */
 @Composable

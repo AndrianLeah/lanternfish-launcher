@@ -89,6 +89,7 @@ class SettingsStore(
         val captions = booleanPreferencesKey("captions")
         val nightClockOnly = booleanPreferencesKey("night_clock_only")
         val checkUpdates = booleanPreferencesKey("check_updates")
+        val renderResolution = stringPreferencesKey("render_resolution")
 
         /** The removed "Stile" choice: still read, and dropped on the next write. */
         val legacyIconStyle = stringPreferencesKey("icon_style")
@@ -127,6 +128,7 @@ class SettingsStore(
             captions = this[Keys.captions] ?: d.captions,
             nightClockOnly = this[Keys.nightClockOnly] ?: d.nightClockOnly,
             checkUpdates = this[Keys.checkUpdates] ?: d.checkUpdates,
+            renderResolution = enumOr(this[Keys.renderResolution], d.renderResolution),
         )
     }
 
@@ -157,6 +159,7 @@ class SettingsStore(
         this[Keys.captions] = s.captions
         this[Keys.nightClockOnly] = s.nightClockOnly
         this[Keys.checkUpdates] = s.checkUpdates
+        this[Keys.renderResolution] = s.renderResolution.name
     }
 
     private fun decodeSizes(stored: String?): Map<String, TileSize> = stored.orEmpty().lines().mapNotNull { line ->

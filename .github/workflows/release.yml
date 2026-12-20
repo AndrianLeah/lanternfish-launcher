@@ -75,9 +75,24 @@ jobs:
             exit 1
           fi
           cp "$apk" lanternfish-launcher.apk
+          # The start-up profile for each range of Android, named by it, for the updater to install with the APK.
+          python3 -I - app/build/outputs/apk/release <<'PY'
+          import json, shutil, sys
+          out = sys.argv[1]
+          names = []
+          for entry in json.load(open(f"{out}/output-metadata.json")).get("baselineProfiles", []):
+              low, high = entry["minApi"], entry["maxApi"]
+              name = f"lanternfish-launcher-sdk{low}.dm" if high >= 1000 else f"lanternfish-launcher-sdk{low}-{high}.dm"
+              for dm in entry["baselineProfiles"]:
+                  shutil.copy(f"{out}/{dm}", name)
+                  names.append(name)
+          if not names:
+              sys.exit("::error::The build made no start-up profile")
+          print("Start-up profiles:", ", ".join(names))
+          PY
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" lanternfish-launcher.apk --verify-tag \
+          gh release create "$GITHUB_REF_NAME" lanternfish-launcher.apk lanternfish-launcher-sdk*.dm --verify-tag \
             --title "Lanternfish Launcher $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"

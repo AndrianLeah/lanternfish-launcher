@@ -58,6 +58,9 @@ internal object OpeningSaverTokens {
     val Badge = 226.dp
     val BadgeDigits = 132.sp
 
+    /** How fast the clock's shape turns, in radians a second. */
+    const val BADGE_TURN = 0.06f
+
     /** How long a photo takes to open over the one before it. */
     const val OPENING_MS = 1_900
     val Opening: TweenSpec<Float> = tween(OPENING_MS, easing = LinearEasing)

@@ -12,11 +12,18 @@ import android.view.View.MeasureSpec
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
@@ -395,5 +402,128 @@ class FullResolutionHostTest {
         assertSame(host.underlay, host.getChildAt(0))
         assertSame(host.content, host.getChildAt(1))
         assertNotNull(host.layerSize)
+    }
+
+    @Test
+    fun a1440RenderHeightGivesA2560x1440Layer() {
+        val host = laidOut(2f)
+        host.renderHeight = 1440
+        idle()
+        assertEquals(IntSize(2560, 1440), host.layerSize)
+        assertEquals(2560, host.content.width)
+    }
+
+    @Test
+    fun a1080RenderHeightAddsNoLayerAndDrawsInTheWindow() {
+        val host = laidOut(2f)
+        host.renderHeight = 1080
+        idle()
+        assertNull(host.layerSize)
+        assertTrue(host.drawsInWindow)
+        assertTrue(host.layers().isEmpty())
+        assertEquals(1920, host.content.width)
+    }
+
+    @Test
+    fun aNewRenderHeightWhileAttachedResizesTheLayer() {
+        val host = laidOut(2f)
+        host.renderHeight = 1440
+        idle()
+        host.renderHeight = 2160
+        idle()
+        assertEquals(IntSize(3840, 2160), host.layerSize)
+        assertEquals(3840, host.content.width)
+    }
+
+    /**
+     * The Resolution row is focused while it changes the height: the interface stays composed, so the focus stays on the
+     * row, and at each frame either the window shows it or a layer drawn from it at the layer's size.
+     */
+    @Test
+    fun aNewRenderHeightKeepsTheFocusAndAlwaysShowsTheInterface() {
+        val (host, window) = inWindow()
+        val row = FocusRequester()
+        var rowFocused = false
+        host.setContent {
+            Column {
+                Box(Modifier.size(FOCUSABLE_SIZE.dp).focusable())
+                Box(Modifier.size(FOCUSABLE_SIZE.dp).focusRequester(row).onFocusChanged { rowFocused = it.isFocused }.focusable())
+            }
+        }
+        idle()
+        row.requestFocus()
+        idle()
+        assertTrue(rowFocused)
+        for (height in listOf(1440, 1080, 2160)) {
+            host.renderHeight = height
+            idle()
+            window.frame()
+            assertTrue("shown at $height, before its surface", host.showsTheInterface())
+            // The layer's surface at its new size, as its holder reports it.
+            if (host.layerSize != null) host.onLayerReady()
+            idle()
+            window.frame()
+            assertTrue("focused at $height", rowFocused)
+            assertTrue("shown at $height", host.showsTheInterface())
+        }
+    }
+
+    /** A frame of the window, as a device draws it: the listeners are told, then the views are drawn. */
+    private fun Window.frame() {
+        viewTreeObserver.dispatchOnDraw()
+        draw(Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)))
+    }
+
+    /** The window shows the interface, or the layer does, last drawn from the content at its own size. */
+    private fun FullResolutionHost.showsTheInterface() = drawsInWindow || drawn.lastOrNull() == layerSize?.width
+
+    /** A video may switch the TV to 1080p and back: the chosen height holds when the 4K mode returns. */
+    @Test
+    fun theDisplayFallingTo1080pAndBackBringsTheCappedLayerBack() {
+        var scale = 2f
+        val host = laidOut(ScaleSource { scale })
+        host.renderHeight = 1440
+        scale = 1f
+        host.rescale()
+        assertNull(host.layerSize)
+        scale = 2f
+        host.rescale()
+        assertEquals(IntSize(2560, 1440), host.layerSize)
+    }
+
+    /** The screensaver sets the stored height before it shows: it is drawn at that height from its first frame. */
+    @Test
+    fun aRenderHeightSetBeforeAttachingIsUsedFromTheFirstLayout() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val host = FullResolutionHost(activity, ScaleSource { 2f }, recording)
+        host.renderHeight = 1080
+        activity.setContentView(host)
+        host.measure(exactly(1920), exactly(1080))
+        host.layout(0, 0, 1920, 1080)
+        idle()
+        assertNull(host.layerSize)
+        assertTrue(host.layers().isEmpty())
+    }
+
+    @Test
+    fun a4kTvOffersThreeRenderHeights() {
+        aTvAt4k()
+        val host = laidOut(2f)
+        assertEquals(listOf(2160, 1440, 1080), host.renderHeights(listOf(2160, 1440, 1080)))
+    }
+
+    @Test
+    fun a1080pTvOffersNoRenderHeight() {
+        val host = laidOut(1f)
+        assertEquals(emptyList<Int>(), host.renderHeights(listOf(2160, 1440, 1080)))
+    }
+
+    @Test
+    fun withoutADisplayNoRenderHeightIsOffered() =
+        assertEquals(emptyList<Int>(), View(ApplicationProvider.getApplicationContext()).renderHeights(listOf(2160, 1440, 1080)))
+
+    private companion object {
+        /** Any size: the boxes need one to take the focus. */
+        const val FOCUSABLE_SIZE = 10
     }
 }

@@ -119,6 +119,78 @@ class StartClockTest {
         assertTrue(clock.revealed)
     }
 
+    /** Frames 16 ms apart from [from] to [to]: a step longer than STEP_LIMIT_MILLIS would move the clock less. */
+    private fun StartClock.framesFrom(from: Float, to: Float) {
+        var t = from
+        while (t < to) {
+            t = minOf(t + FRAME, to)
+            at(t)
+        }
+    }
+
+    @Test
+    fun aQuietStartWaitsForCalmFramesThenFadesTheStillWithNoMotionOrEntrance() {
+        val clock = StartClock(loaded = false, still = false, playsMotion = false)
+        assertTrue(clock.showsStart && !clock.revealed)
+        val calm = clock.quietFromTheFirstFrame()
+        assertFalse(clock.begun)
+        assertTrue(clock.revealed)
+        assertFalse(clock.entering)
+        assertEquals(1f, clock.cover, 0f)
+        clock.framesFrom(calm, calm + StartTimeline.NAME_FADE_MILLIS / 2)
+        assertEquals(0.5f, clock.cover, 0.01f)
+        assertEquals(0.5f, clock.name, 0.01f)
+        assertTrue(clock.showsStart && clock.running && !clock.begun)
+        clock.framesFrom(calm + StartTimeline.NAME_FADE_MILLIS / 2, calm + StartTimeline.NAME_FADE_MILLIS)
+        assertEquals(0f, clock.cover, 0f)
+        assertFalse(clock.showsStart || clock.running || clock.entering || clock.begun)
+    }
+
+    @Test
+    fun aSkipDuringTheMotionEndsTheStartAndTheEntranceAtOnce() {
+        val clock = StartClock(loaded = false, still = false)
+        val calm = clock.quietFromTheFirstFrame()
+        clock.framesFrom(calm, calm + 300f)
+        assertTrue(clock.begun && clock.showsStart)
+        clock.skip()
+        assertFalse(clock.showsStart || clock.entering || clock.running)
+        assertTrue(clock.revealed)
+    }
+
+    /** Pressed during the still, a key makes the start leave by the fade as soon as the home is ready: no calm frames. */
+    @Test
+    fun aSkipDuringTheStillMakesAMotionStartLeaveByTheFade() {
+        val clock = StartClock(loaded = false, still = false)
+        clock.skip()
+        assertTrue(clock.showsStart && !clock.revealed)
+        clock.at(0f)
+        assertTrue(clock.revealed)
+        clock.framesFrom(0f, StartTimeline.NAME_FADE_MILLIS)
+        assertFalse(clock.showsStart || clock.running || clock.entering)
+        assertFalse(clock.begun)
+    }
+
+    @Test
+    fun aSkipDuringTheQuietFadeEndsItAtOnce() {
+        val clock = StartClock(loaded = false, still = false, playsMotion = false)
+        val calm = clock.quietFromTheFirstFrame()
+        clock.framesFrom(calm, calm + 100f)
+        clock.skip()
+        assertFalse(clock.showsStart || clock.running)
+    }
+
+    @Test
+    fun aSkipWithAnimationsOffChangesNothing() {
+        val clock = StartClock(loaded = false, still = true)
+        clock.skip()
+        clock.at(0f)
+        // As without the key: the name waits for calm frames.
+        assertTrue(clock.showsStart && !clock.revealed)
+        clock.framesFrom(0f, StartClock.CALM_FRAMES * FRAME)
+        assertFalse(clock.showsStart)
+        assertTrue(clock.revealed)
+    }
+
     private companion object {
         const val FRAME = 16f
     }

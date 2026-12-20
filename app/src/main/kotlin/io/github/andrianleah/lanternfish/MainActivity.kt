@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
 import io.github.andrianleah.lanternfish.core.data.CurrentSettings
@@ -20,6 +21,9 @@ import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.ui.LauncherRoot
 import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -46,7 +50,11 @@ class MainActivity : ComponentActivity() {
             openSettingsSection(intent)
         }
         // Drawn at the display's own resolution where it is larger than the window, as on a Shield at 4K.
-        setFullResolutionContent { LauncherTheme { LauncherRoot(entries, navigator, currentSettings.settings) } }
+        val host = setFullResolutionContent { LauncherTheme { LauncherRoot(entries, navigator, currentSettings.settings) } }
+        // At the resolution chosen in the settings, from the first frame once they are read, and at once when it changes.
+        lifecycleScope.launch {
+            currentSettings.settings.map { it.renderResolution.height }.distinctUntilChanged().collect { host.renderHeight = it }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
