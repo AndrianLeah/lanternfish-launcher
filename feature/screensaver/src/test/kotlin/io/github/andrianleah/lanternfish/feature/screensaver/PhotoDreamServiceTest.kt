@@ -17,11 +17,15 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
+import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.data.Photos
 import io.github.andrianleah.lanternfish.core.data.di.DataModule
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.settings.RenderResolution
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.core.testing.FakePhotos
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
@@ -68,6 +72,14 @@ class PhotoDreamServiceTest {
     /** No night clock: the slideshow runs at whatever hour the test does. */
     @BindValue @JvmField
     val settingsStore: SettingsStore = inMemorySettingsStore(LauncherSettings(photoFolder = FakePhotos.FOLDER, nightClockOnly = false))
+
+    /** The launcher's settings as the process keeps them, which the dream reads its resolution from. */
+    private val current = MutableStateFlow(LauncherSettings())
+
+    @BindValue @JvmField
+    val currentSettings: CurrentSettings = object : CurrentSettings {
+        override val settings: StateFlow<LauncherSettings> = current
+    }
 
     private var host: ActivityController<Activity>? = null
     private var dream: PhotoDreamService? = null
@@ -138,6 +150,14 @@ class PhotoDreamServiceTest {
         assertEquals(listOf(FakePhotos.FOLDER), fakePhotos.reads)
         // The photo just copied there was scanned, once.
         assertEquals(1, fakePhotos.scans)
+    }
+
+    @Test
+    fun drawsAtTheResolutionChosenInTheSettings() {
+        current.value = LauncherSettings(renderResolution = RenderResolution.FHD)
+        val dream = startDream()
+        val root = dream.window.findViewById<ViewGroup>(android.R.id.content)
+        assertEquals(1080, (root.getChildAt(0) as FullResolutionHost).renderHeight)
     }
 
     @Test

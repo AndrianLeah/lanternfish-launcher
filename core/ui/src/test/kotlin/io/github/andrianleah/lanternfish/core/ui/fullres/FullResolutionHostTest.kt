@@ -396,4 +396,80 @@ class FullResolutionHostTest {
         assertSame(host.content, host.getChildAt(1))
         assertNotNull(host.layerSize)
     }
+
+    @Test
+    fun a1440RenderHeightGivesA2560x1440Layer() {
+        val host = laidOut(2f)
+        host.renderHeight = 1440
+        idle()
+        assertEquals(IntSize(2560, 1440), host.layerSize)
+        assertEquals(2560, host.content.width)
+    }
+
+    @Test
+    fun a1080RenderHeightAddsNoLayerAndDrawsInTheWindow() {
+        val host = laidOut(2f)
+        host.renderHeight = 1080
+        idle()
+        assertNull(host.layerSize)
+        assertTrue(host.drawsInWindow)
+        assertTrue(host.layers().isEmpty())
+        assertEquals(1920, host.content.width)
+    }
+
+    @Test
+    fun aNewRenderHeightWhileAttachedResizesTheLayer() {
+        val host = laidOut(2f)
+        host.renderHeight = 1440
+        idle()
+        host.renderHeight = 2160
+        idle()
+        assertEquals(IntSize(3840, 2160), host.layerSize)
+        assertEquals(3840, host.content.width)
+    }
+
+    /** A video may switch the TV to 1080p and back: the chosen height holds when the 4K mode returns. */
+    @Test
+    fun theDisplayFallingTo1080pAndBackBringsTheCappedLayerBack() {
+        var scale = 2f
+        val host = laidOut(ScaleSource { scale })
+        host.renderHeight = 1440
+        scale = 1f
+        host.rescale()
+        assertNull(host.layerSize)
+        scale = 2f
+        host.rescale()
+        assertEquals(IntSize(2560, 1440), host.layerSize)
+    }
+
+    /** The screensaver sets the stored height before it shows: it is drawn at that height from its first frame. */
+    @Test
+    fun aRenderHeightSetBeforeAttachingIsUsedFromTheFirstLayout() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val host = FullResolutionHost(activity, ScaleSource { 2f }, recording)
+        host.renderHeight = 1080
+        activity.setContentView(host)
+        host.measure(exactly(1920), exactly(1080))
+        host.layout(0, 0, 1920, 1080)
+        idle()
+        assertNull(host.layerSize)
+        assertTrue(host.layers().isEmpty())
+    }
+
+    @Test
+    fun a4kTvOffersThreeRenderHeights() {
+        aTvAt4k()
+        val host = laidOut(2f)
+        assertEquals(listOf(2160, 1440, 1080), host.renderHeights(listOf(2160, 1440, 1080)))
+    }
+
+    @Test
+    fun a1080pTvOffersNoRenderHeight() {
+        val host = laidOut(1f)
+        assertEquals(emptyList<Int>(), host.renderHeights(listOf(2160, 1440, 1080)))
+    }
+
+    @Test
+    fun withoutADisplayNoRenderHeightIsOffered() =
+        assertEquals(emptyList<Int>(), View(ApplicationProvider.getApplicationContext()).renderHeights(listOf(2160, 1440, 1080)))
 }
