@@ -25,6 +25,8 @@ import io.github.andrianleah.lanternfish.core.data.ScreenScale
 import io.github.andrianleah.lanternfish.core.data.SystemPhotoThumbnails
 import io.github.andrianleah.lanternfish.core.data.Photos
 import io.github.andrianleah.lanternfish.core.data.ScreensaverSystemSettings
+import io.github.andrianleah.lanternfish.core.data.LastResolution
+import io.github.andrianleah.lanternfish.core.data.PreferencesLastResolution
 import io.github.andrianleah.lanternfish.core.data.StoredSettings
 import io.github.andrianleah.lanternfish.core.data.SystemScreensaver
 import io.github.andrianleah.lanternfish.core.data.UsageRepository
@@ -61,6 +63,8 @@ abstract class DataModule {
     @Binds abstract fun systemScreensaver(impl: ScreensaverSystemSettings): SystemScreensaver
 
     @Binds abstract fun currentSettings(impl: StoredSettings): CurrentSettings
+
+    @Binds abstract fun lastResolution(impl: PreferencesLastResolution): LastResolution
 
     @Binds abstract fun deviceInfo(impl: AboutReader): DeviceInfo
 
