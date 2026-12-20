@@ -21,6 +21,7 @@
     <string name="settings_clock_auto">Automatisch</string>
     <string name="settings_clock_24">24-uurs</string>
     <string name="settings_clock_12">12-uurs</string>
+    <string name="settings_resolution">Resolutie</string>
     <string name="settings_order">Volgorde van Alle apps</string>
     <string name="settings_order_alphabetical">Alfabetisch</string>
     <string name="settings_order_recent">Recent gebruikt</string>

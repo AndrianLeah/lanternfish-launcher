@@ -88,6 +88,7 @@ internal object SettingsTags {
     const val DEVICE_SETTINGS = "settings.device_settings"
     const val LAST_USED = "settings.lastUsed"
     const val CLOCK = "settings.clock"
+    const val RESOLUTION = "settings.resolution"
     const val ORDER = "settings.order"
     const val SYSTEM_APPS = "settings.systemApps"
     const val INTENSITY = "settings.intensity"
