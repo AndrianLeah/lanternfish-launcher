@@ -13,6 +13,14 @@ On Windows, use `.\gradlew.bat` in place of `./gradlew`.
 
 Press Home on the remote and choose Lanternfish Launcher when Android TV asks which launcher to use.
 
+A release build comes with its start-up profile, the rules in `app/src/main/baseline-prof.txt` and the libraries’ own, compiled for each range of Android into `app/build/outputs/apk/release/baselineProfiles/<n>/app-release.dm` (`output-metadata.json` says which range each is for). Install the APK with the one for the TV’s Android, so Android compiles it as it installs it, as an update from the launcher does:
+
+```sh
+adb install-multiple app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/baselineProfiles/1/app-release.dm
+```
+
+The two files must share their name before the extension, as they do there.
+
 The public APK uses a different signing key from development builds. To install it over a debug-signed build of the same app, first uninstall that build. Uninstalling clears its launcher settings.
 
 ## Try an update
@@ -23,7 +31,7 @@ A debug build can look for launcher updates on your computer instead of GitHub. 
 ./gradlew :app:assembleDebug -Planternfish.version=0.2.0 -Planternfish.releases=http://127.0.0.1:8765/latest.json
 ```
 
-Serve a `latest.json` shaped like [GitHub’s latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) (`tag_name`, `body`, and `assets` with `name`, `size` and `browser_download_url`) beside the newer APK, and forward the port with `adb reverse tcp:8765 tcp:8765`.
+Serve a `latest.json` shaped like [GitHub’s latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) (`tag_name`, `body`, and `assets` with `name`, `size` and `browser_download_url`) beside the newer APK, and forward the port with `adb reverse tcp:8765 tcp:8765`. A debug build gets no start-up profile, and a release build asks only GitHub: try a profile with `adb install-multiple`, as above.
 
 ## Checks
 

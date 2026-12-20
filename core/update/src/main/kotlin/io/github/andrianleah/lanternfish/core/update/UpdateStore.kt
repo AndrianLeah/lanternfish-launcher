@@ -49,6 +49,10 @@ class UpdateStore(private val dataStore: DataStore<Preferences>, private val onE
                     prefs[Keys.notes] = it.notes.joinToString("\n")
                     prefs[Keys.url] = it.apkUrl
                     prefs[Keys.size] = it.apkSize
+                    it.dexMetadata?.let { dm ->
+                        prefs[Keys.dmUrl] = dm.url
+                        prefs[Keys.dmSize] = dm.size
+                    }
                 }
             }
         } catch (e: IOException) {
@@ -60,8 +64,12 @@ class UpdateStore(private val dataStore: DataStore<Preferences>, private val onE
         val version = this[Keys.version]?.let(Version::parse)
         val url = this[Keys.url]
         val size = this[Keys.size]
+        val dmUrl = this[Keys.dmUrl]
+        val dmSize = this[Keys.dmSize]
+        // Saved by 0.5.2 or earlier, a release has no dex metadata.
+        val dexMetadata = if (dmUrl != null && dmSize != null) ReleaseFile(dmUrl, dmSize) else null
         val release = if (version != null && url != null && size != null) {
-            Release(version, this[Keys.notes].orEmpty().lines().filter { it.isNotEmpty() }, url, size)
+            Release(version, this[Keys.notes].orEmpty().lines().filter { it.isNotEmpty() }, url, size, dexMetadata)
         } else {
             null
         }
@@ -81,6 +89,8 @@ class UpdateStore(private val dataStore: DataStore<Preferences>, private val onE
         val notes = stringPreferencesKey("notes")
         val url = stringPreferencesKey("url")
         val size = longPreferencesKey("size")
+        val dmUrl = stringPreferencesKey("dm_url")
+        val dmSize = longPreferencesKey("dm_size")
         val pack = stringPreferencesKey("pack")
         val handedOver = stringPreferencesKey("handed_over")
         val handedOverAt = longPreferencesKey("handed_over_at")

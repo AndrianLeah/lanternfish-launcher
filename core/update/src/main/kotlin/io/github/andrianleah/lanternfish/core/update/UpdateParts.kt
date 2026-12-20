@@ -3,10 +3,10 @@ package io.github.andrianleah.lanternfish.core.update
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 
-/** A download's steps: progress, then the whole file or a failure. */
+/** A download's steps: progress, then the whole file, with the release's dex metadata when it came too, or a failure. */
 sealed interface Download {
     data class Progress(val bytes: Long, val total: Long) : Download
-    data class Done(val file: File) : Download
+    data class Done(val file: File, val dexMetadata: File? = null) : Download
     data class Failed(val bytes: Long, val total: Long) : Download
 }
 
@@ -14,7 +14,7 @@ sealed interface Download {
 interface ReleaseDownloader {
     fun download(release: Release): Flow<Download>
 
-    /** Deletes APKs an earlier run left behind. */
+    /** Deletes APKs, and their dex metadata, an earlier run left behind. */
     fun clean()
 }
 
@@ -41,7 +41,8 @@ interface ApkInstaller {
 
     fun canInstall(): Boolean
 
-    suspend fun install(apk: File): InstallResult
+    /** Hands [apk] to Android, with [dexMetadata], the profile it compiles the app with as it installs it, when there is one. */
+    suspend fun install(apk: File, dexMetadata: File? = null): InstallResult
 
     /** Drops a session that waits for the user. */
     fun abandon(sessionId: Int)

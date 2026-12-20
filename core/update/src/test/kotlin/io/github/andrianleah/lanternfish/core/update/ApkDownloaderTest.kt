@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -19,6 +20,8 @@ class ApkDownloaderTest {
     private var status = 200
     private var body = ByteArray(0)
     private var userAgent: String? = null
+    private var dmStatus = 200
+    private var dmBody = ByteArray(0)
 
     @Before
     fun start() {
@@ -26,6 +29,10 @@ class ApkDownloaderTest {
             userAgent = exchange.requestHeaders.getFirst("User-Agent")
             exchange.sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
             exchange.responseBody.use { it.write(body) }
+        }
+        server.createContext("/a.dm") { exchange ->
+            exchange.sendResponseHeaders(dmStatus, if (dmBody.isEmpty()) -1 else dmBody.size.toLong())
+            exchange.responseBody.use { it.write(dmBody) }
         }
         server.start()
     }
@@ -39,6 +46,12 @@ class ApkDownloaderTest {
     private fun release(size: Long) = Release(Version(1, 1, 0), emptyList(), "http://127.0.0.1:${server.address.port}/a.apk", size)
 
     private fun apks() = dir.listFiles().orEmpty().filter { it.name.endsWith(".apk") }
+
+    private fun dms() = dir.listFiles().orEmpty().filter { it.name.endsWith(".dm") }
+
+    private fun withDm(size: Long) = release(600_000).copy(dexMetadata = ReleaseFile("http://127.0.0.1:${server.address.port}/a.dm", size))
+
+    private fun done(release: Release) = runBlocking { ApkDownloader(dir, "LanternfishLauncher/0.1.0").download(release).toList().last() as Download.Done }
 
     @Test
     fun wholeFileIsDone() = runBlocking {
@@ -79,6 +92,43 @@ class ApkDownloaderTest {
     @Test
     fun cleanDeletesLeftoverApks() {
         File(dir, "x.apk").writeText("old")
+        File(dir, "keep.txt").writeText("keep")
+        ApkDownloader(dir, "LanternfishLauncher/0.1.0").clean()
+        assertEquals(listOf("keep.txt"), dir.listFiles().orEmpty().map { it.name })
+    }
+
+    @Test
+    fun theDexMetadataComesWithTheApk() {
+        body = ByteArray(600_000)
+        dmBody = ByteArray(4_000) { 7 }
+        val done = done(withDm(4_000))
+        assertEquals(600_000L, done.file.length())
+        val dm = checkNotNull(done.dexMetadata)
+        assertEquals(4_000L, dm.length())
+        assertTrue(dm.name.endsWith(".dm"))
+    }
+
+    @Test
+    fun aMissingDexMetadataStillGivesTheApkAlone() {
+        body = ByteArray(600_000)
+        dmStatus = 404
+        val done = done(withDm(4_000))
+        assertEquals(600_000L, done.file.length())
+        assertNull(done.dexMetadata)
+        assertEquals(emptyList<File>(), dms())
+    }
+
+    @Test
+    fun aDexMetadataOfTheWrongSizeIsDropped() {
+        body = ByteArray(600_000)
+        dmBody = ByteArray(10)
+        assertNull(done(withDm(4_000)).dexMetadata)
+        assertEquals(emptyList<File>(), dms())
+    }
+
+    @Test
+    fun cleanDeletesLeftoverDexMetadataToo() {
+        File(dir, "x.dm").writeText("old")
         File(dir, "keep.txt").writeText("keep")
         ApkDownloader(dir, "LanternfishLauncher/0.1.0").clean()
         assertEquals(listOf("keep.txt"), dir.listFiles().orEmpty().map { it.name })

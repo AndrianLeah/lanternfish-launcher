@@ -48,6 +48,15 @@ class Updater(
     private var handed: Release? = null
     private var waiting: Job? = null
 
+    /** Whether the release handed to Android came with its dex metadata. */
+    private var handedWithDexMetadata = false
+
+    /**
+     * Android refused an install that came with dex metadata: until the launcher starts again, an update installs its
+     * APK alone, so a bad profile can never stop an update.
+     */
+    private var apkAlone = false
+
     /** Reads what the last run found; every check waits for it. */
     private val loading: Job = scope.launch {
         record = store.load()
@@ -72,11 +81,18 @@ class Updater(
                         // Android replaces the launcher and starts it again.
                         PackageInstaller.STATUS_SUCCESS -> Unit
                         PackageInstaller.STATUS_FAILURE_ABORTED -> settle(UpdateState.Available(release))
-                        else -> settle(UpdateState.InstallFailed(release))
+                        else -> if (handedWithDexMetadata && !apkAlone) installApkAlone(release) else settle(UpdateState.InstallFailed(release))
                     }
                 }
             }
         }
+    }
+
+    /** Installs [release] again at once, without its dex metadata: the user asked for it already. */
+    private fun installApkAlone(release: Release) {
+        apkAlone = true
+        settle(UpdateState.Available(release))
+        install()
     }
 
     /** Android is done with the release it had. */
@@ -225,7 +241,7 @@ class Updater(
 
     /** Follows the download to its end and hands the file to Android. */
     private suspend fun collectDownload(release: Release) {
-        downloader.download(release).collect { step ->
+        downloader.download(if (apkAlone) release.copy(dexMetadata = null) else release).collect { step ->
             when (step) {
                 is Download.Progress -> _state.value = UpdateState.Downloading(release, step.bytes, step.total)
                 is Download.Failed -> _state.value = UpdateState.DownloadFailed(release)
@@ -238,6 +254,7 @@ class Updater(
         if (!inFront) {
             // Another app is in front: the offer waits, instead of Android asking over it.
             done.file.delete()
+            done.dexMetadata?.delete()
             _state.value = UpdateState.Available(release)
             return
         }
@@ -246,7 +263,8 @@ class Updater(
         record = record.copy(handedOver = HandedOver(release.version, clock()))
         store.save(record)
         handed = release
-        when (installer.install(done.file)) {
+        handedWithDexMetadata = done.dexMetadata != null
+        when (installer.install(done.file, done.dexMetadata)) {
             // Left alone: an answer may already have arrived.
             InstallResult.Started -> Unit
             InstallResult.NeedsPermission -> settle(UpdateState.NeedsPermission(release))

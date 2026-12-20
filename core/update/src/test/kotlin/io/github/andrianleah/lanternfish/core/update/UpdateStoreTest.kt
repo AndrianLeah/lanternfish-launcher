@@ -2,6 +2,7 @@ package io.github.andrianleah.lanternfish.core.update
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.andrianleah.lanternfish.core.testing.InMemoryPreferences
@@ -51,5 +52,26 @@ class UpdateStoreTest {
         assertEquals(UpdateRecord(), store.load())
         store.save(record)
         assertEquals(2, errors.size)
+    }
+
+    @Test
+    fun theDexMetadataRoundTrips() = runTest {
+        val store = UpdateStore(InMemoryPreferences())
+        val withDm = record.copy(launcher = record.launcher!!.copy(dexMetadata = ReleaseFile("https://x/a-sdk28-30.dm", 40_000)))
+        store.save(withDm)
+        assertEquals(withDm, store.load())
+    }
+
+    /** A pending update saved by 0.5.2 has no dex metadata: it loads, and installs without one. */
+    @Test
+    fun aRecordWithoutDexMetadataLoadsWithNone() = runTest {
+        val saved = preferencesOf(
+            stringPreferencesKey("version") to "0.6.0",
+            stringPreferencesKey("notes") to "One",
+            stringPreferencesKey("url") to "https://x/a.apk",
+            longPreferencesKey("size") to 600_000L,
+        )
+        val store = UpdateStore(InMemoryPreferences(saved))
+        assertEquals(Release(Version(0, 6, 0), listOf("One"), "https://x/a.apk", 600_000), store.load().launcher)
     }
 }

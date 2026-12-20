@@ -1,0 +1,13 @@
+# The launcher's own code, compiled ahead of time as it installs: the start, the home, the settings and the
+# screensaver run compiled from the first start after an install or update, instead of interpreted until the device's
+# nightly compile. The libraries' own profiles (Compose, AndroidX) are merged in by the build.
+HSPLio/github/andrianleah/lanternfish/**->**(**)**
+Lio/github/andrianleah/lanternfish/**;
+# The libraries the start runs that bring no profile of their own: the shapes and their morphs (R8 merges much of them
+# into the launcher's own classes), coroutines and the Kotlin runtime. R8 drops what the launcher doesn't use.
+HSPLandroidx/graphics/shapes/**->**(**)**
+Landroidx/graphics/shapes/**;
+HSPLkotlinx/coroutines/**->**(**)**
+Lkotlinx/coroutines/**;
+HSPLkotlin/**->**(**)**
+Lkotlin/**;
