@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.core.settings
 
+import io.github.andrianleah.lanternfish.core.apps.HomeList
+
 data class LauncherSettings(
     val homeApps: List<String> = emptyList(),
     val showLastUsed: Boolean = true,
@@ -39,6 +41,10 @@ data class LauncherSettings(
 
     /** What is behind the home: the chosen [background] with BLOCKS, and nothing with the styles that fill the screen. */
     val homeBackground: Background get() = if (homeStyle == HomeStyle.BLOCKS) background else Background.BLACK
+
+    /** Without [pkg] on the home, and without what was chosen for it there. */
+    fun withoutHomeApp(pkg: String): LauncherSettings =
+        copy(homeApps = HomeList.remove(homeApps, pkg), tileSizes = tileSizes - pkg)
 
     companion object {
         /** Lanternfish Icon Pack: the launcher's own icons, in their own app. */

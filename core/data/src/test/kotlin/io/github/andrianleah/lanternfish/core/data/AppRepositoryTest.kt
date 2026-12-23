@@ -28,6 +28,10 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import io.github.andrianleah.lanternfish.core.testing.testApp
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.robolectric.Shadows.shadowOf
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -112,6 +116,33 @@ class AppRepositoryTest {
         )
         shadowOf(android.os.Looper.getMainLooper()).idle()
         repo.await { "sd.app" in it }
+        repo.close()
+    }
+
+    /** An update sends two broadcasts at once, and the first one's query may take longer: the newest list stays. */
+    @Test
+    fun aSlowQueryNeverReplacesTheListOfALaterOne() {
+        val queries = AtomicInteger()
+        val started = CountDownLatch(1)
+        val slow = CountDownLatch(1)
+        val repo = AppRepository(context, scope) {
+            when (queries.incrementAndGet()) {
+                1 -> {
+                    started.countDown()
+                    slow.await(2, TimeUnit.SECONDS)
+                    Listed(listOf(testApp("app.old")), emptySet())
+                }
+                else -> Listed(listOf(testApp("app.new")), emptySet())
+            }
+        }
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        repo.refresh()
+        // Time for a second query beside the first, where there can be one.
+        Thread.sleep(200)
+        slow.countDown()
+        repo.await { "app.new" in it }
+        Thread.sleep(200)
+        assertEquals(listOf("app.new"), repo.apps.value.map { it.packageName })
         repo.close()
     }
 

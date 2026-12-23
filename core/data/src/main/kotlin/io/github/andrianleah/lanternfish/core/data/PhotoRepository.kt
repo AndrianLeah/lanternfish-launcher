@@ -53,7 +53,8 @@ class PhotoRepository internal constructor(
         if (folder.isEmpty()) return emptyList()
         if (isStale(folder)) {
             val files = withContext(Dispatchers.IO) { filesOnDisk(folder) }
-            withTimeoutOrNull(SCAN_TIMEOUT_MS) { scan(files) }
+            // They may be gone since the look, and the scanner says nothing about none.
+            if (files.isNotEmpty()) withTimeoutOrNull(SCAN_TIMEOUT_MS) { scan(files) }
         }
         return read(folder)
     }

@@ -156,15 +156,17 @@ class IconRepository(
     private fun loadPack(pkg: String): IconPackIndex? = try {
         val res = context.packageManager.getResourcesForApplication(pkg)
         val id = res.getIdentifier("appfilter", "xml", pkg)
-        val parser: XmlPullParser = if (id != 0) {
-            res.getXml(id)
+        if (id != 0) {
+            res.getXml(id).use(::packIndex)
         } else {
-            Xml.newPullParser().apply { setInput(res.assets.open("appfilter.xml"), null) }
+            res.assets.open("appfilter.xml").use { file -> packIndex(Xml.newPullParser().apply { setInput(file, null) }) }
         }
-        IconPackIndex.fromItems(AppFilterParser.items(parser).toList().asSequence())
     } catch (_: Exception) {
         null
     }
+
+    /** Read to its end first: a file that breaks off half way gives no index, not half of one. */
+    private fun packIndex(parser: XmlPullParser) = IconPackIndex.fromItems(AppFilterParser.items(parser).toList().asSequence())
 
     /** Whether [pkg]'s application carries [GLYPHS_MARKER] set to true; false when it is missing. */
     private fun hasGlyphMarker(pkg: String): Boolean = try {

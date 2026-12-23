@@ -61,7 +61,7 @@ class HomeAppsStore @Inject constructor(
         }
         scope.launch {
             installedApps.packageEvents.filter { it.uninstalled }.collect { event ->
-                settingsStore.update { it.copy(homeApps = HomeList.remove(it.homeApps, event.packageName), tileSizes = it.tileSizes - event.packageName) }
+                settingsStore.update { it.withoutHomeApp(event.packageName) }
             }
         }
     }
@@ -69,7 +69,7 @@ class HomeAppsStore @Inject constructor(
     fun add(pkg: String) = edit { HomeList.add(it, pkg) }
 
     fun remove(pkg: String) {
-        scope.launch { settingsStore.update { it.copy(homeApps = HomeList.remove(it.homeApps, pkg), tileSizes = it.tileSizes - pkg) } }
+        scope.launch { settingsStore.update { it.withoutHomeApp(pkg) } }
     }
 
     /** The size of [pkg]'s tile on the board, kept until the app leaves the home. */

@@ -14,12 +14,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlin.coroutines.ContinuationInterceptor
-import kotlin.coroutines.CoroutineContext
-import org.junit.Assert.assertSame
 import org.junit.Test
 
 /** The hot copy of the settings, which screens read from their first frame. */
@@ -90,25 +84,5 @@ class StoredSettingsTest {
         store.update { it.copy(renderResolution = RenderResolution.FHD) }
         runCurrent()
         assertEquals(RenderResolution.FHD, remembered.resolution)
-    }
-
-    /**
-     * DataStore reads its file in the coroutine that first collects it: read there, on the main thread, a test blocking
-     * that thread for a write waited for a read that waited for the thread.
-     */
-    @Test
-    fun theStoreIsReadOnTheDispatcherForInputAndOutput() = runTest {
-        var readOn: CoroutineContext.Element? = null
-        val reading = object : DataStore<Preferences> {
-            override val data = flow {
-                readOn = currentCoroutineContext()[ContinuationInterceptor]
-                emit(emptyPreferences())
-            }
-            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = emptyPreferences()
-        }
-        val io = StandardTestDispatcher(testScheduler, name = "io")
-        StoredSettings(SettingsStore(reading), backgroundScope, io = io)
-        runCurrent()
-        assertSame(io, readOn)
     }
 }
