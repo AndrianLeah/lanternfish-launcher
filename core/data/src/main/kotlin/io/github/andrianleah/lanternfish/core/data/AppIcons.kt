@@ -6,6 +6,9 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import java.util.Locale
 
+/** An installed icon pack. */
+data class IconPack(val packageName: String, val label: String)
+
 /** Icons and brand colours of the installed apps, and the installed icon packs. */
 interface AppIcons {
     /**
@@ -17,8 +20,7 @@ interface AppIcons {
     /** The colour of [app]'s banner or icon; null when it has neither. */
     suspend fun brand(app: AppEntry): Argb?
 
-    /** (package, label) of the installed icon packs. */
-    fun installedPacks(): List<Pair<String, String>>
+    fun installedPacks(): List<IconPack>
 
     /** Drops what is kept for [pkg], after the system installed, updated or removed it. */
     suspend fun forget(pkg: String)

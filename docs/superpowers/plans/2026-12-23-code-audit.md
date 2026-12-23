@@ -44,9 +44,9 @@ An audit of every module's main code at `d810a47`, and the work that follows fro
 Work is on the branch `code-audit`, one commit for each piece that passes its tests. To pick it up again, start from the first open box.
 
 - [x] B1 to B6, each with a test that failed before the fix, and the build check for B3 (`StorageCheckTest`)
-- [ ] The rule for B3 in `docs/development.md`
+- [x] The rule for B3 in `docs/development.md`
 - [x] R1 settings
-- [ ] R2 named types
+- [x] R2 named types
 - [ ] R3 options
 - [ ] R4 settings sections
 - [ ] R5 tickers

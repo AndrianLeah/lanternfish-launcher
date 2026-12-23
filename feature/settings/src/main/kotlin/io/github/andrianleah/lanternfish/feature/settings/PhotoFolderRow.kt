@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import io.github.andrianleah.lanternfish.core.data.FolderPlace
 import io.github.andrianleah.lanternfish.core.data.PictureFolder
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
@@ -58,7 +59,7 @@ internal fun PhotoFolderRow(
 
 /** A path as people read it: no slash at the end, "/" for the storage itself, and "USB" before another volume's. */
 private fun folderName(path: String): String {
-    val (volume, folder) = PictureFolder.split(path)
+    val (volume, folder) = FolderPlace.of(path)
     val name = folder.trim('/').ifEmpty { "/" }
     return if (volume == null) name else "USB · $name"
 }

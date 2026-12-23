@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.result.contract.ActivityResultContract
@@ -229,7 +230,7 @@ class SettingsEntryTest {
     @Test
     fun openPackRowLaunchesThePack() {
         // The pack is installed: the catalogue's packs have it, and the row sits above Icon pack.
-        appIcons.packs.value = listOf(LauncherSettings.DEFAULT_ICON_PACK to "Lanternfish Icon Pack")
+        appIcons.packs.value = listOf(IconPack(LauncherSettings.DEFAULT_ICON_PACK, "Lanternfish Icon Pack"))
         show(SettingsSection.ICONS)
         press(Key.DirectionRight)
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertIsFocused()

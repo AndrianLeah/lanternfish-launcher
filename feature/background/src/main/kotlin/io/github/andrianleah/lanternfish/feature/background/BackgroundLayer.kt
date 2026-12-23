@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.andrianleah.lanternfish.core.color.BackgroundTint
+import io.github.andrianleah.lanternfish.core.color.ShaderPoint
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.ui.fullres.LocalUnderlay
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
@@ -36,11 +37,11 @@ internal object BackgroundTags {
 fun BackgroundLayer(
     kind: Background,
     tint: BackgroundTint,
-    focus: Pair<Float, Float>?,
+    focus: ShaderPoint?,
     gain: Float,
     running: Boolean,
     modifier: Modifier = Modifier,
-    focusKey: Any? = null,
+    focusKey: String? = null,
 ) {
     if (!kind.isAnimated) return
     val underlay = LocalUnderlay.current
@@ -52,7 +53,7 @@ fun BackgroundLayer(
     val update: (BackgroundView) -> Unit = { view ->
         view.renderer.setTint(tint)
         view.renderer.setGain(gain)
-        focus?.let { (x, y) -> view.renderer.setFocus(x, y) }
+        focus?.let(view.renderer::setFocus)
         view.setFocusKey(focusKey)
         view.setRunning(running)
     }

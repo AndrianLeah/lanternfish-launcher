@@ -82,7 +82,7 @@ class CatalogStore @Inject constructor(
      * (package, label) of the installed icon packs, asked again whenever the installed apps or any package change: a
      * pack has no launcher activity, so only its package event says it was installed or removed.
      */
-    val iconPacks: Flow<List<Pair<String, String>>> = combine(installed, iconChanges) { _, _ -> }
+    val iconPacks: Flow<List<IconPack>> = combine(installed, iconChanges) { _, _ -> }
         .mapLatest { withContext(Dispatchers.IO) { appIcons.installedPacks() } }
 
     /** Set once the home has its first value: the catalogue waits for it, so at a cold start the home comes first. */

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
 import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.data.PackageEvent
@@ -163,9 +164,9 @@ class SettingsViewModelTest {
 
     @Test
     fun iconPacksAreTheInstalledOnes() = test {
-        appIcons.packs.value = listOf("pack.a" to "Pacchetto A")
+        appIcons.packs.value = listOf(IconPack("pack.a", "Pacchetto A"))
         val vm = create()
-        assertEquals(listOf("pack.a" to "Pacchetto A"), vm.iconPacks.first { it.isNotEmpty() })
+        assertEquals(listOf(IconPack("pack.a", "Pacchetto A")), vm.iconPacks.first { it.isNotEmpty() })
     }
 
     @Test

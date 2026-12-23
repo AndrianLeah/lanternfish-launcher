@@ -67,7 +67,7 @@ class PhotoRepository internal constructor(
             while (cursor.moveToNext()) {
                 val folder = cursor.getString(path) ?: continue
                 val on = cursor.getString(volume)
-                counts.merge(if (on == null || on == OWN_VOLUME) folder else PictureFolder.onVolume(on, folder), 1, Int::plus)
+                counts.merge(FolderPlace(on.takeIf { it != OWN_VOLUME }, folder).path, 1, Int::plus)
             }
         }
         // The disk knows best where it can be read: new files, and those deleted since. Other volumes are MediaStore's.
@@ -131,7 +131,7 @@ class PhotoRepository internal constructor(
 
     /** The image files of [folder] when it is on the device's own storage; another volume's are only MediaStore's. */
     private fun filesOnDisk(folder: String): List<String> {
-        val (volume, path) = PictureFolder.split(folder)
+        val (volume, path) = FolderPlace.of(folder)
         return if (volume == null) filesIn(path) else emptyList()
     }
 
@@ -141,13 +141,13 @@ class PhotoRepository internal constructor(
      * "Volume external_primary not found" until the device has attached its storage, a while after the home shows.
      */
     private fun <T> query(projection: Array<String>, folder: String? = null, read: (Cursor) -> T): T? {
-        val (volume, path) = folder?.let(PictureFolder::split) ?: (null to null)
+        val place = folder?.let(FolderPlace::of)
         return try {
             context.contentResolver.query(
                 COLLECTION,
                 projection,
-                path?.let { "${MediaStore.Images.Media.RELATIVE_PATH} = ? AND ${MediaStore.Images.Media.VOLUME_NAME} = ?" },
-                path?.let { arrayOf(it, volume ?: OWN_VOLUME) },
+                place?.let { "${MediaStore.Images.Media.RELATIVE_PATH} = ? AND ${MediaStore.Images.Media.VOLUME_NAME} = ?" },
+                place?.let { arrayOf(it.folder, it.volume ?: OWN_VOLUME) },
                 null,
             )?.use(read)
         } catch (e: RuntimeException) {

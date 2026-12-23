@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
 import io.github.andrianleah.lanternfish.designsystem.components.IconPreview
@@ -33,7 +34,7 @@ import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 @Composable
 internal fun SectionIcons(
     settings: LauncherSettings,
-    iconPacks: List<Pair<String, String>>,
+    iconPacks: List<IconPack>,
     iconPreview: List<IconSource>,
     packUpdate: String?,
     firstRow: FocusRequester,
@@ -56,9 +57,9 @@ internal fun SectionIcons(
             iconPreview.forEach { IconPreview(it) }
         }
         // Only while Lanternfish's own pack is installed: the row is the way into its screen.
-        val packInstalled = iconPacks.any { it.first == LauncherSettings.DEFAULT_ICON_PACK }
+        val packInstalled = iconPacks.any { it.packageName == LauncherSettings.DEFAULT_ICON_PACK }
         // A pack that is no longer installed counts as none: its icons are gone.
-        val pack = settings.iconPack.takeIf { stored -> iconPacks.any { it.first == stored } }
+        val pack = settings.iconPack.takeIf { stored -> iconPacks.any { it.packageName == stored } }
             ?: LauncherSettings.NO_ICON_PACK
         RowGroup {
             if (packInstalled) {
@@ -82,7 +83,7 @@ internal fun SectionIcons(
                     description = stringResource(
                         if (iconPacks.isEmpty()) R.string.settings_icon_pack_description_none else R.string.settings_icon_pack_description,
                     ),
-                    options = listOf(LauncherSettings.NO_ICON_PACK to stringResource(R.string.settings_icon_pack_none)) + iconPacks,
+                    options = listOf(LauncherSettings.NO_ICON_PACK to stringResource(R.string.settings_icon_pack_none)) + iconPacks.map { it.packageName to it.label },
                     selected = pack,
                     onSelect = { chosen -> onUpdate { it.copy(iconPack = chosen) } },
                     openSheet = openSheet,

@@ -8,6 +8,7 @@ import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.data.AppActions
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.data.DeviceInfo
 import io.github.andrianleah.lanternfish.core.data.HomeApps
@@ -62,7 +63,7 @@ class SettingsViewModel @Inject constructor(
     private val catalog: Flow<List<CatalogApp>> = catalogStore.apps.filterNotNull()
 
     /** (package, label) of the installed icon packs, asked again whenever a package changes. */
-    val iconPacks: StateFlow<List<Pair<String, String>>> = catalogStore.iconPacks
+    val iconPacks: StateFlow<List<IconPack>> = catalogStore.iconPacks
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** About: the launcher, the device and how many apps All apps lists; null until the first read. */

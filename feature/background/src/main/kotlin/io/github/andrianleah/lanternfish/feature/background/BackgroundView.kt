@@ -25,7 +25,7 @@ class BackgroundView(context: Context, kind: Background, scale: Float = 1f) : GL
     )
     private val choreographer = Choreographer.getInstance()
     private var running = false
-    private var focusKey: Any? = null
+    private var focusKey: String? = null
 
     private val everyOtherVsync = object : Choreographer.FrameCallback {
         private var skip = false
@@ -68,12 +68,12 @@ class BackgroundView(context: Context, kind: Background, scale: Float = 1f) : GL
     }
 
     /** What has focus: the app's package. A change to another non-null key restarts the ripple and changes the shape. */
-    fun setFocusKey(key: Any?) {
+    fun setFocusKey(key: String?) {
         if (key == focusKey) return
         focusKey = key
         if (key == null) return
         renderer.restartPulse()
-        renderer.setShape(ShapeTable.indexFor(key.toString()))
+        renderer.setShape(ShapeTable.indexFor(key))
     }
 
     override fun onAttachedToWindow() {

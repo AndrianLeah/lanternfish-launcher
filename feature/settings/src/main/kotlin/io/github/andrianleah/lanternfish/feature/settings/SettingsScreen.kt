@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
@@ -67,12 +68,12 @@ import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
 /**
- * What the settings show: the settings, the installed icon packs (package, label), About, the Icons preview, where
+ * What the settings show: the settings, the installed icon packs, About, the Icons preview, where
  * the launcher's update stands and the version Lanternfish's own pack can update to.
  */
 data class SettingsUiState(
     val settings: LauncherSettings,
-    val iconPacks: List<Pair<String, String>>,
+    val iconPacks: List<IconPack>,
     val about: AboutInfo?,
     val iconPreview: List<IconSource>,
     val homeCount: Int,

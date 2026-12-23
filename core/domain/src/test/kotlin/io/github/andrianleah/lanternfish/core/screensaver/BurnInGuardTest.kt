@@ -9,8 +9,8 @@ import org.junit.Test
 class BurnInGuardTest {
     @Test
     fun clockOffsetsStayWithin32AndChangeEveryMinute() {
-        assertEquals(32 to 0, BurnInGuard.clockOffset(0))
-        assertEquals(0 to 32, BurnInGuard.clockOffset(2))
+        assertEquals(ClockOffset(32, 0), BurnInGuard.clockOffset(0))
+        assertEquals(ClockOffset(0, 32), BurnInGuard.clockOffset(2))
         for (m in -20L..40L) {
             val (x, y) = BurnInGuard.clockOffset(m)
             assertTrue(abs(x) <= 32 && abs(y) <= 32)

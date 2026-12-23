@@ -69,13 +69,13 @@ class IconRepository(
     private val brandCache = HashMap<String, Argb?>()
     private val brandLock = Mutex()
 
-    /** (package, label) of the installed icon packs, found through the two theme actions. */
-    override fun installedPacks(): List<Pair<String, String>> {
+    /** The installed icon packs, found through the two theme actions. */
+    override fun installedPacks(): List<IconPack> {
         val pm = context.packageManager
         return THEME_ACTIONS
             .flatMap { pm.queryIntentActivities(Intent(it), 0) }
-            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
-            .distinctBy { it.first }
+            .map { IconPack(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .distinctBy { it.packageName }
     }
 
     /** The pack's index, read once and kept, also when the pack is missing, until [forget]. */

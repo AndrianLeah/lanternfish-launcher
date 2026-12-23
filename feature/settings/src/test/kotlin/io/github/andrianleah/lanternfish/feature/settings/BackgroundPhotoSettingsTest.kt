@@ -218,7 +218,7 @@ class BackgroundPhotoSettingsTest {
 
     @Test
     fun aFolderOnAUsbDriveSaysSo() {
-        val usb = PictureFolder.onVolume("1a2b-3c4d", "Pictures/Trips/")
+        val usb = "//1a2b-3c4d/Pictures/Trips/"
         photos = photos.copy(folders = photos.folders.orEmpty() + PictureFolder(usb, 7))
         settings = settings.copy(backgroundFolder = usb)
         show()

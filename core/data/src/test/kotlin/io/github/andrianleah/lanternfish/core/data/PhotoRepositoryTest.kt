@@ -168,7 +168,7 @@ class FakeMediaStore : ContentProvider() {
         sortOrder: String?,
     ): Cursor = MatrixCursor(projection).apply {
         failure?.let { throw it }
-        val all = images.flatMap { (folder, names) -> names.map { PictureFolder.split(folder) to it } }
+        val all = images.flatMap { (folder, names) -> names.map { FolderPlace.of(folder) to it } }
         all.forEachIndexed { i, (place, name) ->
             val (volume, path) = place.let { (volume, path) -> (volume ?: MediaStore.VOLUME_EXTERNAL_PRIMARY) to path }
             if (selectionArgs == null || selectionArgs.toList() == listOf(path, volume)) addRow(
