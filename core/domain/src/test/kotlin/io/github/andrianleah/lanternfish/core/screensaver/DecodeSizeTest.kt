@@ -6,9 +6,9 @@ import org.junit.Test
 class DecodeSizeTest {
     @Test
     fun targetSizeCapsLongEdge() {
-        assertEquals(1920 to 1440, DecodeSize.target(8000, 6000))
-        assertEquals(1440 to 1920, DecodeSize.target(6000, 8000))
-        assertEquals(1000 to 800, DecodeSize.target(1000, 800))
+        assertEquals(PixelSize(1920, 1440), DecodeSize.target(8000, 6000))
+        assertEquals(PixelSize(1440, 1920), DecodeSize.target(6000, 8000))
+        assertEquals(PixelSize(1000, 800), DecodeSize.target(1000, 800))
     }
 
     // The drawn edge is in the display's pixels already: under a host the interface is laid out at the display's size.

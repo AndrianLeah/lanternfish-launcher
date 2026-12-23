@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import androidx.compose.ui.test.onNodeWithText
 import androidx.activity.ComponentActivity
@@ -218,7 +219,7 @@ class BackgroundPhotoSettingsTest {
 
     @Test
     fun aFolderOnAUsbDriveSaysSo() {
-        val usb = PictureFolder.onVolume("1a2b-3c4d", "Pictures/Trips/")
+        val usb = "//1a2b-3c4d/Pictures/Trips/"
         photos = photos.copy(folders = photos.folders.orEmpty() + PictureFolder(usb, 7))
         settings = settings.copy(backgroundFolder = usb)
         show()

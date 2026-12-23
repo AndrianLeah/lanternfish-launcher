@@ -8,6 +8,7 @@ import android.opengl.GLSurfaceView
 import android.util.Log
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.color.BackgroundTint
+import io.github.andrianleah.lanternfish.core.color.ShaderPoint
 import io.github.andrianleah.lanternfish.core.color.ColorFade
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
@@ -65,7 +66,7 @@ class BackgroundRenderer(
     // Written on the main thread, read on the GL thread.
     @Volatile private var tint = BackgroundTint.Default
 
-    @Volatile private var focus: Pair<Float, Float>? = null
+    @Volatile private var focus: ShaderPoint? = null
 
     @Volatile private var gain = 1f
 
@@ -104,9 +105,9 @@ class BackgroundRenderer(
         tint = t
     }
 
-    /** The focused card's centre in shader space (see `ShaderPoint`); the glow eases toward it. */
-    fun setFocus(x: Float, y: Float) {
-        focus = x to y
+    /** The focused card's centre; the glow eases toward it. */
+    fun setFocus(point: ShaderPoint) {
+        focus = point
     }
 
     fun setGain(g: Float) {

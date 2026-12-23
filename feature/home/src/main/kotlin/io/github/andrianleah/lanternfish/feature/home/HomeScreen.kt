@@ -3,9 +3,6 @@ package io.github.andrianleah.lanternfish.feature.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,24 +10,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.TileSize
-import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
-import io.github.andrianleah.lanternfish.designsystem.ComponentColors
-import io.github.andrianleah.lanternfish.designsystem.components.BlockAdd
-import io.github.andrianleah.lanternfish.designsystem.components.BlockCard
-import io.github.andrianleah.lanternfish.designsystem.components.Clock
-import io.github.andrianleah.lanternfish.designsystem.overBackground
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 
@@ -70,11 +57,13 @@ internal fun HomeScreen(
     entrance: Entrance? = null,
 ) {
     val keys = cards.map { it.packageName }
-    val state = rememberHomeState(initialFocus, homeSignal, keys)
-    state.board = look.style == HomeStyle.BOARD
+    val state = rememberHomeState(initialFocus, homeSignal, keys, board = look.style == HomeStyle.BOARD)
     val byKey = cards.associateBy { it.packageName }
     val shown = state.order(keys).mapNotNull { byKey[it] }
-    val shownKeys by rememberUpdatedState(shown.map { it.packageName })
+    val order = shown.map { it.packageName }
+    val shownKeys by rememberUpdatedState(order)
+    // Only a board has a plan, for its tiles and for the sizes its menu offers.
+    val plan = remember(order, look.sizes) { lazy(LazyThreadSafetyMode.NONE) { look.plan(order) } }
     val latestCards by rememberUpdatedState(cards)
     val report by rememberUpdatedState(onFocusChanged)
 
@@ -110,17 +99,18 @@ internal fun HomeScreen(
             .fillMaxSize()
             .onPreviewKeyEvent { state.onKey(it, actions.move) },
     ) {
+        val scene = HomeScene(state, shown, time, date, h24, actions, updateAvailable, entrance)
         when (look.style) {
-            HomeStyle.BLOCKS -> BlocksHome(state, shown, time, date, h24, actions, updateAvailable, entrance)
-            HomeStyle.STAGE -> StageHome(state, shown, time, date, h24, actions, updateAvailable, entrance)
-            HomeStyle.BOARD -> BoardHome(state, shown, look.sizes, time, date, actions, updateAvailable, entrance)
+            HomeStyle.BLOCKS -> scene.BlocksHome()
+            HomeStyle.STAGE -> scene.StageHome()
+            HomeStyle.BOARD -> scene.BoardHome(plan.value)
         }
 
         val menuCard = state.menuFor?.let { byKey[it] }
         val anchor = state.menuFor?.let { state.bounds[it] }
         if (menuCard != null && anchor != null) {
             val key = menuCard.packageName
-            val size = if (look.style == HomeStyle.BOARD) shownKeys.indexOf(key).let { look.plan(shownKeys).sizes.getOrNull(it) } else null
+            val size = if (look.style == HomeStyle.BOARD) plan.value.sizes.getOrNull(order.indexOf(key)) else null
             HomeMenuOverlay(anchor) {
                 HomeMenu(
                     card = menuCard,
@@ -146,59 +136,4 @@ internal fun HomeScreen(
             }
         }
     }
-}
-
-/** The blocks: the clock over a row of cards, each in its app's colour, on whatever background the user chose. */
-@Composable
-private fun BlocksHome(
-    state: HomeState,
-    shown: List<HomeCard>,
-    time: String,
-    date: String,
-    h24: Boolean,
-    actions: HomeActions,
-    updateAvailable: Boolean,
-    entrance: Entrance?,
-) {
-    Box(Modifier.fillMaxSize()) {
-        val frame = entrance?.frame() ?: Modifier
-        Clock(time, date, frame.padding(start = HomeMargin, top = HomeScreenTokens.ClockTop))
-        val toolbar = frame.align(Alignment.TopEnd).padding(top = HomeScreenTokens.ToolbarTop, end = HomeMargin)
-        HomeToolbar(state, actions.allApps, actions.settings, toolbar, updateAvailable)
-        if (shown.isEmpty()) HomeHint(R.string.home_empty_hint, top = HomeScreenTokens.EmptyHintTop)
-        val text = rememberLocalizedText()
-        HomeRow(
-            state = state,
-            shown = shown,
-            look = RowLook.Blocks,
-            entrance = entrance,
-            add = { BlockAdd(stringResource(R.string.home_add_card), actions.add, it) },
-        ) { card, modifier ->
-            val key = card.packageName
-            BlockCard(
-                name = card.label,
-                lastUsed = card.lastUsed?.let { used -> text.lastUsed(used, h24).replaceFirstChar { it.titlecase(text.locale) } },
-                icon = card.icon,
-                scheme = card.tones,
-                open = state.open == key,
-                moving = state.move?.packageName == key,
-                onClick = { actions.launch(key) },
-                onLongClick = { state.openMenu(key) },
-                shapeKey = key,
-                modifier = modifier,
-            )
-        }
-        if (state.move != null) HomeHint(R.string.home_move_hint, top = HomeScreenTokens.MoveHintTop)
-    }
-}
-
-/** A line of help on the home. */
-@Composable
-internal fun HomeHint(text: Int, top: Dp, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(text),
-        style = MaterialTheme.typography.bodySmall.overBackground(),
-        color = ComponentColors.ToolbarIcon,
-        modifier = modifier.padding(start = HomeMargin + HomeScreenTokens.HintIndent, top = top).widthIn(max = HomeScreenTokens.HintMaxWidth),
-    )
 }

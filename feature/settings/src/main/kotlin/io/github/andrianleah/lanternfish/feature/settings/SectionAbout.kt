@@ -1,11 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
-import io.github.andrianleah.lanternfish.designsystem.R as DsR
-import io.github.andrianleah.lanternfish.designsystem.components.RowGroup
-import androidx.annotation.StringRes
 import androidx.annotation.DrawableRes
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,12 +9,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
-import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.core.update.UpdateState
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
+import io.github.andrianleah.lanternfish.designsystem.components.RowGroup
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 
@@ -27,16 +26,7 @@ import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
  * blank until [about] is read.
  */
 @Composable
-internal fun SectionAbout(
-    about: AboutInfo?,
-    settings: LauncherSettings,
-    update: UpdateState,
-    updateActions: UpdateActions,
-    firstRow: FocusRequester,
-    lastRow: FocusRequester,
-    onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
-    openSheet: OpenSheet,
-) {
+internal fun SectionScope.SectionAbout(about: AboutInfo?, update: UpdateState, updateActions: UpdateActions) {
     val text = rememberLocalizedText()
     val version = about?.let {
         stringResource(R.string.settings_about_version_value, it.versionName, text.monthYear(it.updated))

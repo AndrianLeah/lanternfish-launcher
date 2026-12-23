@@ -112,8 +112,7 @@ internal fun SettingsRoute(
                 onPauseOrDispose {}
             }
             SectionScreensaver(
-                state = ScreensaverSectionState(settings, photoFolder, photoFolders, startDelay, canWriteSystem),
-                onUpdate = vm::update,
+                state = ScreensaverSectionState(photoFolder, photoFolders, startDelay, canWriteSystem),
                 onRequestPermission = askForPhotos,
                 onSetDelay = screensaverVm::setStartDelay,
                 onSystemScreensaver = screensaverVm::openSystemScreensaver,

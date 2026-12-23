@@ -1,8 +1,5 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,7 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
 
@@ -42,21 +37,17 @@ fun PreviewOption(
     preview: @Composable (Modifier) -> Unit,
 ) {
     val colors = (LocalAppColorScheme.current ?: AppColorScheme.Own).colors
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val corner by animateDpAsState(if (focused) PreviewOptionTokens.FocusCorner else PreviewOptionTokens.RestCorner, LauncherMotion.settle(), label = "corner")
-    FlatSurface(
+    val neutral = LauncherTheme.neutral
+    FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(corner),
-        container = when {
-            focused -> colors.primary
-            selected -> colors.secondaryContainer
-            else -> LauncherTheme.neutral.background.copy(alpha = 0f)
+        rest = if (selected) {
+            SurfaceLook(colors.secondaryContainer, colors.onSecondaryContainer, PreviewOptionTokens.RestCorner)
+        } else {
+            SurfaceLook(neutral.background.copy(alpha = 0f), neutral.onSurface, PreviewOptionTokens.RestCorner)
         },
-        content = colors.onPrimary,
-        interactionSource = interaction,
+        focus = SurfaceLook(colors.primary, colors.onPrimary, PreviewOptionTokens.FocusCorner),
         modifier = modifier.semantics { this.selected = selected }.width(width),
-    ) {
+    ) { _, look ->
         Column(
             Modifier.padding(
                 start = PreviewOptionTokens.Inset,
@@ -67,12 +58,12 @@ fun PreviewOption(
             verticalArrangement = Arrangement.spacedBy(PreviewOptionTokens.Gap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val drawing = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(corner - PreviewOptionTokens.Inset))
+            val drawing = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(look.corner - PreviewOptionTokens.Inset))
             Box(drawing) { preview(Modifier.matchParentSize()) }
             Text(
                 label,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (focused) colors.onPrimary else if (selected) colors.onSecondaryContainer else LauncherTheme.neutral.onSurface,
+                color = look.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

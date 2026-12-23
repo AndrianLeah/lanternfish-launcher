@@ -4,14 +4,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import io.github.andrianleah.lanternfish.core.apps.HomeList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * Takes an uninstalled app off the stored home list, from the manifest: it also runs when the launcher's process
+ * Takes an uninstalled app off the stored home, from the manifest: it also runs when the launcher's process
  * is not, which the home store's own listener cannot. The settings come from the Application, a
  * [SettingsStoreHolder].
  */
@@ -28,7 +27,7 @@ class PackageRemovedReceiver : BroadcastReceiver() {
         val pending = goAsync()
         scope.launch {
             try {
-                store.update { it.copy(homeApps = HomeList.remove(it.homeApps, pkg)) }
+                store.update { it.withoutHomeApp(pkg) }
             } finally {
                 pending.finish()
             }

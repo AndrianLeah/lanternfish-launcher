@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
 import androidx.compose.ui.graphics.Color
+import io.github.andrianleah.lanternfish.core.screen.ScreenGrid
 
 /**
  * The start screen, Confluenza: the picture's colours, curves and placements, as `design/marea/confluenza.js` draws
@@ -9,8 +10,8 @@ import androidx.compose.ui.graphics.Color
  */
 internal object StartScreenTokens {
     /** The picture's space: a TV screen, on the design's grid. */
-    const val SCREEN_WIDTH = 1920f
-    const val SCREEN_HEIGHT = 1080f
+    const val SCREEN_WIDTH = ScreenGrid.WIDTH.toFloat()
+    const val SCREEN_HEIGHT = ScreenGrid.HEIGHT.toFloat()
 
     /**
      * The most pixels the beams are drawn at, then scaled to the screen: at 4K the soft-edged beams look the same, and

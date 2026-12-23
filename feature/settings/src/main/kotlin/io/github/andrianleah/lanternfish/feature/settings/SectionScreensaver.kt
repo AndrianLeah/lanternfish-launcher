@@ -1,11 +1,5 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
-import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
-import io.github.andrianleah.lanternfish.designsystem.components.SegmentRow
-import io.github.andrianleah.lanternfish.designsystem.components.RowGroup
-import io.github.andrianleah.lanternfish.designsystem.components.ScreensaverStylePreview
-import io.github.andrianleah.lanternfish.designsystem.components.PreviewOption
-import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -16,20 +10,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import io.github.andrianleah.lanternfish.core.data.PictureFolder
+import io.github.andrianleah.lanternfish.core.data.ScreensaverSystemSettings
 import io.github.andrianleah.lanternfish.core.screensaver.NightWindow
-import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.PHOTO_SECONDS
 import io.github.andrianleah.lanternfish.core.settings.PhotoOrder
 import io.github.andrianleah.lanternfish.core.settings.PortraitMode
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
-import io.github.andrianleah.lanternfish.core.data.PictureFolder
-import io.github.andrianleah.lanternfish.core.data.ScreensaverSystemSettings
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.InfoBox
+import io.github.andrianleah.lanternfish.designsystem.components.RowGroup
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
+import io.github.andrianleah.lanternfish.designsystem.components.ScreensaverStylePreview
+import io.github.andrianleah.lanternfish.designsystem.components.SegmentRow
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 import kotlin.math.roundToInt
-import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
 /** The screensaver's photo folder: not chosen yet, without photos, or with how many. */
 sealed interface PhotoFolder {
@@ -39,9 +36,8 @@ sealed interface PhotoFolder {
     data class Ready(val count: Int) : PhotoFolder
 }
 
-/** What Screensaver shows: the launcher's settings, the folder, those it can be, and the system's delay. */
+/** What Screensaver shows besides the settings: the folder, those it can be, and the system's delay. */
 data class ScreensaverSectionState(
-    val settings: LauncherSettings,
     val folder: PhotoFolder,
     val folders: List<PictureFolder>?,
     val startDelayMs: Long?,
@@ -59,13 +55,11 @@ private val Night = NightWindow()
 @Composable
 internal fun SectionScope.SectionScreensaver(
     state: ScreensaverSectionState,
-    onUpdate: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onRequestPermission: () -> Unit,
     onSetDelay: (Long) -> Unit,
     onSystemScreensaver: () -> Unit,
     onStartNow: () -> Unit,
 ) {
-    val settings = state.settings
     val empty = state.folder == PhotoFolder.Empty || state.folder == PhotoFolder.NotChosen
     SettingsPanel(
         title = stringResource(R.string.settings_section_screensaver),
@@ -82,21 +76,13 @@ internal fun SectionScope.SectionScreensaver(
     ) {
         val opening = settings.screensaverStyle == ScreensaverStyle.OPENING
         val h24 = clockUses24Hour(settings.clock)
-        PreviewRow(selected = firstRow) {
-            SaverStyles.forEach { (style, label) ->
-                val selected = settings.screensaverStyle == style
-                PreviewOption(
-                    label = stringResource(label),
-                    selected = selected,
-                    width = SettingRowWidth / SaverStyles.size,
-                    onClick = { if (!selected) onUpdate { it.copy(screensaverStyle = style) } },
-                    // → from the sidebar lands on the selected style.
-                    modifier = Modifier
-                        .then(if (selected) Modifier.focusRequester(firstRow) else Modifier)
-                        .testTag(SettingsTags.saverStyle(style)),
-                ) { ScreensaverStylePreview(style, h24, it) }
-            }
-        }
+        StyleRow(
+            styles = ScreensaverStyle.entries,
+            text = { stringResource(it.label) },
+            selected = settings.screensaverStyle,
+            onSelect = { style -> onUpdate { it.copy(screensaverStyle = style) } },
+            tag = SettingsTags::saverStyle,
+        ) { style, modifier -> ScreensaverStylePreview(style, h24, modifier) }
         RowGroup {
             row {
                 PhotoFolderRow(
@@ -105,7 +91,6 @@ internal fun SectionScope.SectionScreensaver(
                     allowed = state.folder != PhotoFolder.NoPermission,
                     onAllow = onRequestPermission,
                     onChoose = { path -> onUpdate { it.copy(photoFolder = path) } },
-                    openSheet = openSheet,
                     modifier = Modifier.testTag(SettingsTags.FOLDER),
                 )
             }
@@ -114,7 +99,8 @@ internal fun SectionScope.SectionScreensaver(
                 SegmentRow(
                     label = stringResource(R.string.settings_photo_seconds),
                     icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_image),
-                    options = PHOTO_SECONDS.map { it to stringResource(R.string.settings_photo_seconds_short, it) },
+                    options = PHOTO_SECONDS,
+                    text = { stringResource(R.string.settings_photo_seconds_short, it) },
                     selected = settings.photoSeconds,
                     onSelect = { seconds -> onUpdate { it.copy(photoSeconds = seconds) } },
                     modifier = Modifier.testTag(SettingsTags.PHOTO_SECONDS),
@@ -124,11 +110,8 @@ internal fun SectionScope.SectionScreensaver(
                 SegmentRow(
                     label = stringResource(R.string.settings_photo_order),
                     icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_sort),
-                    options = listOf(
-                        PhotoOrder.RANDOM to stringResource(R.string.settings_photo_order_random),
-                        PhotoOrder.NEWEST to stringResource(R.string.settings_photo_order_newest),
-                        PhotoOrder.OLDEST to stringResource(R.string.settings_photo_order_oldest),
-                    ),
+                    options = PhotoOrder.entries,
+                    text = { stringResource(it.label) },
                     selected = settings.photoOrder,
                     onSelect = { order -> onUpdate { it.copy(photoOrder = order) } },
                     modifier = Modifier.testTag(SettingsTags.PHOTO_ORDER),
@@ -142,10 +125,8 @@ internal fun SectionScope.SectionScreensaver(
                     SegmentRow(
                         label = stringResource(R.string.settings_portraits),
                         icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_portrait),
-                        options = listOf(
-                            PortraitMode.PAIR to stringResource(R.string.settings_portraits_pair),
-                            PortraitMode.SINGLE to stringResource(R.string.settings_portraits_single),
-                        ),
+                        options = PortraitMode.entries,
+                        text = { stringResource(it.label) },
                         selected = settings.portraits,
                         onSelect = { mode -> onUpdate { it.copy(portraits = mode) } },
                         modifier = Modifier.testTag(SettingsTags.PORTRAITS),
@@ -195,11 +176,25 @@ internal fun SectionScope.SectionScreensaver(
     }
 }
 
-private val SaverStyles = listOf(
-    ScreensaverStyle.WINDOW to R.string.settings_saver_window,
-    ScreensaverStyle.OPENING to R.string.settings_saver_opening,
-    ScreensaverStyle.ALBUM to R.string.settings_saver_album,
-)
+private val ScreensaverStyle.label: Int
+    get() = when (this) {
+        ScreensaverStyle.WINDOW -> R.string.settings_saver_window
+        ScreensaverStyle.OPENING -> R.string.settings_saver_opening
+        ScreensaverStyle.ALBUM -> R.string.settings_saver_album
+    }
+
+private val PhotoOrder.label: Int
+    get() = when (this) {
+        PhotoOrder.RANDOM -> R.string.settings_photo_order_random
+        PhotoOrder.NEWEST -> R.string.settings_photo_order_newest
+        PhotoOrder.OLDEST -> R.string.settings_photo_order_oldest
+    }
+
+private val PortraitMode.label: Int
+    get() = when (this) {
+        PortraitMode.PAIR -> R.string.settings_portraits_pair
+        PortraitMode.SINGLE -> R.string.settings_portraits_single
+    }
 
 /**
  * Start after: the system's delay. Only a PC can give the permission to write it, so without it the sheet opens
@@ -217,7 +212,6 @@ private fun SectionScope.DelayRow(
     val description = stringResource(R.string.settings_delay_description)
     val inAndroid = "$description ${stringResource(R.string.settings_delay_android)}"
     val openAndroid = stringResource(R.string.settings_android_open)
-    val options = ScreensaverSystemSettings.DELAYS.map { it to delayText(it) }
     SettingRow(
         label = title,
         value = delayMs?.let { delayText(it) },
@@ -226,7 +220,15 @@ private fun SectionScope.DelayRow(
         onClick = {
             openSheet(row) { close ->
                 if (canWrite) {
-                    Picker(title, description, options, selected = delayMs ?: -1L, onSelect = onSetDelay, onDismiss = close)
+                    Picker(
+                        title = title,
+                        description = description,
+                        options = ScreensaverSystemSettings.DELAYS,
+                        text = { delayText(it) },
+                        selected = delayMs ?: -1L,
+                        onSelect = onSetDelay,
+                        onDismiss = close,
+                    )
                 } else {
                     ActionSheet(title, inAndroid, openAndroid, onSystemScreensaver, close)
                 }
@@ -236,7 +238,7 @@ private fun SectionScope.DelayRow(
     )
 }
 
-/** "Mai", "1 ora", or minutes, rounded, for any other value such as the TV settings' 2 hours. */
+/** "Never", "1 hour", or minutes, rounded, for any other value such as the TV settings' 2 hours. */
 @Composable
 internal fun delayText(ms: Long): String = when (ms) {
     ScreensaverSystemSettings.NEVER -> stringResource(R.string.settings_delay_never)

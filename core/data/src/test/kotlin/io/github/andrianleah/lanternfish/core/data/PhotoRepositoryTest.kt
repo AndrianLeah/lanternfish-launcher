@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.core.data
 
+import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import org.junit.Assert.assertNull
 import org.junit.rules.TemporaryFolder
 import org.junit.Rule
@@ -53,6 +54,20 @@ class PhotoRepositoryTest {
         val photos = repository(mapOf(TRIPS to listOf("a.jpg", "b.jpg"))).photosIn(TRIPS)
         assertEquals(listOf(listOf("$STORAGE${TRIPS}a.jpg", "$STORAGE${TRIPS}b.jpg")), scanned)
         assertEquals(listOf("a.jpg", "b.jpg"), photos?.map { it.name })
+    }
+
+    /** The scanner answers for each file: asked about none, it never would, and the photos would wait for its timeout. */
+    @Test
+    fun filesGoneBeforeTheScanAskForNone() = runTest {
+        val looks = ArrayDeque(listOf(listOf("$STORAGE${TRIPS}a.jpg")))
+        val photos = PhotoRepository(
+            ApplicationProvider.getApplicationContext(),
+            filesIn = { looks.removeFirstOrNull().orEmpty() },
+            foldersOnDisk = { emptyMap() },
+            scan = { scanned += it },
+        ).photosIn(TRIPS)
+        assertEquals(emptyList<List<String>>(), scanned)
+        assertEquals(emptyList<Photo>(), photos)
     }
 
     @Test
@@ -153,7 +168,7 @@ class FakeMediaStore : ContentProvider() {
         sortOrder: String?,
     ): Cursor = MatrixCursor(projection).apply {
         failure?.let { throw it }
-        val all = images.flatMap { (folder, names) -> names.map { PictureFolder.split(folder) to it } }
+        val all = images.flatMap { (folder, names) -> names.map { FolderPlace.of(folder) to it } }
         all.forEachIndexed { i, (place, name) ->
             val (volume, path) = place.let { (volume, path) -> (volume ?: MediaStore.VOLUME_EXTERNAL_PRIMARY) to path }
             if (selectionArgs == null || selectionArgs.toList() == listOf(path, volume)) addRow(

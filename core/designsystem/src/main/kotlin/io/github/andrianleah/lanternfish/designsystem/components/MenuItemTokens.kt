@@ -26,7 +26,7 @@ internal object AppMenuTokens {
     val HeaderGap = 16.dp
 }
 
-/** One line of a menu or of the settings' sidebar: square-ish at rest, a pill in focus. */
+/** One line of a menu: square-ish at rest, a pill in focus. */
 internal object MenuItemTokens {
     val Width = 460.dp
     val Height = 70.dp
@@ -38,8 +38,4 @@ internal object MenuItemTokens {
 
     /** Two lines of a long label fit the row. */
     val LabelLineHeight = 29.sp
-
-    /** The dot that says something is new, this far after the label. */
-    val DotSize = 10.dp
-    val DotGap = 12.dp
 }

@@ -29,7 +29,7 @@ internal class BackgroundFocus {
     var rootSize by mutableStateOf(IntSize.Zero)
 
     /** The card's centre in shader space, once both it and the root's size are known. */
-    val point: Pair<Float, Float>?
+    val point: ShaderPoint?
         get() {
             val c = centre ?: return null
             val size = rootSize.takeIf { it.height > 0 } ?: return null

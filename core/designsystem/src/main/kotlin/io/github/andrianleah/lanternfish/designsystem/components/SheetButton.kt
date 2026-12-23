@@ -1,11 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import androidx.compose.material3.MaterialTheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,10 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -31,23 +24,17 @@ import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 /** The one action of a [PickerSheet] that offers no choices. */
 @Composable
 fun SheetButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
     val neutral = LauncherTheme.neutral
-    val ink = if (focused) focusInk else neutral.onSurface
-    val corner by animateDpAsState(if (focused) SheetButtonTokens.FocusCorner else SheetButtonTokens.RestCorner, LauncherMotion.settle(), label = "corner")
-    FlatSurface(
+    FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(corner),
-        container = if (focused) focusFill else neutral.surfaceContainerHighest,
-        content = ink,
-        interactionSource = interaction,
+        rest = SurfaceLook(neutral.surfaceContainerHighest, neutral.onSurface, SheetButtonTokens.RestCorner),
+        focus = SurfaceLook(focusFill, focusInk, SheetButtonTokens.FocusCorner),
         modifier = modifier.size(SheetButtonTokens.Width, SheetButtonTokens.Height),
-    ) {
+    ) { _, look ->
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
-            color = ink,
+            color = look.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,

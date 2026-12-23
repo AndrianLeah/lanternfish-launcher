@@ -13,6 +13,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import io.github.andrianleah.lanternfish.core.data.FolderPlace
 import io.github.andrianleah.lanternfish.core.data.PictureFolder
 import io.github.andrianleah.lanternfish.designsystem.components.ChoiceRow
 import io.github.andrianleah.lanternfish.designsystem.components.OpenRow
@@ -52,7 +53,7 @@ internal fun FolderPicker(
         went = to
     }
 
-    val (volume, folder) = PictureFolder.split(level)
+    val (volume, folder) = FolderPlace.of(level)
     val inVolume = folder.trim('/')
     PickerSheet(
         title = if (level.isEmpty()) title else inVolume.substringAfterLast('/').ifEmpty { volumeName(volume.orEmpty()) },

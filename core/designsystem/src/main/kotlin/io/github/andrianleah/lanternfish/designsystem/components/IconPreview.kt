@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 

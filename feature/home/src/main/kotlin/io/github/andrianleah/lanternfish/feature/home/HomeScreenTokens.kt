@@ -71,7 +71,6 @@ internal object BoardHomeTokens {
     val Top = 84.dp
     val Height = 912.dp
     val Gap = 16.dp
-    val ScreenWidth = 1920.dp
     val MoveHintTop = 1012.dp
 
     val ClockCorner = 64.dp

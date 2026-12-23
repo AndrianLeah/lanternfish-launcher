@@ -1,12 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import androidx.compose.material3.MaterialTheme
-import io.github.andrianleah.lanternfish.designsystem.ComponentColors
-import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,15 +13,15 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
 /** Buttons joined in one bar: each has its own background, round on the outside. */
@@ -39,7 +33,7 @@ fun Toolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> U
 /** Which end of the bar a button is at. */
 enum class ToolbarEnd { START, END }
 
-/** The test tag of the dot on a [ToolbarItem] or a [MenuItem]. */
+/** The test tag of the dot on a [ToolbarItem], a [NavItem] or a [BoardButton]. */
 const val DOT_TAG = "dot"
 
 /**
@@ -55,23 +49,19 @@ fun ToolbarItem(
     modifier: Modifier = Modifier,
     dot: Boolean = false,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
     val neutral = LauncherTheme.neutral
-    val ink = if (focused) neutral.inverseOnSurface else ComponentColors.ToolbarIcon
-    // Towards its neighbour it is square, until it is a pill.
-    val round = ToolbarTokens.FocusCorner
-    val inner by animateDpAsState(if (focused) round else ToolbarTokens.InnerCorner, LauncherMotion.settle(), label = "corner")
-    val start = if (end == ToolbarEnd.START) round else inner
-    val far = if (end == ToolbarEnd.END) round else inner
-    FlatSurface(
+    FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = far, bottomEnd = far),
-        container = if (focused) neutral.inverseSurface else neutral.surfaceContainerLow,
-        content = ink,
-        interactionSource = interaction,
+        rest = SurfaceLook(neutral.surfaceContainerLow, ComponentColors.ToolbarIcon, ToolbarTokens.InnerCorner),
+        focus = SurfaceLook(neutral.inverseSurface, neutral.inverseOnSurface, ToolbarTokens.FocusCorner),
         modifier = modifier,
-    ) {
+        // Towards its neighbour it is square, until it is a pill.
+        shape = { inner ->
+            val start = if (end == ToolbarEnd.START) ToolbarTokens.FocusCorner else inner
+            val far = if (end == ToolbarEnd.END) ToolbarTokens.FocusCorner else inner
+            RoundedCornerShape(topStart = start, bottomStart = start, topEnd = far, bottomEnd = far)
+        },
+    ) { focused, look ->
         Row(
             Modifier
                 .defaultMinSize(ToolbarTokens.Height, ToolbarTokens.Height)
@@ -80,10 +70,10 @@ fun ToolbarItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(ToolbarTokens.IconSize)) {
-                Icon(icon, contentDescription = if (focused) null else label, tint = ink, modifier = Modifier.size(ToolbarTokens.IconSize))
+                Icon(icon, contentDescription = if (focused) null else label, tint = look.ink, modifier = Modifier.size(ToolbarTokens.IconSize))
                 if (dot) ToolbarDot(focused)
             }
-            if (focused) Text(label, style = MaterialTheme.typography.labelMediumEmphasized, color = ink, maxLines = 1)
+            if (focused) Text(label, style = MaterialTheme.typography.labelMediumEmphasized, color = look.ink, maxLines = 1)
         }
     }
 }

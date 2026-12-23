@@ -1,18 +1,22 @@
 package io.github.andrianleah.lanternfish.core.screensaver
 
+import io.github.andrianleah.lanternfish.core.screen.ScreenGrid
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/** A picture's size in pixels. */
+data class PixelSize(val width: Int, val height: Int)
+
 object DecodeSize {
-    /** A full-screen photo's long edge on the launcher's 1920 grid. */
-    const val FULL_SCREEN_EDGE = 1920
+    /** A full-screen photo's long edge on the launcher's grid. */
+    const val FULL_SCREEN_EDGE = ScreenGrid.WIDTH
 
     /** Keeps the aspect ratio; the long edge becomes [maxEdge] at most, never upscales. */
-    fun target(width: Int, height: Int, maxEdge: Int = FULL_SCREEN_EDGE): Pair<Int, Int> {
+    fun target(width: Int, height: Int, maxEdge: Int = FULL_SCREEN_EDGE): PixelSize {
         val longEdge = max(width, height)
-        if (longEdge <= maxEdge) return width to height
+        if (longEdge <= maxEdge) return PixelSize(width, height)
         val scale = maxEdge.toDouble() / longEdge
-        return if (width >= height) maxEdge to (height * scale).roundToInt() else (width * scale).roundToInt() to maxEdge
+        return if (width >= height) PixelSize(maxEdge, (height * scale).roundToInt()) else PixelSize((width * scale).roundToInt(), maxEdge)
     }
 
     /**

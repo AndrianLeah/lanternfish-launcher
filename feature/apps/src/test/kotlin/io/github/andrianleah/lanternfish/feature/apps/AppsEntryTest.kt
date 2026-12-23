@@ -1,13 +1,14 @@
 package io.github.andrianleah.lanternfish.feature.apps
 
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.assertCountEquals
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -29,6 +30,7 @@ import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherNavigator
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
 import io.github.andrianleah.lanternfish.core.testing.testApp
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import kotlinx.coroutines.CoroutineScope
@@ -91,8 +93,8 @@ class AppsEntryTest {
         rule.waitForIdle()
     }
 
-    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagCount(tag: String) =
-        onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().size
+    private fun ComposeContentTestRule.onAllNodesWithTagCount(tag: String) =
+        onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size
 
     private fun press(key: Key) {
         rule.onRoot().performKeyInput { pressKey(key) }

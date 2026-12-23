@@ -2,7 +2,7 @@ package io.github.andrianleah.lanternfish.core.data
 
 import io.github.andrianleah.lanternfish.core.apps.AppEntry
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

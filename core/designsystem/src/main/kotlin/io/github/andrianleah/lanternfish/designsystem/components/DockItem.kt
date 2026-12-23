@@ -9,14 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.util.lerp
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 
@@ -65,16 +64,7 @@ fun DockItem(
                 if (p > 0.02f) drawRoundRect(fill, cornerRadius = CornerRadius(size.height / 2), alpha = (p * 5f).coerceAtMost(1f))
                 val iconSize = lerp(DockItemTokens.RestIconSize.toPx(), DockItemTokens.OpenIconSize.toPx(), p)
                 with(art) { drawIcon(center, iconSize, lerp(content(), neutral.inverseOnSurface, p), fill) }
-                if (moving) {
-                    val stroke = DockItemTokens.MovingRingWidth.toPx()
-                    drawRoundRect(
-                        content(),
-                        topLeft = Offset(stroke / 2, stroke / 2),
-                        size = size.copy(size.width - stroke, size.height - stroke),
-                        cornerRadius = CornerRadius((size.height - stroke) / 2),
-                        style = Stroke(stroke),
-                    )
-                }
+                if (moving) drawMovingRing(size.height / 2, content())
             },
         )
     }

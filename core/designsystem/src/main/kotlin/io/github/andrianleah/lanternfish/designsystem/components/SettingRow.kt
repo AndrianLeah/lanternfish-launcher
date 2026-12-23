@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.ComponentColors
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
@@ -210,21 +211,22 @@ fun ShapeBadge(icon: ImageVector, key: String, modifier: Modifier = Modifier, sc
 }
 
 /**
- * A row whose few [options] are all there to see, joined in one bar. ← and → go to the one before and after it at once,
+ * A row whose few [options] are all there to see, each with its [text], joined in one bar. ← and → go to the one before and after it at once,
  * and OK to the next, around the end; ← on the first leaves the row, as on any other.
  */
 @Composable
 fun <T> SegmentRow(
     label: String,
     icon: ImageVector,
-    options: List<Pair<T, String>>,
+    options: List<T>,
+    text: @Composable (T) -> String,
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val at = options.indexOfFirst { it.first == selected }
+    val at = options.indexOf(selected)
     FocusRow(
-        onClick = { onSelect(options[(at + 1) % options.size].first) },
+        onClick = { onSelect(options[(at + 1) % options.size]) },
         modifier = modifier.onPreviewKeyEvent { event ->
             val step = when (event.key) {
                 Key.DirectionLeft -> -1
@@ -234,7 +236,7 @@ fun <T> SegmentRow(
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val next = at + step
             when {
-                next in options.indices -> onSelect(options[next].first)
+                next in options.indices -> onSelect(options[next])
                 // A key held down stops at the end: only a new press leaves.
                 step < 0 && event.nativeKeyEvent.repeatCount == 0 -> return@onPreviewKeyEvent false
             }
@@ -243,7 +245,7 @@ fun <T> SegmentRow(
     ) { focused ->
         RowTexts(label, null, icon, focused)
         Row(horizontalArrangement = Arrangement.spacedBy(SegmentTokens.Gap)) {
-            options.forEachIndexed { i, (_, text) -> Segment(text, i == at, i == 0, i == options.lastIndex, focused) }
+            options.forEachIndexed { i, option -> Segment(text(option), i == at, i == 0, i == options.lastIndex, focused) }
         }
     }
 }

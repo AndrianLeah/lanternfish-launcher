@@ -1,8 +1,8 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.ui.LongPressOkGate
+import io.github.andrianleah.lanternfish.core.ui.OkKeys
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,6 @@ import kotlinx.coroutines.flow.first
 /** Row key of the Add card; a package name never contains a space. */
 internal const val ADD_KEY = "add card"
 
-private val OkKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /** The part of the home that last gained focus. */
 internal enum class Area { ROW, TOOLBAR, MENU }
@@ -59,12 +59,12 @@ private class KeyGate {
 
 private fun rowFocus(key: String): HomeFocus = if (key == ADD_KEY) HomeFocus.AddCard else HomeFocus.Card(key)
 
-/** The home's [HomeState]: the current row item is saved, so it survives while another screen is shown. */
+/** The home's [HomeState], [board] or not: the current row item is saved, so it survives while another screen is shown. */
 @Composable
-internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: List<String>): HomeState {
+internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: List<String>, board: Boolean): HomeState {
     val current = rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
-    return remember { HomeState(current, listState, initialFocus, homeSignal, keys) }
+    return remember { HomeState(current, listState, initialFocus, homeSignal, keys) }.also { it.board = board }
 }
 
 /**
@@ -127,7 +127,7 @@ internal class HomeState(
     /** The toolbar item focus enters on: the one focused last. */
     var lastToolbar by mutableStateOf(allApps)
 
-    /** The home is a board: every tile is there, and the board itself follows the focus. Set by the home. */
+    /** The home is a board: every tile is there, and the board itself follows the focus. */
     var board = false
 
     private fun isShown(key: String): Boolean =

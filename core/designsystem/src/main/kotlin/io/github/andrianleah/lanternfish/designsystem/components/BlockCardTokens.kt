@@ -35,9 +35,6 @@ internal object BlockCardTokens {
     /** How far the Add block's plus rises as it opens, and where its label is. */
     val AddLift = 34.dp
     val AddLabelBottom = 64.dp
-
-    /** The outline of a tile being moved, on the row and on the board. */
-    val MovingRingWidth = 7.dp
 }
 
 /** A small label in a pill. */

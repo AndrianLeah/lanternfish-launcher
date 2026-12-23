@@ -9,5 +9,4 @@ internal object DockItemTokens {
     val OpenWidth = 232.dp
     val RestIconSize = 56.dp
     val OpenIconSize = 68.dp
-    val MovingRingWidth = 7.dp
 }

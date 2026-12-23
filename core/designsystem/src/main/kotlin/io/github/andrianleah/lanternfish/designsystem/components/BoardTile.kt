@@ -1,7 +1,5 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -13,12 +11,15 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.lerp
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.util.lerp
 import androidx.tv.material3.Text
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.AppTheme
@@ -99,7 +101,7 @@ fun BoardTile(
                     drawRect(lerp(colors.primaryContainer, colors.primary, p))
                     val rest = ShapeSpot.of(size, this.size, focused = false, density)
                     val focus = ShapeSpot.of(size, this.size, focused = true, density)
-                    val centre = androidx.compose.ui.geometry.lerp(rest.centre, focus.centre, p)
+                    val centre = lerp(rest.centre, focus.centre, p)
                     val radius = lerp(rest.radius, focus.radius, swell.value)
                     val shapeColor = lerp(scheme.shapeAtRest, scheme.shapeInFocus, p)
                     with(shape) { drawShape(centre, radius, turn(), shapeColor) }

@@ -1,32 +1,32 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import io.github.andrianleah.lanternfish.core.data.FolderPlace
 import io.github.andrianleah.lanternfish.core.data.PictureFolder
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
-import io.github.andrianleah.lanternfish.designsystem.R as DsR
 
 /**
  * The folder photos come from: the [chosen] one, by path, among the [folders] that have pictures, null while they are
  * looked for. Until the launcher is [allowed] to read them, OK asks for that.
  */
 @Composable
-internal fun PhotoFolderRow(
+internal fun SectionScope.PhotoFolderRow(
     chosen: String,
     folders: List<PictureFolder>?,
     allowed: Boolean,
     onAllow: () -> Unit,
     onChoose: (path: String) -> Unit,
-    openSheet: OpenSheet,
     modifier: Modifier = Modifier,
 ) {
     val row = remember { FocusRequester() }
@@ -58,7 +58,7 @@ internal fun PhotoFolderRow(
 
 /** A path as people read it: no slash at the end, "/" for the storage itself, and "USB" before another volume's. */
 private fun folderName(path: String): String {
-    val (volume, folder) = PictureFolder.split(path)
+    val (volume, folder) = FolderPlace.of(path)
     val name = folder.trim('/').ifEmpty { "/" }
     return if (volume == null) name else "USB · $name"
 }

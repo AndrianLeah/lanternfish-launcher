@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
+import io.github.andrianleah.lanternfish.core.testing.pressBackOnDispatcher
 import androidx.compose.ui.test.requestFocus
 import java.time.LocalTime
 import androidx.compose.ui.test.isFocused
@@ -33,7 +35,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

@@ -16,7 +16,7 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
 import io.github.andrianleah.lanternfish.core.testing.testApp
 import io.github.andrianleah.lanternfish.designsystem.R
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -62,6 +62,14 @@ class IconRepositoryTest {
 
         runBlocking { repo.forget("late.pack") }
         assertNotNull(repo.pack("late.pack"))
+    }
+
+    @Test
+    fun theAppFilterIsClosedOnceRead() {
+        val pack = ClosingPackResources(context.resources)
+        installPack("read.pack", pack)
+        assertNotNull(IconRepository(context, emptyMap(), IconResolver(emptyMap())).pack("read.pack"))
+        assertTrue("appfilter.xml was left open", pack.closed)
     }
 
     @Test
@@ -233,6 +241,27 @@ private class FakePackResources(private val base: Resources) :
     override fun getXml(id: Int): XmlResourceParser = base.getXml(id)
 
     override fun getDrawable(id: Int, theme: Theme?): Drawable = base.getDrawable(id, theme)
+}
+
+/** [FakePackResources]' appfilter.xml, which knows whether it was [closed]. */
+@Suppress("DEPRECATION")
+private class ClosingPackResources(private val base: Resources) :
+    Resources(base.assets, base.displayMetrics, base.configuration) {
+    var closed = false
+        private set
+
+    override fun getIdentifier(name: String, defType: String?, defPackage: String?): Int =
+        if (name == "appfilter" && defType == "xml") TestingR.xml.fake_pack_appfilter else 0
+
+    override fun getXml(id: Int): XmlResourceParser {
+        val parser = base.getXml(id)
+        return object : XmlResourceParser by parser {
+            override fun close() {
+                closed = true
+                parser.close()
+            }
+        }
+    }
 }
 
 /** [FakePackResources] whose appfilter.xml takes until [release] to open, and counts its [reads]. */

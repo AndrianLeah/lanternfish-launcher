@@ -1,7 +1,9 @@
+import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 
@@ -21,6 +23,22 @@ internal val Project.libs: VersionCatalog
 internal fun Project.configureKotlin() {
     extensions.configure<KotlinProjectExtension> {
         jvmToolchain(LauncherBuild.JVM)
+    }
+}
+
+/** What the application and every library share: the namespace, the SDKs, Kotlin, and unit tests with their libraries. */
+internal fun Project.configureAndroid(android: CommonExtension) {
+    android.namespace = launcherNamespace()
+    android.compileSdk {
+        version = release(LauncherBuild.COMPILE_SDK) { minorApiLevel = LauncherBuild.COMPILE_SDK_MINOR }
+    }
+    android.defaultConfig.minSdk = LauncherBuild.MIN_SDK
+    android.testOptions.unitTests.isIncludeAndroidResources = true
+    configureKotlin()
+    dependencies {
+        add("testImplementation", libs.findLibrary("junit").get())
+        add("testImplementation", libs.findLibrary("robolectric").get())
+        add("testImplementation", libs.findLibrary("androidx-test-core").get())
     }
 }
 

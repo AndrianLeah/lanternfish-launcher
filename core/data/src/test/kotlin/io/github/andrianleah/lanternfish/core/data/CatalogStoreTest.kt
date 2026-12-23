@@ -7,7 +7,7 @@ import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -126,7 +126,7 @@ class CatalogStoreTest {
         // Until nothing is left to run: a second, stale emission would be here.
         advanceUntilIdle()
         collector.cancel()
-        // Not a Recenti list built on an empty usage first: one emission, already with the times.
+        // Not a Recent list built on an empty usage first: one emission, already with the times.
         assertEquals(
             listOf(listOf("app.alfa", "app.beta", "app.zeta"), listOf("app.zeta", "app.alfa", "app.beta")),
             emitted,
@@ -221,37 +221,37 @@ class CatalogStoreTest {
 
     @Test
     fun iconPacksAskedAgainWhenAppsChange() = test { store ->
-        icons.packs.value = listOf("pack.one" to "Uno")
+        icons.packs.value = listOf(IconPack("pack.one", "Uno"))
         val packs = store.iconPacks.stateIn(backgroundScope)
-        assertEquals(listOf("pack.one" to "Uno"), packs.value)
+        assertEquals(listOf(IconPack("pack.one", "Uno")), packs.value)
 
         // A pack installed: the apps change, and the packs are asked again.
-        icons.packs.value = listOf("pack.one" to "Uno", "pack.two" to "Due")
+        icons.packs.value = listOf(IconPack("pack.one", "Uno"), IconPack("pack.two", "Due"))
         installed.apps.value = installed.apps.value + testApp("pack.two", "Due")
         packs.first { it.size == 2 }
     }
 
     @Test
     fun iconPacksUpdateWhenAPackIsInstalled() = test { store ->
-        icons.packs.value = listOf("pack.one" to "Uno")
+        icons.packs.value = listOf(IconPack("pack.one", "Uno"))
         val packs = store.iconPacks.stateIn(backgroundScope)
-        assertEquals(listOf("pack.one" to "Uno"), packs.value)
+        assertEquals(listOf(IconPack("pack.one", "Uno")), packs.value)
 
         // A pack has no launcher activity: the apps stay the same, and only its package event says it came.
-        icons.packs.value = listOf("pack.one" to "Uno", "pack.two" to "Due")
+        icons.packs.value = listOf(IconPack("pack.one", "Uno"), IconPack("pack.two", "Due"))
         installed.send(PackageEvent("pack.two", uninstalled = false))
-        packs.first { it == listOf("pack.one" to "Uno", "pack.two" to "Due") }
+        packs.first { it == listOf(IconPack("pack.one", "Uno"), IconPack("pack.two", "Due")) }
     }
 
     @Test
     fun iconPacksUpdateWhenAPackIsRemoved() = test { store ->
-        icons.packs.value = listOf("pack.one" to "Uno", "pack.two" to "Due")
+        icons.packs.value = listOf(IconPack("pack.one", "Uno"), IconPack("pack.two", "Due"))
         val packs = store.iconPacks.stateIn(backgroundScope)
-        assertEquals(listOf("pack.one" to "Uno", "pack.two" to "Due"), packs.value)
+        assertEquals(listOf(IconPack("pack.one", "Uno"), IconPack("pack.two", "Due")), packs.value)
 
         // Uninstalled while the launcher runs: the apps stay the same, and only its package event says it went.
-        icons.packs.value = listOf("pack.one" to "Uno")
+        icons.packs.value = listOf(IconPack("pack.one", "Uno"))
         installed.send(PackageEvent("pack.two", uninstalled = true))
-        packs.first { it == listOf("pack.one" to "Uno") }
+        packs.first { it == listOf(IconPack("pack.one", "Uno")) }
     }
 }

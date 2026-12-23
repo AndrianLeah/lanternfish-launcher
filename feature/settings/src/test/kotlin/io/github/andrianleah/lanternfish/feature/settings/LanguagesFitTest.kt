@@ -83,8 +83,7 @@ class LanguagesFitTest(private val language: String) {
                     onBack = {},
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, folder, photos.folders, 300_000L, canWriteSystem = access),
-                            onUpdate = { settings = it(settings) },
+                            state = ScreensaverSectionState(folder, photos.folders, 300_000L, canWriteSystem = access),
                             onRequestPermission = {},
                             onSetDelay = {},
                             onSystemScreensaver = {},

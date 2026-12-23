@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.data.FolderPlace
 import io.github.andrianleah.lanternfish.core.data.PictureFolder
 
 /**
@@ -23,7 +24,7 @@ internal class FolderTree(private val folders: List<PictureFolder>) {
             .sortedBy { it.name?.lowercase() }
         val volumes = if (level.isNotEmpty()) emptyList() else folders.filter { it.volume != null }
             .groupBy { checkNotNull(it.volume) }
-            .map { (id, within) -> row(PictureFolder.onVolume(id, ""), volumeName(id), within) }
+            .map { (id, within) -> row(FolderPlace(id, "").path, volumeName(id), within) }
         return own + inside + volumes
     }
 
@@ -42,21 +43,20 @@ internal class FolderTree(private val folders: List<PictureFolder>) {
     val volumes: List<String> get() = folders.mapNotNull { it.volume }.distinct()
 
     companion object {
-        private val PictureFolder.volume: String? get() = PictureFolder.split(path).first
+        private val PictureFolder.volume: String? get() = FolderPlace.of(path).volume
 
         /** A folder's path in the tree: MediaStore calls the top of a volume "/", and here it is empty. */
         private fun place(path: String): String {
-            val (volume, folder) = PictureFolder.split(path)
-            val inside = if (folder == "/") "" else folder
-            return if (volume == null) inside else PictureFolder.onVolume(volume, inside)
+            val place = FolderPlace.of(path)
+            return if (place.folder == "/") place.copy(folder = "").path else path
         }
 
         /** The level [level] is in. */
         fun above(level: String): String {
-            val (volume, folder) = PictureFolder.split(level)
-            if (folder.isEmpty()) return ""
-            val up = folder.trimEnd('/').substringBeforeLast('/', "").let { if (it.isEmpty()) it else "$it/" }
-            return if (volume == null) up else PictureFolder.onVolume(volume, up)
+            val place = FolderPlace.of(level)
+            if (place.folder.isEmpty()) return ""
+            val up = place.folder.trimEnd('/').substringBeforeLast('/', "").let { if (it.isEmpty()) it else "$it/" }
+            return place.copy(folder = up).path
         }
     }
 }

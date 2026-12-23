@@ -8,6 +8,7 @@ import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.data.AppActions
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.data.DeviceInfo
 import io.github.andrianleah.lanternfish.core.data.HomeApps
@@ -15,7 +16,7 @@ import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,16 +62,16 @@ class SettingsViewModel @Inject constructor(
     /** The catalogue the app holds, once built. */
     private val catalog: Flow<List<CatalogApp>> = catalogStore.apps.filterNotNull()
 
-    /** (package, label) of the installed icon packs, asked again whenever a package changes. */
-    val iconPacks: StateFlow<List<Pair<String, String>>> = catalogStore.iconPacks
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** The installed icon packs, asked again whenever a package changes. */
+    val iconPacks: StateFlow<List<IconPack>> = catalogStore.iconPacks
+        .stateIn(viewModelScope, WhileShown, emptyList())
 
     /** About: the launcher, the device and how many apps All apps lists; null until the first read. */
     val about: StateFlow<AboutInfo?> = catalog
         .map { it.size }
         .distinctUntilChanged()
         .mapLatest { count -> deviceInfo.read(count) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, WhileShown, null)
 
     /**
      * The Icons preview: up to ten icons of the home apps, or of the first apps of All apps
@@ -82,7 +83,7 @@ class SettingsViewModel @Inject constructor(
         } else {
             all.take(PREVIEW_ICONS).map { it.icon }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(viewModelScope, WhileShown, emptyList())
 
     fun update(transform: (LauncherSettings) -> LauncherSettings) {
         viewModelScope.launch { settingsStore.update(transform) }
@@ -104,8 +105,11 @@ class SettingsViewModel @Inject constructor(
 
     fun openSystemSettings() = appActions.openSystemSettings()
 
-    /** Apri Lanternfish Icon Pack: the pack's own screen. */
+    /** Opens Lanternfish Icon Pack's own screen. */
     fun openIconPack() {
-        appActions.launchPackage(LauncherSettings.DEFAULT_ICON_PACK)
+        appActions.launch(LauncherSettings.DEFAULT_ICON_PACK)
     }
 }
+
+/** While a screen shows it, and a moment longer: coming straight back does not start over. */
+private val WhileShown = SharingStarted.WhileSubscribed(5_000)

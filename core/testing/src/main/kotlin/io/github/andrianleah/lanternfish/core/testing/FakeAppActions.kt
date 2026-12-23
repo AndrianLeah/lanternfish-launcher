@@ -5,7 +5,6 @@ import io.github.andrianleah.lanternfish.core.data.AppActions
 /** [AppActions] that records every call; [launch] answers [launchSucceeds]. */
 class FakeAppActions : AppActions {
     val launched = mutableListOf<String>()
-    val launchedPackages = mutableListOf<String>()
     val appInfoOpened = mutableListOf<String>()
     val uninstalled = mutableListOf<String>()
     var systemSettingsOpened = 0
@@ -22,11 +21,6 @@ class FakeAppActions : AppActions {
 
     override fun launch(pkg: String): Boolean {
         launched += pkg
-        return launchSucceeds
-    }
-
-    override fun launchPackage(pkg: String): Boolean {
-        launchedPackages += pkg
         return launchSucceeds
     }
 

@@ -1,41 +1,26 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.MaterialTheme
-import io.github.andrianleah.lanternfish.designsystem.AppTheme
-import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
-import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
-import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
-import io.github.andrianleah.lanternfish.designsystem.components.NavItem
-import io.github.andrianleah.lanternfish.designsystem.LocalAppColorScheme
-import io.github.andrianleah.lanternfish.designsystem.color
-import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
-import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
-import io.github.andrianleah.lanternfish.core.settings.HomeStyle
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.gestures.BringIntoViewSpec
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.ScrollState
-import androidx.annotation.DrawableRes
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -51,28 +36,38 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.Background
+import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 import io.github.andrianleah.lanternfish.core.ui.wrapVertically
 import io.github.andrianleah.lanternfish.core.update.UpdateState
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
+import io.github.andrianleah.lanternfish.designsystem.AppTheme
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
+import io.github.andrianleah.lanternfish.designsystem.color
+import io.github.andrianleah.lanternfish.core.icons.IconSource
+import io.github.andrianleah.lanternfish.designsystem.components.NavItem
+import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
 
 /**
- * What the settings show: the settings, the installed icon packs (package, label), About, the Icons preview, where
+ * What the settings show: the settings, the installed icon packs, About, the Icons preview, where
  * the launcher's update stands and the version Lanternfish's own pack can update to.
  */
 data class SettingsUiState(
     val settings: LauncherSettings,
-    val iconPacks: List<Pair<String, String>>,
+    val iconPacks: List<IconPack>,
     val about: AboutInfo?,
     val iconPreview: List<IconSource>,
     val homeCount: Int,
@@ -82,67 +77,11 @@ data class SettingsUiState(
     val usageAccess: Boolean = true,
 )
 
-/** Test tags of the settings' parts. */
-internal object SettingsTags {
-    const val TITLE = "settings.title"
-    const val DEVICE_SETTINGS = "settings.device_settings"
-    const val LAST_USED = "settings.lastUsed"
-    const val CLOCK = "settings.clock"
-    const val RESOLUTION = "settings.resolution"
-    const val ORDER = "settings.order"
-    const val SYSTEM_APPS = "settings.systemApps"
-    const val INTENSITY = "settings.intensity"
-    const val TINT = "settings.tint"
-    const val PHOTO_FOLDER = "settings.photoFolder"
-    const val PHOTO_TIME = "settings.photoTime"
-    const val OPEN_PACK = "settings.openPack"
-    const val ICON_PACK = "settings.iconPack"
-    const val MISSING_ICON = "settings.missingIcon"
-    const val UPDATES = "settings.updates"
-    const val UPDATES_AUTO = "settings.updatesAuto"
-    const val UPDATE_STATUS = "settings.updateStatus"
-    const val UPDATE_STEP = "settings.updateStep"
-    const val LICENSES = "settings.licenses"
-    const val FOLDER = "settings.folder"
-    const val START_DELAY = "settings.startDelay"
-    const val PHOTO_SECONDS = "settings.photoSeconds"
-    const val PHOTO_ORDER = "settings.photoOrder"
-    const val PORTRAITS = "settings.portraits"
-    const val CAPTIONS = "settings.captions"
-    const val NIGHT_CLOCK = "settings.nightClock"
-    const val START_NOW = "settings.startNow"
-    fun section(section: SettingsSection) = "settings.section.${section.name}"
-    fun homeStyle(style: HomeStyle) = "settings.home.${style.name}"
-    fun saverStyle(style: ScreensaverStyle) = "settings.screensaver.${style.name}"
-    fun background(background: Background) = "settings.background.${background.name}"
-    fun photo(name: String) = "settings.photo.$name"
-    fun option(label: String) = "settings.option.$label"
-}
-
-/** A sheet over the whole screen; it calls `close` when it is done. */
-internal typealias SheetContent = @Composable (close: () -> Unit) -> Unit
-
-/** Opens a sheet over the whole screen; focus returns to `origin` when it closes. */
-internal typealias OpenSheet = (origin: FocusRequester, content: SheetContent) -> Unit
-
-/** The space between a panel's groups of rows. */
-internal val PanelGap = SettingsScreenTokens.PanelGap
-
 /**
  * Where the rows begin, and what stays free above and under the focused one as a long section scrolls: above, as much as
  * the first row has at the top, with the section's name and description, so that the way back to it goes all the way.
  */
 private val PanelTop = SettingsScreenTokens.Top
-
-/**
- * What a section filled in from outside the screen gets: the target of →, the last row, for ↑ from the first, and the
- * sheet opener.
- */
-class SectionScope internal constructor(
-    val firstRow: FocusRequester,
-    val lastRow: FocusRequester,
-    internal val openSheet: OpenSheet,
-)
 
 private class OpenedSheet(val origin: FocusRequester, val content: SheetContent)
 
@@ -183,7 +122,7 @@ private class FocusArea {
  *
  * Background is there only with the home's blocks: the other styles fill the screen themselves.
  *
- * [screensaver] draws the Screensaver panel; its first focusable row takes [SectionScope.firstRow].
+ * [screensaver] draws the Screensaver panel.
  */
 @Composable
 fun SettingsScreen(
@@ -207,7 +146,6 @@ fun SettingsScreen(
     }
     val sidebar = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val deviceSettings = remember { FocusRequester() }
-    // Every section's first focusable row takes the one, and its last the other.
     val firstRow = remember { FocusRequester() }
     val lastRow = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -360,25 +298,17 @@ fun SettingsScreen(
                 .verticalScroll(scroll)
                 .padding(top = PanelTop, bottom = SettingsScreenTokens.PanelBottom),
         ) {
-            when (section) {
-                SettingsSection.HOME ->
-                    SectionHome(
-                        state.settings, state.homeCount, firstRow, lastRow, onUpdate, openSheet, state.usageAccess, onAllowUsage,
-                    )
-                SettingsSection.BACKGROUND ->
-                    SectionBackground(
-                        state.settings, firstRow, lastRow, onUpdate, openSheet, state.photos, photoActions,
-                    )
-                SettingsSection.ICONS ->
-                    SectionIcons(
-                        state.settings, state.iconPacks, state.iconPreview, state.packUpdate, firstRow, lastRow,
-                        onUpdate, onOpenPack, openSheet,
-                    )
-                SettingsSection.SCREENSAVER -> SectionScope(firstRow, lastRow, openSheet).screensaver()
-                SettingsSection.ABOUT ->
-                    SectionAbout(
-                        state.about, state.settings, state.update, updateActions, firstRow, lastRow, onUpdate, openSheet,
-                    )
+            val scope = remember(state.settings, onUpdate, openSheet) {
+                SectionScope(state.settings, onUpdate, firstRow, lastRow, openSheet)
+            }
+            with(scope) {
+                when (section) {
+                    SettingsSection.HOME -> SectionHome(state.homeCount, state.usageAccess, onAllowUsage)
+                    SettingsSection.BACKGROUND -> SectionBackground(state.photos, photoActions)
+                    SettingsSection.ICONS -> SectionIcons(state.iconPacks, state.iconPreview, state.packUpdate, onOpenPack)
+                    SettingsSection.SCREENSAVER -> screensaver()
+                    SettingsSection.ABOUT -> SectionAbout(state.about, state.update, updateActions)
+                }
             }
         }
         }
@@ -395,52 +325,6 @@ private class Room(private val above: Float, private val under: Float) : BringIn
         offset + size > containerSize - under -> offset + size - (containerSize - under)
         else -> 0f
     }
-}
-
-/** A row of previews: ↑ and ↓ come in on the [selected] one, not on the nearest. */
-@Composable
-internal fun PreviewRow(selected: FocusRequester, content: @Composable RowScope.() -> Unit) = Row(
-    Modifier
-        .focusProperties {
-            onEnter = { if (requestedFocusDirection == FocusDirection.Up || requestedFocusDirection == FocusDirection.Down) selected.requestFocus() }
-        }
-        .focusGroup(),
-    content = content,
-)
-
-/** A section's panel: its title and description, then its rows. */
-@Composable
-internal fun SettingsPanel(title: String, description: String, rows: @Composable ColumnScope.() -> Unit) =
-    SettingsPanel(
-        title = title,
-        description = { PanelDescription(description) },
-        rows = rows,
-    )
-
-/** A section's panel whose description is drawn by the section, such as a notice in its place. */
-@Composable
-internal fun SettingsPanel(
-    title: String,
-    description: @Composable () -> Unit,
-    rows: @Composable ColumnScope.() -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(PanelGap)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.displayMediumEmphasized,
-            color = (LocalAppColorScheme.current ?: AppColorScheme.Own).heading,
-            modifier = Modifier.testTag(SettingsTags.TITLE),
-        )
-        description()
-        Spacer(Modifier.height(SettingsScreenTokens.DescriptionGap))
-        rows()
-    }
-}
-
-/** A panel's description line, under its title. */
-@Composable
-internal fun PanelDescription(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = LauncherTheme.neutral.onSurfaceVariant)
 }
 
 /** The line between the sections and Device settings. */

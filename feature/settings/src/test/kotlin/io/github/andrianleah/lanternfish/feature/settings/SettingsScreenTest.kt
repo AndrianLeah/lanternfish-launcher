@@ -1,7 +1,10 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
+import io.github.andrianleah.lanternfish.core.testing.pressBackOnDispatcher
 import androidx.compose.ui.test.assertIsNotDisplayed
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.AllAppsOrder
 import android.os.SystemClock
@@ -39,7 +42,7 @@ import io.github.andrianleah.lanternfish.core.update.UpdateState
 import io.github.andrianleah.lanternfish.core.update.Version
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.components.DOT_TAG
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -68,7 +71,7 @@ class SettingsScreenTest {
     private var section by mutableStateOf(SettingsSection.HOME)
     /** With the style that has every section. */
     private var settings by mutableStateOf(LauncherSettings(homeStyle = HomeStyle.BLOCKS))
-    private var packs by mutableStateOf(emptyList<Pair<String, String>>())
+    private var packs by mutableStateOf(emptyList<IconPack>())
     private var signal by mutableIntStateOf(0)
     private val sections = mutableListOf<SettingsSection>()
     private var updates = 0
@@ -130,8 +133,7 @@ class SettingsScreenTest {
                     onAllowUsage = { usageAsked++ },
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, PhotoFolder.Ready(3), emptyList(), 600_000L, canWriteSystem = true),
-                            onUpdate = { transform -> settings = transform(settings) },
+                            state = ScreensaverSectionState(PhotoFolder.Ready(3), emptyList(), 600_000L, canWriteSystem = true),
                             onRequestPermission = {},
                             onSetDelay = {},
                             onSystemScreensaver = {},
@@ -157,7 +159,7 @@ class SettingsScreenTest {
 
     /** Opens the one sheet of choices the sections always have: Icon pack, with three to choose from. */
     private fun openPicker() {
-        packs = listOf("test.one" to "Pack One", "test.two" to "Pack Two")
+        packs = listOf(IconPack("test.one", "Pack One"), IconPack("test.two", "Pack Two"))
         show(SettingsSection.ICONS)
         press(Key.DirectionRight)
         focused(SettingsTags.ICON_PACK)
@@ -409,7 +411,7 @@ class SettingsScreenTest {
         rule.onNodeWithText(NO_PACK_DESCRIPTION).assertIsDisplayed()
         rule.pressBackKey()
 
-        packs = listOf("test.pack.one" to "Pacchetto Uno")
+        packs = listOf(IconPack("test.pack.one", "Pacchetto Uno"))
         rule.waitForIdle()
         press(Key.DirectionCenter)
         rule.onNodeWithText(NO_PACK_DESCRIPTION).assertDoesNotExist()
@@ -426,7 +428,7 @@ class SettingsScreenTest {
         // The pack is not installed: no row, and nothing crashes.
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertDoesNotExist()
 
-        packs = listOf(LauncherSettings.DEFAULT_ICON_PACK to "Lanternfish Icon Pack")
+        packs = listOf(IconPack(LauncherSettings.DEFAULT_ICON_PACK, "Lanternfish Icon Pack"))
         rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertIsDisplayed()
         rule.onNodeWithText("Open Lanternfish Icon Pack").assertIsDisplayed()
@@ -438,7 +440,7 @@ class SettingsScreenTest {
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertDoesNotExist()
 
         // Another pack alone does not show it.
-        packs = listOf("test.pack.one" to "Pacchetto Uno")
+        packs = listOf(IconPack("test.pack.one", "Pacchetto Uno"))
         rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertDoesNotExist()
     }
@@ -454,7 +456,7 @@ class SettingsScreenTest {
 
     @Test
     fun choosingNoneStoresEmpty() {
-        packs = listOf("test.pack.one" to "Pacchetto Uno")
+        packs = listOf(IconPack("test.pack.one", "Pacchetto Uno"))
         settings = settings.copy(iconPack = "test.pack.one")
         show(SettingsSection.ICONS)
         press(Key.DirectionRight)
@@ -470,7 +472,7 @@ class SettingsScreenTest {
     @Test
     fun uninstalledPackShowsNone() {
         // The stored pack is the default one, and it is not installed.
-        packs = listOf("test.pack.one" to "Pacchetto Uno")
+        packs = listOf(IconPack("test.pack.one", "Pacchetto Uno"))
         show(SettingsSection.ICONS)
         assertEquals(LauncherSettings.DEFAULT_ICON_PACK, settings.iconPack)
         rule.onNodeWithTag(SettingsTags.ICON_PACK).assertTextContains("None")
@@ -765,7 +767,7 @@ class SettingsScreenTest {
 
     @Test
     fun aPackUpdateShowsOnItsRowOnly() {
-        packs = listOf(LauncherSettings.DEFAULT_ICON_PACK to "Lanternfish Icon Pack")
+        packs = listOf(IconPack(LauncherSettings.DEFAULT_ICON_PACK, "Lanternfish Icon Pack"))
         packUpdate = "1.1.4"
         show(SettingsSection.ICONS)
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertTextContains("1.1.4 available")
@@ -778,7 +780,7 @@ class SettingsScreenTest {
     /** The pack is uninstalled while its row has the focus: the section stays, on its first row. */
     @Test
     fun aRowThatLeavesKeepsTheFocusInItsSection() {
-        packs = listOf(LauncherSettings.DEFAULT_ICON_PACK to "Lanternfish Icon Pack")
+        packs = listOf(IconPack(LauncherSettings.DEFAULT_ICON_PACK, "Lanternfish Icon Pack"))
         show(SettingsSection.ICONS)
         press(Key.DirectionRight)
         focused(SettingsTags.OPEN_PACK)

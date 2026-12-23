@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.launch
 
 /**

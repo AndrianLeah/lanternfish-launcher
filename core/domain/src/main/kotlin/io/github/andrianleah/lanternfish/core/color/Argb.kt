@@ -1,6 +1,5 @@
 package io.github.andrianleah.lanternfish.core.color
 
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -11,8 +10,6 @@ value class Argb(val value: Int) {
     val red: Int get() = (value shr 16) and 0xFF
     val green: Int get() = (value shr 8) and 0xFF
     val blue: Int get() = value and 0xFF
-
-    fun hex(): String = String.format(Locale.ROOT, "#%02X%02X%02X", red, green, blue)
 
     /** amount × this + (1 − amount) × base, per channel. */
     fun mixInto(base: Argb, amount: Float): Argb = rgb(

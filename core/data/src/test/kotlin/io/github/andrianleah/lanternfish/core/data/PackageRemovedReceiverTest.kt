@@ -7,6 +7,7 @@ import android.os.Looper
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -22,7 +23,9 @@ import org.robolectric.shadows.ShadowLog
 
 /** The launcher's Application as the receiver sees it: it holds the settings. */
 class HolderApplication : Application(), SettingsStoreHolder {
-    override val settingsStore = inMemorySettingsStore(LauncherSettings(homeApps = listOf("app.a", "app.b")))
+    override val settingsStore = inMemorySettingsStore(
+        LauncherSettings(homeApps = listOf("app.a", "app.b"), tileSizes = mapOf("app.a" to TileSize.WIDE, "app.b" to TileSize.SMALL)),
+    )
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -43,6 +46,8 @@ class PackageRemovedReceiverTest {
         shadowOf(Looper.getMainLooper()).idle()
         val home = runBlocking { withTimeout(5_000) { app.settingsStore.settings.first { "app.a" !in it.homeApps } } }
         assertEquals(listOf("app.b"), home.homeApps)
+        // Its tile's size goes with it, as when the launcher is running: installed again, it starts anew.
+        assertEquals(mapOf("app.b" to TileSize.SMALL), home.tileSizes)
     }
 
     @Test

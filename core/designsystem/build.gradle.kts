@@ -10,6 +10,7 @@ android {
 
 dependencies {
     api(project(":core:domain"))
+    api(project(":core:icons"))
     implementation(libs.tv.material)
     // Material 3 Expressive: the theme's colour roles, type scale, shapes and motion, and the shapes an app's icon takes.
     api(libs.compose.material3)
@@ -18,5 +19,6 @@ dependencies {
     implementation(libs.activity.compose)
     // Canvas.withTranslation and friends, for the start's picture.
     implementation(libs.core.ktx)
+    testImplementation(project(":core:testing"))
     testImplementation(libs.coroutines.test)
 }

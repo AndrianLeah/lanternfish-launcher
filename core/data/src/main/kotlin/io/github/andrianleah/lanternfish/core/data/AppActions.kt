@@ -2,14 +2,11 @@ package io.github.andrianleah.lanternfish.core.data
 
 /** What the launcher asks the system to open. */
 interface AppActions {
-    /** False when the app has no launch activity, or the system refuses to start it. */
-    fun launch(pkg: String): Boolean
-
     /**
-     * Opens a companion app, as its own launcher entry does: the leanback launch intent, else the plain one. False when
-     * the package has neither, or the system refuses to start it.
+     * Opens an app as its own launcher entry does: the leanback launch intent, else the plain one. False when it has
+     * neither, or the system refuses to start it.
      */
-    fun launchPackage(pkg: String): Boolean
+    fun launch(pkg: String): Boolean
 
     fun openAppInfo(pkg: String)
 

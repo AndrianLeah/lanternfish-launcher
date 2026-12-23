@@ -44,7 +44,17 @@ The Gradle checks run Android lint, compile `:core:domain` against the Java 8 AP
 
 Every size, colour and spring lives in a design token, structured as Material 3 Expressive's and doubled for the 1920-wide grid. The theme's own are in `:core:designsystem`: `NeutralColorScheme` and `ComponentColors`, `AppColorScheme` (an app's colour roles, drawn inside `AppTheme`), `LauncherTypography` and `HeroType`, `CornerTokens` and `LauncherShapes`, `LauncherMotionScheme` and `LayoutTokens`. Each component and screen keeps its own in a `<Name>Tokens.kt` beside it, on those scales. `TokenCheckTest` reads the design system and the features statement by statement, and fails on a number or a file's own constant turned into `dp` or `sp`, a colour with numbers (`Color(…)`, `Hue(…)`, an app colour) or named (anything but `Color.Transparent` and `Color.Unspecified`), or a `spring` or `tween` given numbers or a file's own constants; only the token files, the theme and two drawings (`StylePreviews.kt`, `ShapeMesh.kt`) hold values. It cannot see a plain number that becomes a size further on, such as a drawing's own coordinates (the album's arrangements, the start screen's light): positions on a screen go in its tokens all the same.
 
+Every preferences file is made by `preferencesFile` in `:core:data`, which does its work on the IO threads. The first to read a DataStore starts it while every other reader waits, so a store read on the busy main thread would hold up the whole launcher. `StorageCheckTest` fails on a store made anywhere else.
+
 The app uses Kotlin, Compose for TV and Hilt. Features share only `:core:*` modules and register through `FeatureEntry`. See the [module map](superpowers/specs/2026-12-13-modular-architecture-design.md#module-map) and the [interface design and drawables](../design/README.md).
+
+## Where to add things
+
+- **A setting:** a value of `LauncherSettings` and its line in `STORED_SETTINGS`; `SettingsStoreTest` fails while the line is missing. Its row goes in its section of `:feature:settings`, and a section takes what it needs from `SectionScope`.
+- **A choice** of a setting, a home style, a background or a screensaver: a value of its enum. The compiler then asks for its label, its preview and its screen, as every `when` on these has no `else`: keep it so.
+- **A home style's screen:** a composable on `HomeScene`, which holds the apps, the clock and the actions.
+- **Something that takes the focus** and changes colour and corner with it: `FocusSurface`, or `FlatSurface` below it.
+- **A feature:** a module on the `launcher.android.feature` plugin, in `settings.gradle.kts` and in `:app`, with its `FeatureEntry` bound into the set.
 
 See [Releasing](../RELEASING.md) to publish a signed APK.
 

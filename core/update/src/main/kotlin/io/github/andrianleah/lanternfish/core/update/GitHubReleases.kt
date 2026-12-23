@@ -2,15 +2,14 @@ package io.github.andrianleah.lanternfish.core.update
 
 import android.os.Build
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * The latest GitHub release at [url], without a token (60 requests an hour per address). GitHub leaves drafts and pre-releases out of `releases/latest`; a 404 means nothing is published yet.
- * Of its `.dm` files, the one for Android [sdk] comes with it.
+ * The latest GitHub release at [url], without a token (60 requests an hour per address). GitHub leaves drafts and
+ * pre-releases out of `releases/latest`; a 404 means nothing is published yet. Of its `.dm` files, the one for Android
+ * [sdk] comes with it.
  */
 class GitHubReleases(
     private val userAgent: String,
@@ -18,19 +17,9 @@ class GitHubReleases(
     private val sdk: Int = Build.VERSION.SDK_INT,
 ) : ReleaseSource {
     override suspend fun latest(): Release? = withContext(Dispatchers.IO) {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.setRequestProperty("Accept", "application/vnd.github+json")
-            connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            connection.setRequestProperty("User-Agent", userAgent)
-            val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            parseLatest(code, body)
-        } finally {
-            connection.disconnect()
+        httpGet(url, userAgent, HEADERS) { connection ->
+            val stream = if (connection.succeeded) connection.inputStream else connection.errorStream
+            parseLatest(connection.responseCode, stream?.bufferedReader()?.use { it.readText() }.orEmpty())
         }
     }
 
@@ -60,7 +49,7 @@ class GitHubReleases(
     }
 
     private companion object {
-        const val TIMEOUT_MS = 15_000
+        val HEADERS = mapOf("Accept" to "application/vnd.github+json", "X-GitHub-Api-Version" to "2022-11-28")
         const val MAX_DM_BYTES = 1L shl 20
         val DM_NAME = Regex("""lanternfish-launcher-sdk(\d+)(?:-(\d+))?\.dm""")
     }

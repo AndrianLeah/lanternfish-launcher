@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.andrianleah.lanternfish.core.data.AboutInfo
 import io.github.andrianleah.lanternfish.core.data.CatalogStore
 import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
+import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.data.PackageEvent
 import io.github.andrianleah.lanternfish.core.data.StoredSettings
 import io.github.andrianleah.lanternfish.core.settings.Background
@@ -19,10 +20,12 @@ import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -33,7 +36,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
-import java.time.LocalDate
 import org.junit.Test
 
 /** The settings' state over core data's stores and the fakes, all on virtual time, icons included. */
@@ -79,7 +81,7 @@ class SettingsViewModelTest {
             StandardTestDispatcher(testScheduler),
         )
         val homeAppsStore = HomeAppsStore(settingsStore, installedApps, catalogStore, backgroundScope)
-        kotlinx.coroutines.runBlocking { settingsStore.update { stored.copy(homeApps = home) } }
+        runBlocking { settingsStore.update { stored.copy(homeApps = home) } }
         // Loaded at app start: long before the settings open.
         val storedSettings = StoredSettings(settingsStore, backgroundScope)
         runCurrent()
@@ -163,9 +165,9 @@ class SettingsViewModelTest {
 
     @Test
     fun iconPacksAreTheInstalledOnes() = test {
-        appIcons.packs.value = listOf("pack.a" to "Pacchetto A")
+        appIcons.packs.value = listOf(IconPack("pack.a", "Pacchetto A"))
         val vm = create()
-        assertEquals(listOf("pack.a" to "Pacchetto A"), vm.iconPacks.first { it.isNotEmpty() })
+        assertEquals(listOf(IconPack("pack.a", "Pacchetto A")), vm.iconPacks.first { it.isNotEmpty() })
     }
 
     @Test

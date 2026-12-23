@@ -10,17 +10,17 @@ class HueTest {
     @Test
     fun theEndsAreBlackAndWhite() {
         val hue = Hue.of(Argb.parse("#1ED760"))
-        assertEquals("#000000", hue.tone(0f, 0f).hex())
-        assertEquals("#FFFFFF", hue.tone(1f, 0f).hex())
-        assertEquals("#636363", Hue.Grey.tone(0.5f).hex())
+        assertEquals(Argb.parse("#000000"), hue.tone(0f, 0f))
+        assertEquals(Argb.parse("#FFFFFF"), hue.tone(1f, 0f))
+        assertEquals(Argb.parse("#636363"), Hue.Grey.tone(0.5f))
     }
 
     @Test
     fun aToneKeepsTheHue() {
         val green = Hue.of(Argb.parse("#1ED760")).tone(0.82f)
-        assertTrue(green.hex(), green.green > green.red + 60 && green.green > green.blue + 60)
+        assertTrue(green.toString(), green.green > green.red + 60 && green.green > green.blue + 60)
         val red = Hue.of(Argb.parse("#FF0033")).tone(0.42f, 0.7f)
-        assertTrue(red.hex(), red.red > red.green + 60 && red.red > red.blue + 60)
+        assertTrue(red.toString(), red.red > red.green + 60 && red.red > red.blue + 60)
     }
 
     /** Text on a tone is read by its lightness alone, so it must be the same for every app. */

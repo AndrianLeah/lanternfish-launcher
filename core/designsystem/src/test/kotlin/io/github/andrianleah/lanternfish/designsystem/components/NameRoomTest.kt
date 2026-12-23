@@ -1,9 +1,11 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.lanternfish.core.settings.TileSize
+import kotlin.math.hypot
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,7 +20,7 @@ class NameRoomTest {
         val circle = shape.edge()
         val x = shape.centre.x.coerceIn(name.left, name.right)
         val y = shape.centre.y.coerceIn(name.top, name.bottom)
-        val between = kotlin.math.hypot(shape.centre.x - x, shape.centre.y - y) - circle.width / 2
+        val between = hypot(shape.centre.x - x, shape.centre.y - y) - circle.width / 2
         assertTrue("$what: $between between $name and ${shape.centre} ${shape.radius}", between >= 8f)
     }
 
@@ -28,7 +30,7 @@ class NameRoomTest {
     fun onABlock() {
         val right = BlockCardTokens.NameStart.px + BlockCardTokens.NameWidth.px
         assertTrue("$right", right >= 260f)
-        val shape = ShapeSpot(androidx.compose.ui.geometry.Offset(BlockOpenWidth.px - BlockCardTokens.ShapeFromRight.px, BlockHeight.px / 2), BlockCardTokens.OpenShapeRadius.px)
+        val shape = ShapeSpot(Offset(BlockOpenWidth.px - BlockCardTokens.ShapeFromRight.px, BlockHeight.px / 2), BlockCardTokens.OpenShapeRadius.px)
         assertClear("block", Rect(BlockCardTokens.NameStart.px, 0f, right, BlockHeight.px), shape)
     }
 

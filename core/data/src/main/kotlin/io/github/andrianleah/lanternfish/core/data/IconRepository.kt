@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.core.data
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -22,16 +23,16 @@ import io.github.andrianleah.lanternfish.core.icons.IconResolver
 import io.github.andrianleah.lanternfish.core.icons.Monogram
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
-import io.github.andrianleah.lanternfish.designsystem.components.LargeIcon
+import io.github.andrianleah.lanternfish.core.icons.IconSource
+import io.github.andrianleah.lanternfish.core.icons.LargeIcon
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * [AppIcons] from the chosen icon pack, the launcher's table of system apps and the apps' own icons; packs and colours
@@ -69,13 +70,13 @@ class IconRepository(
     private val brandCache = HashMap<String, Argb?>()
     private val brandLock = Mutex()
 
-    /** (package, label) of the installed icon packs, found through the two theme actions. */
-    override fun installedPacks(): List<Pair<String, String>> {
+    /** The installed icon packs, found through the two theme actions. */
+    override fun installedPacks(): List<IconPack> {
         val pm = context.packageManager
         return THEME_ACTIONS
             .flatMap { pm.queryIntentActivities(Intent(it), 0) }
-            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
-            .distinctBy { it.first }
+            .map { IconPack(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
+            .distinctBy { it.packageName }
     }
 
     /** The pack's index, read once and kept, also when the pack is missing, until [forget]. */
@@ -140,10 +141,10 @@ class IconRepository(
     private fun computeBrand(app: AppEntry): Argb? {
         val pm = context.packageManager
         val drawable: Drawable = runCatching {
-            pm.getActivityBanner(android.content.ComponentName(app.packageName, app.activityName))
+            pm.getActivityBanner(ComponentName(app.packageName, app.activityName))
         }.getOrNull() ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
             ?: runCatching {
-                pm.getActivityIcon(android.content.ComponentName(app.packageName, app.activityName))
+                pm.getActivityIcon(ComponentName(app.packageName, app.activityName))
             }.getOrNull()
             ?: return null
         val bitmap = drawable.scaledBitmap(MAX_PALETTE_PX)
@@ -156,15 +157,17 @@ class IconRepository(
     private fun loadPack(pkg: String): IconPackIndex? = try {
         val res = context.packageManager.getResourcesForApplication(pkg)
         val id = res.getIdentifier("appfilter", "xml", pkg)
-        val parser: XmlPullParser = if (id != 0) {
-            res.getXml(id)
+        if (id != 0) {
+            res.getXml(id).use(::packIndex)
         } else {
-            Xml.newPullParser().apply { setInput(res.assets.open("appfilter.xml"), null) }
+            res.assets.open("appfilter.xml").use { file -> packIndex(Xml.newPullParser().apply { setInput(file, null) }) }
         }
-        IconPackIndex.fromItems(AppFilterParser.items(parser).toList().asSequence())
     } catch (_: Exception) {
         null
     }
+
+    /** Read to its end first: a file that breaks off half way gives no index, not half of one. */
+    private fun packIndex(parser: XmlPullParser) = IconPackIndex.fromItems(AppFilterParser.items(parser).toList().asSequence())
 
     /** Whether [pkg]'s application carries [GLYPHS_MARKER] set to true; false when it is missing. */
     private fun hasGlyphMarker(pkg: String): Boolean = try {
@@ -218,7 +221,7 @@ class IconRepository(
 
     private fun appPicture(app: AppEntry): IconSource? = try {
         val scale = screenScale.current()
-        val picture = Picture.App(android.content.ComponentName(app.packageName, app.activityName))
+        val picture = Picture.App(ComponentName(app.packageName, app.activityName))
         IconSource.Picture(loadPicture(picture, scale).toImage(scale), largeOf(picture))
     } catch (_: Exception) {
         null
@@ -244,7 +247,7 @@ class IconRepository(
     private sealed interface Picture {
         class Pack(val res: Resources, val id: Int) : Picture
 
-        class App(val component: android.content.ComponentName) : Picture
+        class App(val component: ComponentName) : Picture
     }
 
     /**
@@ -260,7 +263,7 @@ class IconRepository(
         }
     }
 
-    private fun appDrawable(component: android.content.ComponentName, density: Int): Drawable {
+    private fun appDrawable(component: ComponentName, density: Int): Drawable {
         val pm = context.packageManager
         val own = try {
             val info = pm.getActivityInfo(component, 0)

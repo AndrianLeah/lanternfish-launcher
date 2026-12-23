@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.andrianleah.lanternfish.core.icons.IconSource
+import io.github.andrianleah.lanternfish.core.icons.LargeIcon
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.LocalDisplayScale
 import org.junit.Assert.assertEquals

@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
 import org.junit.Assert.assertFalse
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -75,8 +76,7 @@ class SectionScreensaverTest {
                     onBack = {},
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, folder, folders, delay, canWrite),
-                            onUpdate = { settings = it(settings) },
+                            state = ScreensaverSectionState(folder, folders, delay, canWrite),
                             onRequestPermission = { permissionRequests++ },
                             onSetDelay = { delays += it },
                             onSystemScreensaver = { systemScreensavers++ },

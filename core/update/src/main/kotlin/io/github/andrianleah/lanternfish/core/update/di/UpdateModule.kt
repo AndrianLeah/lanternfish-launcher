@@ -2,9 +2,7 @@ package io.github.andrianleah.lanternfish.core.update.di
 
 import android.content.Context
 import android.util.Log
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.emptyPreferences
+import io.github.andrianleah.lanternfish.core.data.preferencesFile
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -53,10 +51,7 @@ object UpdateModule {
     }
 
     private fun updateStore(context: Context) = UpdateStore(
-        PreferenceDataStoreFactory.create(
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            produceFile = { File(context.filesDir, "datastore/updates.preferences_pb") },
-        ),
+        preferencesFile(context, "updates", TAG),
         onError = { Log.w(TAG, "The last check was not read or not saved", it) },
     )
 }
