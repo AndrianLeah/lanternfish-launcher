@@ -23,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
+import java.lang.reflect.Modifier
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsStoreTest {
@@ -65,6 +66,9 @@ class SettingsStoreTest {
             checkUpdates = false,
             renderResolution = RenderResolution.FHD,
         )
+        // A setting left at its default would pass without being stored: a new one belongs in the list above.
+        val fields = LauncherSettings::class.java.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }.onEach { it.isAccessible = true }
+        assertEquals(emptyList<String>(), fields.filter { it.get(all) == it.get(LauncherSettings()) }.map { it.name })
         store.update { all }
         assertEquals(all, store.settings.first())
     }
@@ -261,6 +265,30 @@ class SettingsStoreTest {
     fun readRetriesBackOffUpToThirtySeconds() = runTest {
         SettingsStore(FlakyDisk(failures = 7)).settings.take(2).toList()
         assertEquals((1L + 2 + 4 + 8 + 16 + 30 + 30) * 1_000, currentTime)
+    }
+
+    /** Each failure waits for itself: one long after the last is over starts from one second again. */
+    @Test
+    fun aReadThatWorksStartsTheBackOffAgain() = runTest {
+        var reads = 0
+        val disk = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow {
+                when (++reads) {
+                    1, 2, 3 -> throw IOException("read failed")
+                    4 -> {
+                        emit(preferencesOf(booleanPreferencesKey("captions") to false))
+                        throw IOException("read failed")
+                    }
+                    else -> emit(preferencesOf(booleanPreferencesKey("show_last_used") to false))
+                }
+            }
+
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+                throw UnsupportedOperationException()
+        }
+        // The defaults, then what is stored after 1 + 2 + 4 s, then one second for the failure that follows.
+        val seen = SettingsStore(disk).settings.take(3).map { currentTime }.toList()
+        assertEquals(listOf(0L, 7_000L, 8_000L), seen)
     }
 
     /** Only storage errors are caught: a bug still shows. */
