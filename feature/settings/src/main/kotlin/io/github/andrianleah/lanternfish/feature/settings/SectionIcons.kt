@@ -19,7 +19,7 @@ import io.github.andrianleah.lanternfish.core.settings.MissingIcon
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.IconPreview
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.RowGroup
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SegmentRow

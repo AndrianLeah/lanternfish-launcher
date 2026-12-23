@@ -16,7 +16,7 @@ import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi

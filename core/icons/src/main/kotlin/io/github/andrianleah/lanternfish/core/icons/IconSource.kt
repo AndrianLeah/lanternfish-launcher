@@ -1,8 +1,9 @@
-package io.github.andrianleah.lanternfish.designsystem.components
+package io.github.andrianleah.lanternfish.core.icons
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 
+/** What an app's icon is drawn from: `:core:data` finds it, and the design system draws it. */
 sealed interface IconSource {
     /** A vector glyph, tinted with the icon colour. */
     data class Glyph(val vector: ImageVector) : IconSource

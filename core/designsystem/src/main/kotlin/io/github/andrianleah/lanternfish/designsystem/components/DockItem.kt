@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.util.lerp
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.isSpecified
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlin.math.roundToInt
 
 /**
@@ -71,12 +72,13 @@ private class LargeCopy(val source: IconSource, val bitmap: ImageBitmap)
  */
 @Composable
 private fun rememberLargeCopy(source: IconSource, large: Dp): ImageBitmap? {
-    val maker = (source as? IconSource.Picture)?.large
+    val picture = source as? IconSource.Picture
+    val maker = picture?.large
     val px = if (large.isSpecified) with(LocalDensity.current) { large.toPx() }.roundToInt() else 0
-    val wanted = maker != null && px > (source as IconSource.Picture).bitmap.width
+    val wanted = maker != null && px > picture.bitmap.width
     val copy by produceState<LargeCopy?>(null, source, px) {
         value = null
-        if (wanted) value = maker?.at(px)?.let { LargeCopy(source, it) }
+        if (wanted) value = maker.at(px)?.let { LargeCopy(source, it) }
     }
     // For the frame before a new picture's copy starts loading, the last one is another app's.
     return copy?.takeIf { it.source == source }?.bitmap

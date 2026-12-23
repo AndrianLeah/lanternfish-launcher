@@ -8,7 +8,7 @@ import io.github.andrianleah.lanternfish.core.data.di.OwnPackage
 import io.github.andrianleah.lanternfish.core.settings.AllAppsOrder
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

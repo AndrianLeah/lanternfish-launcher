@@ -5,7 +5,7 @@ import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.data.AppIcons
 import io.github.andrianleah.lanternfish.core.data.IconPack
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList

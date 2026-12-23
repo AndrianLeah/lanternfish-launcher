@@ -21,7 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

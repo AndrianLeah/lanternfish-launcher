@@ -3,7 +3,7 @@ package io.github.andrianleah.lanternfish.core.data
 import io.github.andrianleah.lanternfish.core.apps.AppEntry
 import io.github.andrianleah.lanternfish.core.color.Argb
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import java.util.Locale
 
 /** An installed icon pack. */

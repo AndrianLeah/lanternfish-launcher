@@ -6,7 +6,7 @@ import io.github.andrianleah.lanternfish.core.apps.HomeList
 import io.github.andrianleah.lanternfish.core.data.di.ApplicationScope
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted

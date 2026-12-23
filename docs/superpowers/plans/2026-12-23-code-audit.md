@@ -58,8 +58,8 @@ Work is on the branch `code-audit`, one commit for each piece that passes its te
 - [x] R11 updates over HTTP
 - [x] R12 screensaver photo loader
 - [x] R13 unused code
-- [ ] R14 `IconSource` module
-- [ ] R15 build plugins
+- [x] R14 `IconSource` module
+- [x] R15 build plugins
 - [ ] Full build, lint and tests; the screens compared before and after on the emulator
 
 ## Left as they are

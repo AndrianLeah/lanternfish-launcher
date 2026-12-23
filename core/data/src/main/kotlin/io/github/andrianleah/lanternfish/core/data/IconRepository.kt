@@ -23,8 +23,8 @@ import io.github.andrianleah.lanternfish.core.icons.IconResolver
 import io.github.andrianleah.lanternfish.core.icons.Monogram
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
-import io.github.andrianleah.lanternfish.designsystem.components.LargeIcon
+import io.github.andrianleah.lanternfish.core.icons.IconSource
+import io.github.andrianleah.lanternfish.core.icons.LargeIcon
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton

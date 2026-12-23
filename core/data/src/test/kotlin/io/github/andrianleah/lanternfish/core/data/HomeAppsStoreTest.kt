@@ -5,7 +5,7 @@ import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first

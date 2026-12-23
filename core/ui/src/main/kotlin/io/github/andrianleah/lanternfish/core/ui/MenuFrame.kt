@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.andrianleah.lanternfish.designsystem.components.AppMenu
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 
 /**
  * An [AppMenu] of [itemCount] items, each taking the [WrapFocus.item] of its index. It takes focus on the first

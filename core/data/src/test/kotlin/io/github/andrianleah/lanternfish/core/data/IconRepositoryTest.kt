@@ -16,7 +16,7 @@ import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.MissingIcon
 import io.github.andrianleah.lanternfish.core.testing.testApp
 import io.github.andrianleah.lanternfish.designsystem.R
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

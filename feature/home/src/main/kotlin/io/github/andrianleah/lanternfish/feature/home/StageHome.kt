@@ -35,7 +35,7 @@ import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.DockItem
 import io.github.andrianleah.lanternfish.designsystem.components.FittingText
-import io.github.andrianleah.lanternfish.designsystem.components.IconSource
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.StageArt
 import io.github.andrianleah.lanternfish.designsystem.sceneColours
 

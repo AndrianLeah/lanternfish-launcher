@@ -38,11 +38,12 @@ Every feature still to come would grow that module and that view model: the icon
 | Module | Kind | Holds |
 |---|---|---|
 | `:core:domain` | JVM | Today's `:core`: colour rules, home list, catalogue, icon choice, settings model and store, text formats, slideshow logic. Package names unchanged. |
+| `:core:icons` | Android + Compose | `IconSource`, what an app's icon is drawn from: `:core:data` finds it, `:core:designsystem` draws it. |
 | `:core:designsystem` | Android + Compose | Today's `:designsystem`: tokens, type, theme, components, the `ic_set_*` icons, fonts, thumbnails. The namespace stays `io.github.andrianleah.lanternfish.designsystem` (renamed from `…shieldlauncher…` on 2026-12-14), so `R` is unchanged. |
-| `:core:ui` | Android + Compose | Shared D-pad behaviour: `LongPressOkGate`, `FocusTrappedMenu`, `MenuOverlay`, `WrapFocus`, `DpadDirections`, and the clock tickers. |
+| `:core:ui` | Android + Compose | Shared D-pad behaviour: `LongPressOkGate`, `FocusTrappedMenu`, `MenuOverlay`, `WrapFocus`, `DpadDirections`, `OkKeys`, `keepsDpadFocus`, and the clock tickers. |
 | `:core:data` | Android + Hilt | The platform behind interfaces: installed apps and package events, launching, usage, icons and icon packs, photos and decoding, system screensaver settings, device info. The settings `DataStore`. Shared stores lifted out of the view model: the home list (add/remove/move, uninstall pruning), the app catalogue with icons, and brand colours. `CurrentSettings`, the hot copy of the settings that the shell and the screens read from their first frame. |
 | `:core:navigation` | Android + Compose + Hilt | `Screen`, `SettingsSection`, `HomeFocus`; the `LauncherNavigator` interface (current screen, home focus, home signal, `navigate`, `back`, `onHomePressed`) and its implementation `LauncherNavigatorImpl`, internal and bound in `NavigationModule`; the `FeatureEntry` contract; and `FocusedApp`, the focused card's brand and centre, which the home writes and the background reads; and `LauncherLifecycle`, the resume signal the shell bumps in `MainActivity.onResume`, which features collect to refresh what changed while another app was in front. |
-| `:core:testing` | Android library | Fakes of the `:core:data` interfaces and of the navigator, for feature tests. |
+| `:core:testing` | Android library | Fakes of the `:core:data` interfaces and of the navigator, and the Back keys, for the other modules' tests. |
 | `:feature:home` | feature | Home screen, app menu, Sposta, `HomeViewModel`. |
 | `:feature:apps` | feature | Tutte le app, Aggiungi alla home, the shared grid, `AppsViewModel`. |
 | `:feature:settings` | feature | Settings screen, sections, pickers, licences, `SettingsViewModel`, `ScreensaverSettingsViewModel`. |

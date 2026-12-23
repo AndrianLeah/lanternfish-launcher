@@ -5,11 +5,11 @@ plugins {
 
 dependencies {
     api(project(":core:domain"))
-    // IconSource is part of AppIcons; the interface icons and the system-apps table (system_icons.json) live there.
-    api(project(":core:designsystem"))
+    // IconSource is part of AppIcons.
+    api(project(":core:icons"))
+    // The interface icons and the system-apps table (system_icons.json) live there.
+    implementation(project(":core:designsystem"))
     api(libs.coroutines.core)
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
     implementation(libs.core.ktx)
     implementation(libs.coroutines.android)
     implementation(libs.palette.ktx)

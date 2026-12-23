@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import io.github.andrianleah.lanternfish.core.icons.IconSource
 
 @Composable
 fun AppIcon(source: IconSource, size: Dp, glyphColor: Color, backColor: Color, modifier: Modifier = Modifier) {

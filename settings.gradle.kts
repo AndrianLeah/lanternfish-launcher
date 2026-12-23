@@ -15,5 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "lanternfish-launcher"
-include(":app", ":core:domain", ":core:designsystem", ":core:ui", ":core:data", ":core:update", ":core:navigation", ":core:testing")
+include(":app", ":core:domain", ":core:icons", ":core:designsystem", ":core:ui", ":core:data", ":core:update", ":core:navigation", ":core:testing")
 include(":feature:home", ":feature:apps", ":feature:settings", ":feature:screensaver", ":feature:background")
