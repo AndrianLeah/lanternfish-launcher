@@ -69,27 +69,27 @@ class AppLauncherTest {
     }
 
     @Test
-    fun launchPackagePrefersLeanback() {
+    fun launchPrefersLeanback() {
         installWith("both.app", Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER)
-        assertTrue(AppLauncher(context).launchPackage("both.app"))
+        assertTrue(AppLauncher(context).launch("both.app"))
         val intent = shadowOf(context as Application).nextStartedActivity
         assertEquals("both.app.${Intent.CATEGORY_LEANBACK_LAUNCHER}", intent.component?.className)
         assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
     }
 
     @Test
-    fun launchPackageFallsBackToThePlainLaunchIntent() {
+    fun launchFallsBackToThePlainLaunchIntent() {
         installWith("phone.app", Intent.CATEGORY_LAUNCHER)
-        assertTrue(AppLauncher(context).launchPackage("phone.app"))
+        assertTrue(AppLauncher(context).launch("phone.app"))
         val intent = shadowOf(context as Application).nextStartedActivity
         assertEquals("phone.app.${Intent.CATEGORY_LAUNCHER}", intent.component?.className)
     }
 
     @Test
-    fun launchPackageReturnsFalseWithoutAnyLaunchIntent() {
+    fun launchReturnsFalseWithoutAnyLaunchIntent() {
         installWith("silent.app")
-        assertFalse(AppLauncher(context).launchPackage("silent.app"))
-        assertFalse(AppLauncher(context).launchPackage("no.such.package"))
+        assertFalse(AppLauncher(context).launch("silent.app"))
+        assertFalse(AppLauncher(context).launch("no.such.package"))
     }
 
     /** The system as [handlers] make it: what each opens, by class name or action; anything else finds no activity. */

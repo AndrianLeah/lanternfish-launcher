@@ -133,10 +133,8 @@ class PhotoDreamServiceTest {
     @Test
     fun dreamGetsInjectedDependencies() {
         val dream = startDream()
-        assertSame(photos, dream.photos)
-        assertSame(decoder, dream.decoder)
-        assertSame(settingsStore, dream.settingsStore)
-        // The slideshow draws from them: both photos decoded, the one on screen and the next.
+        assertSame(settingsStore, dream.screensaver.settingsStore)
+        // The slideshow draws from the photos and the decoder: both photos decoded, the one on screen and the next.
         until { decoded.size >= 2 }
         assertEquals(setOf(landscape(1).uri, landscape(2).uri), decoded.toSet())
     }

@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.core.data
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -25,13 +26,13 @@ import io.github.andrianleah.lanternfish.core.settings.MissingIcon
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.LargeIcon
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * [AppIcons] from the chosen icon pack, the launcher's table of system apps and the apps' own icons; packs and colours
@@ -140,10 +141,10 @@ class IconRepository(
     private fun computeBrand(app: AppEntry): Argb? {
         val pm = context.packageManager
         val drawable: Drawable = runCatching {
-            pm.getActivityBanner(android.content.ComponentName(app.packageName, app.activityName))
+            pm.getActivityBanner(ComponentName(app.packageName, app.activityName))
         }.getOrNull() ?: runCatching { pm.getApplicationBanner(app.packageName) }.getOrNull()
             ?: runCatching {
-                pm.getActivityIcon(android.content.ComponentName(app.packageName, app.activityName))
+                pm.getActivityIcon(ComponentName(app.packageName, app.activityName))
             }.getOrNull()
             ?: return null
         val bitmap = drawable.scaledBitmap(MAX_PALETTE_PX)
@@ -220,7 +221,7 @@ class IconRepository(
 
     private fun appPicture(app: AppEntry): IconSource? = try {
         val scale = screenScale.current()
-        val picture = Picture.App(android.content.ComponentName(app.packageName, app.activityName))
+        val picture = Picture.App(ComponentName(app.packageName, app.activityName))
         IconSource.Picture(loadPicture(picture, scale).toImage(scale), largeOf(picture))
     } catch (_: Exception) {
         null
@@ -246,7 +247,7 @@ class IconRepository(
     private sealed interface Picture {
         class Pack(val res: Resources, val id: Int) : Picture
 
-        class App(val component: android.content.ComponentName) : Picture
+        class App(val component: ComponentName) : Picture
     }
 
     /**
@@ -262,7 +263,7 @@ class IconRepository(
         }
     }
 
-    private fun appDrawable(component: android.content.ComponentName, density: Int): Drawable {
+    private fun appDrawable(component: ComponentName, density: Int): Drawable {
         val pm = context.packageManager
         val own = try {
             val info = pm.getActivityInfo(component, 0)

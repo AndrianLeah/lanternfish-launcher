@@ -116,7 +116,7 @@ class CatalogStore @Inject constructor(
     }
 
     /**
-     * The apps of All apps in the chosen order, with their icons and whether each is on the home. In the Recenti
+     * The apps of All apps in the chosen order, with their icons and whether each is on the home. In the Recent
      * order the last-used times are read when the catalogue starts and again on each [refreshUsage]; the alphabetical
      * order never reads them. Each collection builds its own pipeline: the app holds one, in [apps].
      */
@@ -130,7 +130,7 @@ class CatalogStore @Inject constructor(
             combine(iconChanges, installedApps.locale) { _, locale -> locale },
         ) { s, apps, homes, used, locale ->
             val recent = s.allAppsOrder == AllAppsOrder.RECENT
-            // The order has just become Recenti and the times are not read yet: no list is built on an empty map.
+            // The order has just become Recent and the times are not read yet: no list is built on an empty map.
             if (recent && used == null) return@combine null
             val visible = AppCatalog.visible(apps, ownPackage, homes, s.showSystemApps, HIDDEN_PACKAGES, locale)
             Built(if (recent) AppCatalog.byRecent(visible, used.orEmpty(), locale) else visible, s, locale)
@@ -145,8 +145,8 @@ class CatalogStore @Inject constructor(
             }
 
     /**
-     * The last-used times while the order is Recenti, read again on each [refreshUsage]; null otherwise, and in the
-     * moment after the order switches to Recenti, before the first read.
+     * The last-used times while the order is Recent, read again on each [refreshUsage]; null otherwise, and in the
+     * moment after the order switches to Recent, before the first read.
      */
     private fun lastUsed(): Flow<Map<String, Long>?> =
         settingsStore.settings
@@ -156,7 +156,7 @@ class CatalogStore @Inject constructor(
                 if (recent) usageReads.mapLatest { usage.lastUsed() } else flowOf(null)
             }
 
-    /** Reads the last-used times again, for the Recenti order: an app just used comes first. */
+    /** Reads the last-used times again, for the Recent order: an app just used comes first. */
     fun refreshUsage() {
         usageReads.update { it + 1 }
     }

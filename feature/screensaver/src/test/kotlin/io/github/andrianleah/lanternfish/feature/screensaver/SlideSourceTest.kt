@@ -51,7 +51,7 @@ class SlideSourceTest {
     @Test
     fun replansOnlyAfterAFailure() = runTest {
         val random = CountingRandom(1)
-        val source = SlideSource(photos, settings, decoder, random)
+        val source = SlideSource(photos, settings, PhotoLoader(decoder), random)
 
         val firstRound = List(3) { source.nextUris() }
         val planned = random.calls
@@ -77,7 +77,7 @@ class SlideSourceTest {
     @Test
     fun skipsFailedPhotos() = runTest {
         broken += photos[0].uri
-        val source = SlideSource(photos, settings, decoder, Random(1))
+        val source = SlideSource(photos, settings, PhotoLoader(decoder), Random(1))
 
         val shown = List(9) { source.nextUris() }.flatten()
 
@@ -90,7 +90,7 @@ class SlideSourceTest {
     @Test
     fun givesNullWhenEveryPhotoHasFailed() = runTest {
         broken += photos.map { it.uri }
-        val source = SlideSource(photos, settings, decoder, Random(1))
+        val source = SlideSource(photos, settings, PhotoLoader(decoder), Random(1))
 
         assertNull(source.next())
         assertEquals(photos.map { it.uri }.toSet(), decoded.toSet())
@@ -101,7 +101,7 @@ class SlideSourceTest {
 
     private fun portrait(id: Long) = Photo(id, "content://media/external/images/media/$id", 1080, 1920, null)
 
-    private fun album(photos: List<Photo>, seed: Int = 1) = AlbumSource(photos, PhotoOrder.RANDOM, decoder, Random(seed))
+    private fun album(photos: List<Photo>, seed: Int = 1) = AlbumSource(photos, PhotoOrder.RANDOM, PhotoLoader(decoder), Random(seed))
 
     private suspend fun AlbumSource.nextPhotos() = next()!!.photos.map { it.photo }
 

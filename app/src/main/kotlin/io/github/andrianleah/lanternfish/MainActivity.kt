@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Whatever screen shows: the features refresh what changed while another app was in front.
         launcherLifecycle.onResume()
-        // The held catalogue reads the last-used times again for the Recenti order, before any grid exists.
+        // The held catalogue reads the last-used times again for the Recent order, before any grid exists.
         catalogStore.refreshUsage()
         updates.onResume()
     }

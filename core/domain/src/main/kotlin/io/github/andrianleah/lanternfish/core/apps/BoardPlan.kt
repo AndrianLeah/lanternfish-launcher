@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.core.apps
 
 import io.github.andrianleah.lanternfish.core.settings.TileSize
+import kotlin.math.abs
 
 /** A tile's place on the board, in cells. */
 data class Cell(val column: Int, val row: Int, val width: Int, val height: Int) {
@@ -103,8 +104,8 @@ data class BoardPlan(val tiles: List<Cell>, val sizes: List<TileSize>, val add: 
         }
 
         /**
-         * Which of [cells] the D-pad goes to from [from], [dx] or [dy] being the direction: the nearest that way, and of
-         * those the one most in line; null at the edge.
+         * Which of [cells] the D-pad goes to from [from], [dx] or [dy] being the direction: the nearest that way, a cell
+         * further on counting as much as two out of line; null at the edge.
          */
         fun neighbour(cells: List<Cell>, from: Int, dx: Int, dy: Int): Int? {
             val c = cells[from]
@@ -119,7 +120,7 @@ data class BoardPlan(val tiles: List<Cell>, val sizes: List<TileSize>, val add: 
                 if (gap < 0) return@mapNotNull null
                 // Twice the distance between centres across the direction, to stay in whole numbers.
                 val off = if (dx != 0) (2 * q.row + q.height) - (2 * c.row + c.height) else (2 * q.column + q.width) - (2 * c.column + c.width)
-                i to gap * 4 + kotlin.math.abs(off)
+                i to gap * 4 + abs(off)
             }.minByOrNull { it.second }?.first
         }
     }

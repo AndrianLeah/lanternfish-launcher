@@ -1,6 +1,10 @@
 package io.github.andrianleah.lanternfish.core.update
 
+import com.sun.net.httpserver.Headers
+import com.sun.net.httpserver.HttpServer
 import java.io.IOException
+import java.net.InetSocketAddress
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -30,6 +34,36 @@ class GitHubReleasesTest {
     @Test(expected = IOException::class)
     fun otherAnswersThrow() {
         releases.parseLatest(403, "{}")
+    }
+
+    /** GitHub as a local server answering with [status] and [body]; gives what it was asked with. */
+    private fun asked(status: Int, body: String, read: (Release?) -> Unit): Headers {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        lateinit var headers: Headers
+        server.createContext("/latest") { exchange ->
+            headers = exchange.requestHeaders
+            exchange.sendResponseHeaders(status, body.length.toLong())
+            exchange.responseBody.use { it.write(body.toByteArray()) }
+        }
+        server.start()
+        try {
+            read(runBlocking { GitHubReleases("LanternfishLauncher/0.1.0", "http://127.0.0.1:${server.address.port}/latest").latest() })
+        } finally {
+            server.stop(0)
+        }
+        return headers
+    }
+
+    @Test
+    fun theLatestReleaseIsAskedInTheLaunchersOwnName() {
+        val headers = asked(200, json(apk)) { assertEquals(Version(1, 1, 0), it?.version) }
+        assertEquals("LanternfishLauncher/0.1.0", headers.getFirst("User-Agent"))
+        assertEquals("application/vnd.github+json", headers.getFirst("Accept"))
+    }
+
+    @Test
+    fun anAnswerOfNothingPublishedYetIsNull() {
+        asked(404, "{}") { assertNull(it) }
     }
 
     private fun asset(name: String, size: Long) = """{"name":"$name","size":$size,"browser_download_url":"https://x/$name"}"""

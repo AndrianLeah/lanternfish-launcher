@@ -24,6 +24,7 @@ import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.fading
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
 import io.github.andrianleah.lanternfish.designsystem.sceneColours
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /** Where a tile of the album is, in the design's pixels, and how round its corners are. */
@@ -38,12 +39,11 @@ internal val Arrangements = listOf(
 
 private val AlbumShapes = intArrayOf(6, 8, 3, 11, 1)
 
-
 /** A tile on its way from one arrangement to the next; the tiles do not all go at the same pace. */
 private class MovingTile(at: Tile) {
     private val values = floatArrayOf(at.x, at.y, at.w, at.h, at.corner).map { Animatable(it) }
 
-    suspend fun goTo(tile: Tile) = kotlinx.coroutines.coroutineScope {
+    suspend fun goTo(tile: Tile) = coroutineScope {
         floatArrayOf(tile.x, tile.y, tile.w, tile.h, tile.corner).forEachIndexed { i, to ->
             launch { values[i].animateTo(to, AlbumSaverTokens.tileSpring(i)) }
         }

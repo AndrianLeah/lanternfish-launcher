@@ -2,8 +2,6 @@ package io.github.andrianleah.lanternfish.core.update
 
 import java.io.File
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -24,28 +22,15 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
         val file = File(dir, "lanternfish-launcher-${release.version}.apk")
         val total = release.apkSize
         var bytes = 0L
+        var nextReport = STEP
         try {
-            val connection = connect(release.apkUrl)
-            try {
-                connection.inputStream.use { input ->
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(BUFFER)
-                        var nextReport = STEP
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            output.write(buffer, 0, read)
-                            bytes += read
-                            if (bytes >= nextReport) {
-                                emit(Download.Progress(bytes, total))
-                                nextReport += STEP
-                            }
-                        }
-                    }
+            fetch(release.apkUrl, file) { saved ->
+                currentCoroutineContext().ensureActive()
+                bytes = saved
+                if (bytes >= nextReport) {
+                    emit(Download.Progress(bytes, total))
+                    nextReport += STEP
                 }
-            } finally {
-                connection.disconnect()
             }
             if (bytes == total) {
                 emit(Download.Done(file, dexMetadata(release)))
@@ -64,18 +49,22 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
         }
     }.flowOn(Dispatchers.IO)
 
-    /** A connection to [url] that answered with success. */
-    private fun connect(url: String): HttpURLConnection {
-        val connection = URL(url).openConnection() as? HttpURLConnection ?: throw IOException("not an HTTP link: $url")
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
-        // The platform's own would name the device's model.
-        connection.setRequestProperty("User-Agent", userAgent)
-        if (connection.responseCode !in 200..299) {
-            connection.disconnect()
-            throw IOException("download answered ${connection.responseCode}")
+    /** Writes what [url] answers to [file]; [onSaved] is told how much there is so far, after every piece. */
+    private inline fun fetch(url: String, file: File, onSaved: (bytes: Long) -> Unit) = httpGet(url, userAgent) { connection ->
+        if (!connection.succeeded) throw IOException("download answered ${connection.responseCode}")
+        connection.inputStream.use { input ->
+            file.outputStream().use { output ->
+                val buffer = ByteArray(BUFFER)
+                var bytes = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    output.write(buffer, 0, read)
+                    bytes += read
+                    onSaved(bytes)
+                }
+            }
         }
-        return connection
     }
 
     /**
@@ -86,24 +75,7 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
         val wanted = release.dexMetadata ?: return null
         val file = File(dir, "lanternfish-launcher-${release.version}.dm")
         return try {
-            val connection = connect(wanted.url)
-            try {
-                connection.inputStream.use { input ->
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(BUFFER)
-                        var bytes = 0L
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            bytes += read
-                            if (bytes > wanted.size) throw IOException("dex metadata larger than ${wanted.size}")
-                            output.write(buffer, 0, read)
-                        }
-                    }
-                }
-            } finally {
-                connection.disconnect()
-            }
+            fetch(wanted.url, file) { bytes -> if (bytes > wanted.size) throw IOException("dex metadata larger than ${wanted.size}") }
             if (file.length() == wanted.size && holdsOnlyTheProfile(file)) file else null.also { file.delete() }
         } catch (e: IOException) {
             file.delete()
@@ -125,7 +97,6 @@ class ApkDownloader(private val dir: File, private val userAgent: String) : Rele
     private companion object {
         const val BUFFER = 64 * 1024
         const val STEP = 256 * 1024L
-        const val TIMEOUT_MS = 15_000
         const val PROFILE = "primary.prof"
         val PROFILE_FILES = setOf(PROFILE, "primary.profm")
     }

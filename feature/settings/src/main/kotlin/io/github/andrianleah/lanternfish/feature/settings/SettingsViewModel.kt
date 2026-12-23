@@ -105,9 +105,9 @@ class SettingsViewModel @Inject constructor(
 
     fun openSystemSettings() = appActions.openSystemSettings()
 
-    /** Apri Lanternfish Icon Pack: the pack's own screen. */
+    /** Opens Lanternfish Icon Pack's own screen. */
     fun openIconPack() {
-        appActions.launchPackage(LauncherSettings.DEFAULT_ICON_PACK)
+        appActions.launch(LauncherSettings.DEFAULT_ICON_PACK)
     }
 }
 

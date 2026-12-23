@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -25,7 +24,6 @@ import io.github.andrianleah.lanternfish.core.screensaver.NightWindow
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
-import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.core.text.ClockText
 import io.github.andrianleah.lanternfish.core.ui.LocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
@@ -39,7 +37,6 @@ import kotlin.random.Random
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 object ScreensaverTags {
     /** On the screen while a photo is: one for each. */
@@ -139,41 +136,6 @@ internal class SaverWords(private val now: ZonedDateTime, private val text: Loca
     fun taken(photo: LoadedPhoto): String? = photo.photo.takenAtMillis
         ?.let { text.monthYear(Instant.ofEpochMilli(it).atZone(now.zone).toLocalDate()).replaceFirstChar { c -> c.titlecase(text.locale) } }
 }
-
-/**
- * Reads the settings and the chosen folder's photos once, then shows [ScreensaverContent]; black until both are read.
- * When the folder holds photos just copied to the device, which MediaStore does not list yet, the clock shows while
- * they are scanned, then the slideshow starts.
- */
-@Composable
-internal fun DeviceScreensaver(settingsStore: SettingsStore, repository: Photos, decoder: PhotoDecoder) {
-    val input by produceState<ScreensaverInput?>(null) {
-        val settings = settingsStore.settings.first()
-        if (!repository.hasPermission()) {
-            value = ScreensaverInput(null, settings)
-            return@produceState
-        }
-        // Photos not listed yet: the clock, until photosIn() has the folder scanned or gives up after its timeout.
-        if (repository.isStale(settings.photoFolder)) value = ScreensaverInput(null, settings)
-        var photos = repository.photosIn(settings.photoFolder)
-        // Nothing there: the clock, and another look now and then, as a USB drive or the storage may still come.
-        while (photos.isNullOrEmpty() && settings.photoFolder.isNotEmpty()) {
-            value = ScreensaverInput(null, settings)
-            delay(LOOK_AGAIN_MS)
-            photos = repository.photosIn(settings.photoFolder)
-        }
-        value = ScreensaverInput(photos, settings)
-    }
-    when (val loaded = input) {
-        null -> Box(Modifier.fillMaxSize().background(LauncherTheme.neutral.background))
-        else -> ScreensaverContent(loaded.photos, loaded.settings, decoder, ZonedDateTime::now, Random.Default)
-    }
-}
-
-/** How often an empty folder is looked at again. */
-private const val LOOK_AGAIN_MS = 30_000L
-
-private class ScreensaverInput(val photos: List<Photo>?, val settings: LauncherSettings)
 
 private fun isNight(settings: LauncherSettings, now: ZonedDateTime) =
     settings.nightClockOnly && night.contains(now.toLocalTime())

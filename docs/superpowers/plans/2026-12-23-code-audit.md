@@ -28,7 +28,7 @@ An audit of every module's main code at `d810a47`, and the work that follows fro
 | R9 | The stage and the screensaver each fade an app's colours | One helper in the design system |
 | R10 | The screen's width, the background's fade, the display's scale and the moving ring are defined more than once | Once each |
 | R11 | Two HTTP connections, and two copy loops in the APK download | One of each |
-| R12 | The screensaver's two slide sources decode a photo in the same lines | One loader |
+| R12 | The screensaver's two slide sources decode a photo in the same lines, and its two hosts are given the same four parts | One loader, one `DeviceScreensaver` |
 | R13 | `AppActions.launchPackage` does what `launch` does; `MenuItem` has a selected state and a dot that nothing uses; `Argb.hex` is unused | Removed |
 | R14 | `:core:data` hands Material 3 on to every module that uses it, for `IconSource` | `IconSource` in a module of its own |
 | R15 | The Android application and library plugins repeat the same setup | One function |
@@ -55,9 +55,9 @@ Work is on the branch `code-audit`, one commit for each piece that passes its te
 - [x] R8 home styles
 - [x] R9 animated colours
 - [x] R10 repeated constants
-- [ ] R11 updates over HTTP
-- [ ] R12 screensaver photo loader
-- [ ] R13 unused code
+- [x] R11 updates over HTTP
+- [x] R12 screensaver photo loader
+- [x] R13 unused code
 - [ ] R14 `IconSource` module
 - [ ] R15 build plugins
 - [ ] Full build, lint and tests; the screens compared before and after on the emulator

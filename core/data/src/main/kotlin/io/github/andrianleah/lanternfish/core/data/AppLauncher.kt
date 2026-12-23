@@ -18,8 +18,6 @@ class AppLauncher @Inject constructor(@ApplicationContext private val context: C
         return start(intent)
     }
 
-    override fun launchPackage(pkg: String): Boolean = launch(pkg)
-
     override fun openAppInfo(pkg: String) {
         startAlone(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))
     }

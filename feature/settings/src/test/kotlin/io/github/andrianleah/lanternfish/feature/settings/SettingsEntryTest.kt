@@ -236,7 +236,7 @@ class SettingsEntryTest {
         press(Key.DirectionRight)
         rule.onNodeWithTag(SettingsTags.OPEN_PACK).assertIsFocused()
         press(Key.DirectionCenter)
-        assertEquals(listOf(LauncherSettings.DEFAULT_ICON_PACK), appActions.launchedPackages)
+        assertEquals(listOf(LauncherSettings.DEFAULT_ICON_PACK), appActions.launched)
     }
 
     @Test

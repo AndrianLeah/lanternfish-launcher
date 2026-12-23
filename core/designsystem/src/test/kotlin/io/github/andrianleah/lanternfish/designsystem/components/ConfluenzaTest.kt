@@ -2,13 +2,14 @@ package io.github.andrianleah.lanternfish.designsystem.components
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.lang.management.ManagementFactory
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
-import java.lang.management.ManagementFactory
 
 /** The start's picture: what it covers, what it leaves open, and that a frame of it costs no allocation. */
 @RunWith(AndroidJUnit4::class)
@@ -16,7 +17,7 @@ import java.lang.management.ManagementFactory
 class ConfluenzaTest {
     private fun drawn(width: Int, height: Int, motion: Float, opening: Float): Pair<ConfluenzaRenderer, Bitmap> {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val renderer = ConfluenzaRenderer(android.graphics.Color.BLACK)
+        val renderer = ConfluenzaRenderer(Color.BLACK)
         renderer.draw(Canvas(bitmap), width.toFloat(), height.toFloat(), motion, opening)
         return renderer to bitmap
     }
@@ -29,7 +30,7 @@ class ConfluenzaTest {
         for ((width, height) in listOf(1920 to 1080, 3840 to 2160, 1280 to 800)) {
             // Wherever the fish has swum to, the hole reaches every corner.
             for (motion in listOf(1.6f, 2.2f, 3.1f, 4.4f, 5.7f, 9.9f)) {
-                val renderer = ConfluenzaRenderer(android.graphics.Color.BLACK)
+                val renderer = ConfluenzaRenderer(Color.BLACK)
                 val canvas = Canvas(Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888))
                 renderer.draw(canvas, width.toFloat(), height.toFloat(), motion, lastFrame)
                 for ((x, y) in listOf(0f to 0f, width - 1f to 0f, 0f to height - 1f, width - 1f to height - 1f)) {
@@ -45,7 +46,7 @@ class ConfluenzaTest {
         assertFalse(renderer.covers(240f, 135f))
         // Away from the fish and its tails, which run off at the left, it is the start's black.
         for ((x, y) in listOf(479 to 0, 479 to 269)) {
-            assertTrue("($x, $y)", bitmap.getPixel(x, y) == android.graphics.Color.BLACK)
+            assertTrue("($x, $y)", bitmap.getPixel(x, y) == Color.BLACK)
         }
     }
 
@@ -77,7 +78,7 @@ class ConfluenzaTest {
         // The coral beam enters at the top left, the amber at the bottom left; the right is still dark.
         assertTrue(red(bitmap.getPixel(40, 130)) > 120)
         assertTrue(red(bitmap.getPixel(40, 940)) > 200)
-        assertTrue(bitmap.getPixel(1800, 540) == android.graphics.Color.BLACK)
+        assertTrue(bitmap.getPixel(1800, 540) == Color.BLACK)
     }
 
     @Test
@@ -94,7 +95,7 @@ class ConfluenzaTest {
     fun drawingAFrameAllocatesNothing() {
         val bitmap = Bitmap.createBitmap(480, 270, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val renderer = ConfluenzaRenderer(android.graphics.Color.BLACK)
+        val renderer = ConfluenzaRenderer(Color.BLACK)
         // Every gradient of the formation is used once first: Android makes each one's native object on first use.
         var motion = 0f
         while (motion < 4f) {
@@ -113,9 +114,9 @@ class ConfluenzaTest {
         assertTrue("$allocated bytes in 120 frames", allocated < 1024)
     }
 
-    private fun red(pixel: Int) = android.graphics.Color.red(pixel)
+    private fun red(pixel: Int) = Color.red(pixel)
 
-    private fun green(pixel: Int) = android.graphics.Color.green(pixel)
+    private fun green(pixel: Int) = Color.green(pixel)
 
     private companion object {
         /** A quarter of a second into the beams' crossing, both on screen. */

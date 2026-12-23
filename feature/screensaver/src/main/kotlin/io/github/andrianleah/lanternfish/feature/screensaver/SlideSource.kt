@@ -31,6 +31,17 @@ internal class LoadedPhoto(val photo: Photo, val bitmap: ImageBitmap, val tones:
 /** What shows until the next change: one photo, a pair of portraits, or an album's three. */
 internal class LoadedSlide(val photos: List<LoadedPhoto>)
 
+/** Photos ready to draw: decoded at [edge] on their long side, as large as they are drawn, with the colour [colourOf] gives. */
+internal class PhotoLoader(
+    private val decoder: PhotoDecoder,
+    private val edge: Int = DecodeSize.FULL_SCREEN_EDGE,
+    private val colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
+) {
+    /** Null when [photo] does not decode. */
+    suspend fun load(photo: Photo): LoadedPhoto? =
+        decoder.decode(photo.uri, edge)?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
+}
+
 /** The slides of a screensaver, one after the other without end; null when no photo can be drawn. */
 internal fun interface Slides {
     suspend fun next(): LoadedSlide?
@@ -49,14 +60,16 @@ internal fun slidesOf(
     colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
     fullEdge: Int,
     albumEdge: Int,
-): Slides =
-    when (settings.screensaverStyle) {
+): Slides {
+    val full = PhotoLoader(decoder, fullEdge, colourOf)
+    return when (settings.screensaverStyle) {
         // A shape holds one photo, whichever way it is turned. Its frame is narrower than the screen, but a wide photo
         // covering it is about as wide as the screen.
-        ScreensaverStyle.WINDOW -> SlideSource(photos, settings.copy(portraits = PortraitMode.SINGLE), decoder, random, colourOf, fullEdge)
-        ScreensaverStyle.OPENING -> SlideSource(photos, settings, decoder, random, colourOf, fullEdge)
-        ScreensaverStyle.ALBUM -> AlbumSource(photos, settings.photoOrder, decoder, random, colourOf, albumEdge)
+        ScreensaverStyle.WINDOW -> SlideSource(photos, settings.copy(portraits = PortraitMode.SINGLE), full, random)
+        ScreensaverStyle.OPENING -> SlideSource(photos, settings, full, random)
+        ScreensaverStyle.ALBUM -> AlbumSource(photos, settings.photoOrder, PhotoLoader(decoder, albumEdge, colourOf), random)
     }
+}
 
 /**
  * Goes round the planned slides, decoding each; a photo that fails to decode is left out from then on. The plan
@@ -65,10 +78,8 @@ internal fun slidesOf(
 internal class SlideSource(
     private val photos: List<Photo>,
     private val settings: LauncherSettings,
-    private val decoder: PhotoDecoder,
+    private val loader: PhotoLoader,
     private val random: Random,
-    private val colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
-    private val drawnEdge: Int = DecodeSize.FULL_SCREEN_EDGE,
 ) : Slides {
     private val failed = mutableSetOf<String>()
     private var slides = emptyList<Slide>()
@@ -87,9 +98,7 @@ internal class SlideSource(
                 position = 0
             }
             val decoded = slides[position++].photos().filter { it.uri !in failed }.mapNotNull { photo ->
-                val bitmap = decoder.decode(photo.uri, drawnEdge)
-                if (bitmap == null) failed += photo.uri
-                bitmap?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
+                loader.load(photo).also { if (it == null) failed += photo.uri }
             }
             if (decoded.isNotEmpty()) return LoadedSlide(decoded)
         }
@@ -110,10 +119,8 @@ private fun Slide.photos(): List<Photo> = when (this) {
 internal class AlbumSource(
     photos: List<Photo>,
     order: PhotoOrder,
-    private val decoder: PhotoDecoder,
+    private val loader: PhotoLoader,
     random: Random,
-    private val colourOf: suspend (ImageBitmap) -> Hue = ::hueOf,
-    private val drawnEdge: Int = DecodeSize.FULL_SCREEN_EDGE,
 ) : Slides {
     /** From the one to show first: a photo goes to the end as it shows, and for good when it does not decode. */
     private val waiting = SlideshowPlanner.plan(photos, order, PortraitMode.SINGLE, random).flatMap { it.photos() }.toMutableList()
@@ -139,7 +146,7 @@ internal class AlbumSource(
             )
             waiting -= photo
             val loaded = (beside + shown).firstOrNull { it.photo.uri == photo.uri }
-                ?: decoder.decode(photo.uri, drawnEdge)?.let { LoadedPhoto(photo, it, AppColorScheme(colourOf(it))) }
+                ?: loader.load(photo)
                 ?: continue
             waiting += photo
             times[photo.uri] = (times[photo.uri] ?: 0) + 1

@@ -1,16 +1,17 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
+import kotlin.math.ceil
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.math.ceil
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -20,7 +21,7 @@ class BackgroundPicturesTest {
     @Test
     fun everyPictureIsAsWideAsItsOptionOnTheShield() {
         val shown = ceil((SettingRowWidth / CHOICES_A_ROW).value * SHIELD_SCALE).toInt()
-        val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
         for (background in Background.entries - Undecided) {
             val picture = background.picture ?: continue
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

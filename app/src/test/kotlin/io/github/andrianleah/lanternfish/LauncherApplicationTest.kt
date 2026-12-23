@@ -48,6 +48,6 @@ class LauncherApplicationTest {
     @Test
     fun screensaverSharesTheSettingsStore() {
         val dream = Robolectric.buildService(PhotoDreamService::class.java).create().get()
-        assertSame(app.settingsStore, dream.settingsStore)
+        assertSame(app.settingsStore, dream.screensaver.settingsStore)
     }
 }

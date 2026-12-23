@@ -126,7 +126,7 @@ class CatalogStoreTest {
         // Until nothing is left to run: a second, stale emission would be here.
         advanceUntilIdle()
         collector.cancel()
-        // Not a Recenti list built on an empty usage first: one emission, already with the times.
+        // Not a Recent list built on an empty usage first: one emission, already with the times.
         assertEquals(
             listOf(listOf("app.alfa", "app.beta", "app.zeta"), listOf("app.zeta", "app.alfa", "app.beta")),
             emitted,
