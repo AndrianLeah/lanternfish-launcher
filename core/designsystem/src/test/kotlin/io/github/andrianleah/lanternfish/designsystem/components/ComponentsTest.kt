@@ -186,7 +186,7 @@ class ComponentsTest {
         rule.setContent {
             LauncherTheme {
                 Box(Modifier.onKeyEvent { if (it.type == KeyEventType.KeyDown) left += it.key; false }) {
-                    SegmentRow("Columns", info(), listOf(1 to "one", 2 to "two", 3 to "three"), value, { value = it }, Modifier.focusRequester(focus).testTag("row"))
+                    SegmentRow("Columns", info(), listOf(1, 2, 3), { listOf("one", "two", "three")[it - 1] }, value, { value = it }, Modifier.focusRequester(focus).testTag("row"))
                 }
             }
         }

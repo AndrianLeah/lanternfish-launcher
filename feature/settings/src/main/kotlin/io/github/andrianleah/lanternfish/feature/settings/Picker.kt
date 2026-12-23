@@ -31,7 +31,7 @@ import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 
 /**
- * A sheet of choices from the right. The selected option has focus first, and D-pad focus stays among the options,
+ * A sheet of choices from the right, each with its [text]. The selected option has focus first, and D-pad focus stays among the options,
  * wrapping from one end to the other; a long list scrolls. OK selects and closes, Back closes. With [onOk], OK does that
  * instead, on the selected option too.
  */
@@ -39,7 +39,8 @@ import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 fun <T> Picker(
     title: String,
     description: String,
-    options: List<Pair<T, String>>,
+    options: List<T>,
+    text: @Composable (T) -> String,
     selected: T,
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
@@ -49,8 +50,9 @@ fun <T> Picker(
     },
 ) {
     PickerSheet(title, description, onDismiss) {
-        ScrollingRows(options.size, first = options.indexOfFirst { it.first == selected }) { index, modifier ->
-            val (value, label) = options[index]
+        ScrollingRows(options.size, first = options.indexOf(selected)) { index, modifier ->
+            val value = options[index]
+            val label = text(value)
             ChoiceRow(
                 label = label,
                 checked = value == selected,
@@ -148,13 +150,13 @@ internal fun SheetRows(rows: @Composable ColumnScope.() -> Unit) {
  * row's label unless [title] says otherwise.
  */
 @Composable
-internal fun <T> PickerRow(
+internal fun <T> SectionScope.PickerRow(
     label: String,
     description: String,
-    options: List<Pair<T, String>>,
+    options: List<T>,
+    text: @Composable (T) -> String,
     selected: T,
     onSelect: (T) -> Unit,
-    openSheet: OpenSheet,
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     title: String = label,
@@ -162,10 +164,10 @@ internal fun <T> PickerRow(
     val row = remember { FocusRequester() }
     SettingRow(
         label = label,
-        value = options.firstOrNull { it.first == selected }?.second,
+        value = if (selected in options) text(selected) else null,
         kind = RowKind.VALUE,
         icon = ImageVector.vectorResource(icon),
-        onClick = { openSheet(row) { close -> Picker(title, description, options, selected, onSelect, close) } },
+        onClick = { openSheet(row) { close -> Picker(title, description, options, text, selected, onSelect, close) } },
         modifier = modifier.focusRequester(row),
     )
 }

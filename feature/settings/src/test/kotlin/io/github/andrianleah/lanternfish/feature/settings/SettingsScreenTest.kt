@@ -131,8 +131,7 @@ class SettingsScreenTest {
                     onAllowUsage = { usageAsked++ },
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, PhotoFolder.Ready(3), emptyList(), 600_000L, canWriteSystem = true),
-                            onUpdate = { transform -> settings = transform(settings) },
+                            state = ScreensaverSectionState(PhotoFolder.Ready(3), emptyList(), 600_000L, canWriteSystem = true),
                             onRequestPermission = {},
                             onSetDelay = {},
                             onSystemScreensaver = {},

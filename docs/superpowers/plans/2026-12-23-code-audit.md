@@ -47,8 +47,8 @@ Work is on the branch `code-audit`, one commit for each piece that passes its te
 - [x] The rule for B3 in `docs/development.md`
 - [x] R1 settings
 - [x] R2 named types
-- [ ] R3 options
-- [ ] R4 settings sections
+- [x] R3 options
+- [x] R4 settings sections
 - [ ] R5 tickers
 - [ ] R6 focus helpers
 - [ ] R7 `FocusSurface`

@@ -21,11 +21,11 @@ class BackgroundPicturesTest {
     fun everyPictureIsAsWideAsItsOptionOnTheShield() {
         val shown = ceil((SettingRowWidth / CHOICES_A_ROW).value * SHIELD_SCALE).toInt()
         val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
-        for (choice in Choices.filter { it.background !in Undecided }) {
-            val picture = choice.preview ?: continue
+        for (background in Background.entries - Undecided) {
+            val picture = background.picture ?: continue
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeResource(resources, picture, bounds)
-            assertTrue("${choice.background}: ${bounds.outWidth} px for $shown", bounds.outWidth >= shown)
+            assertTrue("$background: ${bounds.outWidth} px for $shown", bounds.outWidth >= shown)
         }
     }
 

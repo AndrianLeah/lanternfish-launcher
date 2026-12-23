@@ -75,8 +75,7 @@ class SectionScreensaverTest {
                     onBack = {},
                     screensaver = {
                         SectionScreensaver(
-                            state = ScreensaverSectionState(settings, folder, folders, delay, canWrite),
-                            onUpdate = { settings = it(settings) },
+                            state = ScreensaverSectionState(folder, folders, delay, canWrite),
                             onRequestPermission = { permissionRequests++ },
                             onSetDelay = { delays += it },
                             onSystemScreensaver = { systemScreensavers++ },
