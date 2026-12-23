@@ -18,5 +18,6 @@ dependencies {
     implementation(libs.activity.compose)
     // Canvas.withTranslation and friends, for the start's picture.
     implementation(libs.core.ktx)
+    testImplementation(project(":core:testing"))
     testImplementation(libs.coroutines.test)
 }

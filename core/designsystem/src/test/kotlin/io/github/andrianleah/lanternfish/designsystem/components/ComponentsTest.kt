@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
+import io.github.andrianleah.lanternfish.core.testing.pressBackOnDispatcher
 import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.input.key.type

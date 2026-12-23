@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.apps
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertCountEquals
 import androidx.activity.ComponentActivity

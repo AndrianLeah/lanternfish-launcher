@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -18,15 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -223,22 +220,5 @@ internal fun Modifier.between(closed: Dp, open: Dp, height: Dp, on: State<Float>
 /** Cuts a tile to rounded corners: [atRest] at 0, [radius] at 1; a radius past half the tile makes it a pill. */
 internal fun Modifier.roundTile(radius: Dp, atRest: Dp, on: State<Float>) = graphicsLayer {
     clip = true
-    shape = androidx.compose.foundation.shape.RoundedCornerShape(lerp(atRest.toPx(), radius.toPx(), on.value.coerceIn(0f, 1f)))
-}
-
-/** The outline of the tile being moved. */
-@Composable
-internal fun MovingRing(radius: Dp, color: Color) {
-    Spacer(Modifier.fillMaxSize().drawWithContent { ring(radius, color) })
-}
-
-private fun ContentDrawScope.ring(radius: Dp, color: Color) {
-    val stroke = BlockCardTokens.MovingRingWidth.toPx()
-    drawRoundRect(
-        color,
-        topLeft = Offset(stroke / 2, stroke / 2),
-        size = Size(size.width - stroke, size.height - stroke),
-        cornerRadius = CornerRadius(radius.toPx() - stroke / 2),
-        style = Stroke(stroke),
-    )
+    shape = RoundedCornerShape(lerp(atRest.toPx(), radius.toPx(), on.value.coerceIn(0f, 1f)))
 }

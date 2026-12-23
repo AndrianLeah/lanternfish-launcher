@@ -1,8 +1,8 @@
 package io.github.andrianleah.lanternfish.feature.home
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import io.github.andrianleah.lanternfish.core.navigation.HomeFocus
 import io.github.andrianleah.lanternfish.core.ui.LongPressOkGate
+import io.github.andrianleah.lanternfish.core.ui.OkKeys
 import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,6 @@ import kotlinx.coroutines.flow.first
 /** Row key of the Add card; a package name never contains a space. */
 internal const val ADD_KEY = "add card"
 
-private val OkKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /** The part of the home that last gained focus. */
 internal enum class Area { ROW, TOOLBAR, MENU }

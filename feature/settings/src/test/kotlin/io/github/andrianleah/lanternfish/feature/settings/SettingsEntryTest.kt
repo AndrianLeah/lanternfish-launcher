@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.data.IconPack
 import androidx.core.app.ActivityOptionsCompat

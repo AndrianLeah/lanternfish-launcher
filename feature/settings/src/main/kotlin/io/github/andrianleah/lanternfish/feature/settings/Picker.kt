@@ -1,34 +1,32 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
-import io.github.andrianleah.lanternfish.designsystem.components.SheetButton
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.DrawableRes
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
-import io.github.andrianleah.lanternfish.core.ui.WrapFocus
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.vectorResource
+import io.github.andrianleah.lanternfish.core.ui.WrapFocus
+import io.github.andrianleah.lanternfish.core.ui.keepsDpadFocus
 import io.github.andrianleah.lanternfish.designsystem.components.ChoiceRow
 import io.github.andrianleah.lanternfish.designsystem.components.PickerSheet
 import io.github.andrianleah.lanternfish.designsystem.components.RowKind
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRow
-import io.github.andrianleah.lanternfish.core.ui.DpadDirections
+import io.github.andrianleah.lanternfish.designsystem.components.SheetButton
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * A sheet of choices from the right, each with its [text]. The selected option has focus first, and D-pad focus stays among the options,
@@ -96,16 +94,12 @@ internal fun ColumnScope.ScrollingRows(
     }
     LazyColumn(
         state = state,
-        modifier = Modifier.weight(1f, fill = false).staysInside(),
+        modifier = Modifier.weight(1f, fill = false).keepsDpadFocus(),
         verticalArrangement = Arrangement.spacedBy(SheetContentTokens.RowGap),
     ) {
         items(count, key) { index -> row(index, focus.item(index)) }
     }
 }
-
-/** D-pad focus stays among a sheet's rows. */
-private fun Modifier.staysInside() =
-    focusProperties { onExit = { if (requestedFocusDirection in DpadDirections) cancelFocusChange() } }.focusGroup()
 
 /**
  * A sheet with one action, a button. The action has focus first and keeps it;
@@ -139,7 +133,7 @@ internal fun ActionSheet(
 @Composable
 internal fun SheetRows(rows: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.staysInside(),
+        Modifier.keepsDpadFocus(),
         verticalArrangement = Arrangement.spacedBy(SheetContentTokens.RowGap),
         content = rows,
     )

@@ -6,8 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +44,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
-import io.github.andrianleah.lanternfish.designsystem.LauncherMotion
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.R
 
@@ -157,26 +154,20 @@ fun OpenRow(label: String, count: Int, onClick: () -> Unit, modifier: Modifier =
 
 @Composable
 private fun SheetRow(onClick: () -> Unit, modifier: Modifier, content: @Composable RowScope.(ink: Color) -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
     val neutral = LauncherTheme.neutral
-    val ink = if (focused) focusInk else neutral.onSurface
-    val corner by animateDpAsState(if (focused) ChoiceRowTokens.FocusCorner else ChoiceRowTokens.RestCorner, LauncherMotion.settle(), label = "corner")
-    FlatSurface(
+    FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(corner),
-        container = if (focused) focusFill else neutral.surfaceContainerLow,
-        content = ink,
-        interactionSource = interaction,
+        rest = SurfaceLook(neutral.surfaceContainerLow, neutral.onSurface, ChoiceRowTokens.RestCorner),
+        focus = SurfaceLook(focusFill, focusInk, ChoiceRowTokens.FocusCorner),
         modifier = modifier.size(ChoiceRowTokens.Width, ChoiceRowTokens.Height),
-    ) {
+    ) { _, look ->
         // The row's content is centred in its height, as in the design.
         Row(
             Modifier.fillMaxSize().padding(horizontal = ChoiceRowTokens.PaddingHorizontal),
             horizontalArrangement = Arrangement.spacedBy(ChoiceRowTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            content(ink)
+            content(look.ink)
         }
     }
 }

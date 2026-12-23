@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.feature.apps
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
+import io.github.andrianleah.lanternfish.core.testing.pressBackOnDispatcher
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

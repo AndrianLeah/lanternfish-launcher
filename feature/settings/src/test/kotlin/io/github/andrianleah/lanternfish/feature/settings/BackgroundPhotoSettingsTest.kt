@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.settings
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import androidx.compose.ui.test.onNodeWithText
 import androidx.activity.ComponentActivity

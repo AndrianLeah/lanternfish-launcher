@@ -21,9 +21,9 @@ An audit of every module's main code at `d810a47`, and the work that follows fro
 | R2 | `Pair` for an icon pack, a folder's volume and path, a point, a size and an offset | Named types |
 | R3 | The options of a row or a picker are lists of pairs, so a new choice can be left out in silence | The values, and a `when` that gives each its label: the compiler asks for the new one |
 | R4 | Four of the five settings sections take the same focus targets and sheet opener one by one, the fifth takes them as a scope | Every section takes the scope |
-| R5 | Three tickers wait for the next minute or day | One |
-| R6 | OK's keys and "focus stays inside" are written again in several features | `:core:ui` |
-| R7 | Ten components set up focus, corner and colours around `FlatSurface` in the same lines | `FocusSurface` |
+| R5 | Four loops wait for the next second, minute or day | One |
+| R6 | OK's keys and "focus stays inside" are written again in several features, and the tests' Back keys in five modules | `:core:ui` and `:core:testing` |
+| R7 | Six components set up focus, corner and colours around `FlatSurface` in the same lines | `FocusSurface` |
 | R8 | The home's three styles take the same nine parameters | One value |
 | R9 | The stage and the screensaver each fade an app's colours | One helper in the design system |
 | R10 | The screen's width, the background's fade and the moving ring are defined more than once | Once each |
@@ -49,9 +49,9 @@ Work is on the branch `code-audit`, one commit for each piece that passes its te
 - [x] R2 named types
 - [x] R3 options
 - [x] R4 settings sections
-- [ ] R5 tickers
-- [ ] R6 focus helpers
-- [ ] R7 `FocusSurface`
+- [x] R5 tickers
+- [x] R6 focus helpers
+- [x] R7 `FocusSurface`
 - [ ] R8 home styles
 - [ ] R9 animated colours
 - [ ] R10 repeated constants

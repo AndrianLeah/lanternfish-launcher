@@ -1,7 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.apps
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,11 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -39,15 +36,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.toSize
 import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.data.CatalogApp
-import io.github.andrianleah.lanternfish.core.ui.DpadDirections
 import io.github.andrianleah.lanternfish.core.ui.LongPressOkGate
 import io.github.andrianleah.lanternfish.core.ui.MenuOverlay
+import io.github.andrianleah.lanternfish.core.ui.OkKeys
+import io.github.andrianleah.lanternfish.core.ui.keepsDpadFocus
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import io.github.andrianleah.lanternfish.designsystem.components.GridTile
-import kotlinx.coroutines.flow.first
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 
 /** Test tags of the grids' focusable parts. */
 internal object AppsTags {
@@ -65,7 +63,6 @@ private val TileWidth = AppGridTokens.TileWidth
 private val MenuOffsetX = AppGridTokens.MenuOffsetX
 private val MenuOffsetY = AppGridTokens.MenuOffsetY
 private val MenuRightLimit = AppGridTokens.MenuRightLimit
-private val OkKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /** Which tile has focus, and which one last had it; plain fields, as nothing draws from them. */
 private class FocusTracker {
@@ -172,8 +169,7 @@ internal fun AppGrid(
                 .padding(start = Margin, top = AppGridTokens.GridTop)
                 .width(TileWidth * COLUMNS + AppGridTokens.Gap * (COLUMNS - 1))
                 .fillMaxHeight()
-                .focusProperties { onExit = { if (menuFor != null && requestedFocusDirection in DpadDirections) cancelFocusChange() } }
-                .focusGroup(),
+                .keepsDpadFocus { menuFor != null },
             contentPadding = PaddingValues(bottom = AppGridTokens.GridBottom),
             horizontalArrangement = Arrangement.spacedBy(AppGridTokens.Gap),
             verticalArrangement = Arrangement.spacedBy(AppGridTokens.Gap),

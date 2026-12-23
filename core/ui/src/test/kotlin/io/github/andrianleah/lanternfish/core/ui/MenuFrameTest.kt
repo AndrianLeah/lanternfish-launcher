@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.core.ui
 
+import io.github.andrianleah.lanternfish.core.testing.pressBackKey
+import io.github.andrianleah.lanternfish.core.testing.pressBackOnDispatcher
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.vector.ImageVector
