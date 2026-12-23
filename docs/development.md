@@ -48,6 +48,14 @@ Every preferences file is made by `preferencesFile` in `:core:data`, which does 
 
 The app uses Kotlin, Compose for TV and Hilt. Features share only `:core:*` modules and register through `FeatureEntry`. See the [module map](superpowers/specs/2026-12-13-modular-architecture-design.md#module-map) and the [interface design and drawables](../design/README.md).
 
+## Where to add things
+
+- **A setting:** a value of `LauncherSettings` and its line in `STORED_SETTINGS`; `SettingsStoreTest` fails while the line is missing. Its row goes in its section of `:feature:settings`, and a section takes what it needs from `SectionScope`.
+- **A choice** of a setting, a home style, a background or a screensaver: a value of its enum. The compiler then asks for its label, its preview and its screen, as every `when` on these has no `else`: keep it so.
+- **A home style's screen:** a composable on `HomeScene`, which holds the apps, the clock and the actions.
+- **Something that takes the focus** and changes colour and corner with it: `FocusSurface`, or `FlatSurface` below it.
+- **A feature:** a module on the `launcher.android.feature` plugin, in `settings.gradle.kts` and in `:app`, with its `FeatureEntry` bound into the set.
+
 See [Releasing](../RELEASING.md) to publish a signed APK.
 
 ## Landing page
