@@ -60,9 +60,10 @@ Work is on the branch `code-audit`, one commit for each piece that passes its te
 - [x] R13 unused code
 - [x] R14 `IconSource` module
 - [x] R15 build plugins
-- [ ] Full build, lint and tests; the screens compared before and after on the emulator
+- [x] Full build, lint and tests, and the release build; the screens compared before and after on the emulator: 63 pictures of the home's styles, the apps, every settings section, the screensavers and two backgrounds, none different
 
 ## Left as they are
 
 - `PhotoFolderRow` writes "USB" for a drive in every language, while the folder picker writes the translated "USB drive". The short form fits the row, so changing it is a decision about the interface.
+- Settings opened on Background by an intent, on a cold start, show Home: the stored home style is not read yet, and only Blocks has that section. Nothing opens it that way.
 - A Move whose save fails shows the new order until the list next changes. The storage has to fail for that, and the next start shows the stored order.
