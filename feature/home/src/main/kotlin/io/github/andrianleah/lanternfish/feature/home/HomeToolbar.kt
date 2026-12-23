@@ -1,6 +1,5 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import io.github.andrianleah.lanternfish.designsystem.components.ToolbarEnd
 import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,22 +12,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import io.github.andrianleah.lanternfish.core.ui.DpadDirections
-import io.github.andrianleah.lanternfish.designsystem.components.Toolbar
-import io.github.andrianleah.lanternfish.designsystem.components.ToolbarItem
 import io.github.andrianleah.lanternfish.designsystem.R as DsR
+import io.github.andrianleah.lanternfish.designsystem.components.Toolbar
+import io.github.andrianleah.lanternfish.designsystem.components.ToolbarEnd
+import io.github.andrianleah.lanternfish.designsystem.components.ToolbarItem
 
 /**
  * The home's toolbar, All apps and Settings: focus enters on the item focused last and leaves only by ↓. With an
- * [updateAvailable], Settings has a dot.
+ * update available, Settings has a dot.
  */
 @Composable
-internal fun HomeToolbar(
-    state: HomeState,
-    onAllApps: () -> Unit,
-    onSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-    updateAvailable: Boolean = false,
-) {
+internal fun HomeScene.HomeToolbar(modifier: Modifier = Modifier) {
     Toolbar(
         modifier
             .onFocusChanged { if (it.hasFocus) state.area = Area.TOOLBAR }
@@ -44,7 +38,7 @@ internal fun HomeToolbar(
         ToolbarItem(
             icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_apps),
             label = stringResource(R.string.home_all_apps),
-            onClick = onAllApps,
+            onClick = actions.allApps,
             end = ToolbarEnd.START,
             modifier = Modifier
                 .focusRequester(state.allApps)
@@ -54,7 +48,7 @@ internal fun HomeToolbar(
         ToolbarItem(
             icon = ImageVector.vectorResource(DsR.drawable.ic_set_ui_settings),
             label = stringResource(R.string.home_settings),
-            onClick = onSettings,
+            onClick = actions.settings,
             end = ToolbarEnd.END,
             modifier = Modifier
                 .focusRequester(state.settings)

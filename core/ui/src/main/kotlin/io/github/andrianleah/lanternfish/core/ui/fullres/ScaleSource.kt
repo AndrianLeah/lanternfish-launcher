@@ -17,7 +17,6 @@ fun interface ScaleSource {
 object DisplayModeScale : ScaleSource {
     override fun scaleOf(host: View): Float {
         val mode = host.display?.mode ?: return 1f
-        val metrics = host.resources.displayMetrics
-        return DisplayScale.of(mode.physicalWidth, mode.physicalHeight, metrics.widthPixels, metrics.heightPixels)
+        return DisplayScale.of(mode, host.resources.displayMetrics)
     }
 }

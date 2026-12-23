@@ -1,15 +1,11 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
-import androidx.compose.material3.MaterialTheme
-import io.github.andrianleah.lanternfish.designsystem.HeroType
-import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
-import io.github.andrianleah.lanternfish.designsystem.components.fading
-import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -21,8 +17,13 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
+import io.github.andrianleah.lanternfish.designsystem.byDigits
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
+import io.github.andrianleah.lanternfish.designsystem.components.fading
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
+import io.github.andrianleah.lanternfish.designsystem.sceneColours
 import kotlinx.coroutines.launch
 
 /** Where a tile of the album is, in the design's pixels, and how round its corners are. */
@@ -65,7 +66,7 @@ private class MovingTile(at: Tile) {
 internal fun AlbumSaver(show: Show, words: SaverWords) {
     val at = show.index % Arrangements.size
     val photos = show.slide.photos
-    val colours = saverColours(photos[0].tones)
+    val colours = sceneColours(photos[0].tones, ScreensaverTokens.sceneFade())
     val tiles = remember { Arrangements[at].map(::MovingTile) }
     val fills = AlbumFrame.entries.map { rememberFills(photos[it.ordinal], photos[it.ordinal]) }
     val shape = remember { LiveShape(AlbumShapes[show.index % AlbumShapes.size]) }

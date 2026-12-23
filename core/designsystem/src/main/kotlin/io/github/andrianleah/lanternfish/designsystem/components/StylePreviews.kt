@@ -1,9 +1,5 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
-import io.github.andrianleah.lanternfish.designsystem.HeroType
-import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
-import java.time.LocalTime
-import io.github.andrianleah.lanternfish.core.text.ClockText
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,10 +23,15 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import io.github.andrianleah.lanternfish.core.color.Hue
+import io.github.andrianleah.lanternfish.core.screen.ScreenGrid
 import io.github.andrianleah.lanternfish.core.settings.HomeStyle
 import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
+import io.github.andrianleah.lanternfish.core.text.ClockText
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.color
+import java.time.LocalTime
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -157,7 +158,7 @@ fun ScreensaverStylePreview(style: ScreensaverStyle, h24: Boolean, modifier: Mod
     )
 }
 
-private val SCREEN = Size(1920f, 1080f)
+private val SCREEN = Size(ScreenGrid.WIDTH.toFloat(), ScreenGrid.HEIGHT.toFloat())
 
 /** Draws in the pixels of a 1920 × 1080 screen, whatever the size of the preview. */
 private fun DrawScope.screen(draw: DrawScope.() -> Unit) = scale(size.width / SCREEN.width, size.height / SCREEN.height, Offset.Zero) { draw() }

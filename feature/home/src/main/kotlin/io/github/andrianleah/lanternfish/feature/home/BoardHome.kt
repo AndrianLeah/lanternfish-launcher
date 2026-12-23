@@ -1,20 +1,19 @@
 package io.github.andrianleah.lanternfish.feature.home
 
-import androidx.compose.material3.MaterialTheme
-import io.github.andrianleah.lanternfish.designsystem.HeroType
-import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -32,15 +31,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.BasicText
 import io.github.andrianleah.lanternfish.core.apps.BoardPlan
 import io.github.andrianleah.lanternfish.core.apps.Cell
-import io.github.andrianleah.lanternfish.core.settings.TileSize
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
+import io.github.andrianleah.lanternfish.designsystem.byDigits
 import io.github.andrianleah.lanternfish.designsystem.components.BoardAdd
 import io.github.andrianleah.lanternfish.designsystem.components.BoardButton
 import io.github.andrianleah.lanternfish.designsystem.components.BoardTile
-import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import kotlin.math.roundToInt
 
 /** The board of the apps [keys], in this order, with the sizes the user gave to some. */
@@ -51,7 +51,7 @@ private val BoardHeight = BoardHomeTokens.Height
 private val BoardGap = BoardHomeTokens.Gap
 
 /** The board is drawn for a screen 1920 wide, as everything is; a cell's share of it, with the gaps taken out. */
-private val BoardWidth = BoardHomeTokens.ScreenWidth - HomeMargin * 2
+private val BoardWidth = LayoutTokens.ScreenWidth - HomeMargin * 2
 private val CellWidth = (BoardWidth - BoardGap * (BoardPlan.COLUMNS - 1)) / BoardPlan.COLUMNS
 
 /** How much larger than the others the focused tile's columns and rows are: more when it has only one. */
@@ -64,21 +64,11 @@ private fun <T> boardSpring() = BoardHomeTokens.tileSpring<T>()
 
 /**
  * The board: the clock, the launcher's buttons and the apps as tiles of different sizes, three rows tall. The focused
- * tile grows and the others make room. A board wider than the screen moves on a block of apps at a time.
+ * tile grows and the others make room. A board wider than the screen moves on a block of apps at a time. [plan] says
+ * where each tile is.
  */
 @Composable
-internal fun BoardHome(
-    state: HomeState,
-    shown: List<HomeCard>,
-    sizes: Map<String, TileSize>,
-    time: String,
-    date: String,
-    actions: HomeActions,
-    updateAvailable: Boolean,
-    entrance: Entrance?,
-) {
-    val keys = shown.map { it.packageName }
-    val plan = remember(keys, sizes) { HomeLook(sizes = sizes).plan(keys) }
+internal fun HomeScene.BoardHome(plan: BoardPlan) {
     // In this order everywhere below: the apps, the Add tile, All apps, Settings.
     val cells = plan.tiles + plan.add + BoardPlan.ALL_APPS + BoardPlan.SETTINGS
     val addAt = shown.size
@@ -117,7 +107,7 @@ internal fun BoardHome(
             modifier = Modifier.fillMaxSize().focusGroup(),
             content = {
                 val tones = shown.firstOrNull { it.packageName == state.current }?.tones ?: shown.firstOrNull()?.tones ?: AppColorScheme.Grey
-                BoardClock(time, date, tones, (entrance?.frame() ?: Modifier))
+                BoardClock(time, date, tones, frame)
                 shown.forEachIndexed { i, card ->
                     val key = card.packageName
                     key(key) {
@@ -266,7 +256,7 @@ private fun BoardClock(time: String, date: String, tones: AppColorScheme, modifi
         }
         BasicText(
             date,
-            Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(
+            Modifier.align(Alignment.BottomStart).padding(
                 start = BoardHomeTokens.ClockDateStart,
                 end = BoardHomeTokens.ClockDateEnd,
                 bottom = BoardHomeTokens.ClockDateBottom,

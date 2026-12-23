@@ -26,7 +26,7 @@ An audit of every module's main code at `d810a47`, and the work that follows fro
 | R7 | Six components set up focus, corner and colours around `FlatSurface` in the same lines | `FocusSurface` |
 | R8 | The home's three styles take the same nine parameters | One value |
 | R9 | The stage and the screensaver each fade an app's colours | One helper in the design system |
-| R10 | The screen's width, the background's fade and the moving ring are defined more than once | Once each |
+| R10 | The screen's width, the background's fade, the display's scale and the moving ring are defined more than once | Once each |
 | R11 | Two HTTP connections, and two copy loops in the APK download | One of each |
 | R12 | The screensaver's two slide sources decode a photo in the same lines | One loader |
 | R13 | `AppActions.launchPackage` does what `launch` does; `MenuItem` has a selected state and a dot that nothing uses; `Argb.hex` is unused | Removed |
@@ -52,9 +52,9 @@ Work is on the branch `code-audit`, one commit for each piece that passes its te
 - [x] R5 tickers
 - [x] R6 focus helpers
 - [x] R7 `FocusSurface`
-- [ ] R8 home styles
-- [ ] R9 animated colours
-- [ ] R10 repeated constants
+- [x] R8 home styles
+- [x] R9 animated colours
+- [x] R10 repeated constants
 - [ ] R11 updates over HTTP
 - [ ] R12 screensaver photo loader
 - [ ] R13 unused code

@@ -59,12 +59,12 @@ private class KeyGate {
 
 private fun rowFocus(key: String): HomeFocus = if (key == ADD_KEY) HomeFocus.AddCard else HomeFocus.Card(key)
 
-/** The home's [HomeState]: the current row item is saved, so it survives while another screen is shown. */
+/** The home's [HomeState], [board] or not: the current row item is saved, so it survives while another screen is shown. */
 @Composable
-internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: List<String>): HomeState {
+internal fun rememberHomeState(initialFocus: HomeFocus, homeSignal: Int, keys: List<String>, board: Boolean): HomeState {
     val current = rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
-    return remember { HomeState(current, listState, initialFocus, homeSignal, keys) }
+    return remember { HomeState(current, listState, initialFocus, homeSignal, keys) }.also { it.board = board }
 }
 
 /**
@@ -127,7 +127,7 @@ internal class HomeState(
     /** The toolbar item focus enters on: the one focused last. */
     var lastToolbar by mutableStateOf(allApps)
 
-    /** The home is a board: every tile is there, and the board itself follows the focus. Set by the home. */
+    /** The home is a board: every tile is there, and the board itself follows the focus. */
     var board = false
 
     private fun isShown(key: String): Boolean =

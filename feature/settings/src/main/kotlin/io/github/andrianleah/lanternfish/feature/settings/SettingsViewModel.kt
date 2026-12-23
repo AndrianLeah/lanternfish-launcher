@@ -62,16 +62,16 @@ class SettingsViewModel @Inject constructor(
     /** The catalogue the app holds, once built. */
     private val catalog: Flow<List<CatalogApp>> = catalogStore.apps.filterNotNull()
 
-    /** (package, label) of the installed icon packs, asked again whenever a package changes. */
+    /** The installed icon packs, asked again whenever a package changes. */
     val iconPacks: StateFlow<List<IconPack>> = catalogStore.iconPacks
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, WhileShown, emptyList())
 
     /** About: the launcher, the device and how many apps All apps lists; null until the first read. */
     val about: StateFlow<AboutInfo?> = catalog
         .map { it.size }
         .distinctUntilChanged()
         .mapLatest { count -> deviceInfo.read(count) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, WhileShown, null)
 
     /**
      * The Icons preview: up to ten icons of the home apps, or of the first apps of All apps
@@ -83,7 +83,7 @@ class SettingsViewModel @Inject constructor(
         } else {
             all.take(PREVIEW_ICONS).map { it.icon }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(viewModelScope, WhileShown, emptyList())
 
     fun update(transform: (LauncherSettings) -> LauncherSettings) {
         viewModelScope.launch { settingsStore.update(transform) }
@@ -110,3 +110,6 @@ class SettingsViewModel @Inject constructor(
         appActions.launchPackage(LauncherSettings.DEFAULT_ICON_PACK)
     }
 }
+
+/** While a screen shows it, and a moment longer: coming straight back does not start over. */
+private val WhileShown = SharingStarted.WhileSubscribed(5_000)

@@ -22,8 +22,6 @@ fun interface ScreenScale {
 class DisplayScreenScale @Inject constructor(@ApplicationContext private val context: Context) : ScreenScale {
     override fun current(): Float {
         val display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY) ?: return 1f
-        val mode = display.mode
-        val metrics = context.resources.displayMetrics
-        return DisplayScale.of(mode.physicalWidth, mode.physicalHeight, metrics.widthPixels, metrics.heightPixels)
+        return DisplayScale.of(display.mode, context.resources.displayMetrics)
     }
 }

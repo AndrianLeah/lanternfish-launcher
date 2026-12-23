@@ -1,5 +1,7 @@
 package io.github.andrianleah.lanternfish.designsystem
 
+import android.util.DisplayMetrics
+import android.view.Display
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 
@@ -9,6 +11,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * screen without being enlarged.
  */
 object DisplayScale {
+    /** The display's [mode] against the size the app is given it at, [window]. */
+    fun of(mode: Display.Mode, window: DisplayMetrics): Float =
+        of(mode.physicalWidth, mode.physicalHeight, window.widthPixels, window.heightPixels)
+
     /** The smaller of the two ratios, so that nothing is made larger than the display; never below 1, and 1 when a size is unknown. */
     fun of(physicalWidth: Int, physicalHeight: Int, windowWidth: Int, windowHeight: Int): Float {
         if (physicalWidth <= 0 || physicalHeight <= 0 || windowWidth <= 0 || windowHeight <= 0) return 1f

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Density
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme as TvMaterialTheme
 import androidx.tv.material3.darkColorScheme as tvDarkColorScheme
+import io.github.andrianleah.lanternfish.core.screen.ScreenGrid
 
 /**
  * Makes 1 dp = 1 sp = 1 design px on a 1920 px wide screen, whatever the real resolution, and gives the content the
@@ -31,7 +32,7 @@ fun LauncherTheme(content: @Composable () -> Unit) {
         onBackground = NeutralColorScheme.onBackground,
         onSurface = NeutralColorScheme.onSurface,
     )
-    CompositionLocalProvider(LocalDensity provides Density(widthPx / 1920f, fontScale = 1f)) {
+    CompositionLocalProvider(LocalDensity provides Density(widthPx / ScreenGrid.WIDTH, fontScale = 1f)) {
         MaterialExpressiveTheme(
             colorScheme = NeutralColorScheme,
             motionScheme = LauncherMotionScheme,

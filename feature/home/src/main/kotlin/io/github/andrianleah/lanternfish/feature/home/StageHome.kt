@@ -1,7 +1,6 @@
 package io.github.andrianleah.lanternfish.feature.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -32,60 +31,23 @@ import androidx.tv.material3.Text
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
 import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.R as DsR
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.DockItem
 import io.github.andrianleah.lanternfish.designsystem.components.FittingText
 import io.github.andrianleah.lanternfish.designsystem.components.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.StageArt
-import io.github.andrianleah.lanternfish.designsystem.R as DsR
-
-
-
-/** The colours of the stage, moving to the next app's. */
-private class StageColours(
-    val night: State<Color>,
-    val nightShape: State<Color>,
-    val solid: State<Color>,
-    val ink: State<Color>,
-    val title: State<Color>,
-    val label: State<Color>,
-    val onLabel: State<Color>,
-)
-
-@Composable
-private fun stageColours(tones: AppColorScheme): StageColours {
-    @Composable
-    fun fade(to: Color) = animateColorAsState(to, StageHomeTokens.Fade, label = "stage")
-    val colors = tones.colors
-    return StageColours(
-        fade(colors.surface),
-        fade(colors.surfaceContainerHigh),
-        fade(colors.primary),
-        fade(colors.onPrimary),
-        fade(colors.onSurface),
-        fade(colors.secondaryContainer),
-        fade(colors.onSecondaryContainer),
-    )
-}
+import io.github.andrianleah.lanternfish.designsystem.sceneColours
 
 /**
  * The stage: the current app takes the whole screen, its name and its shape as large as they go, over a dock of all the
  * apps. With focus in the toolbar the app stays on stage, but its place in the dock closes.
  */
 @Composable
-internal fun StageHome(
-    state: HomeState,
-    shown: List<HomeCard>,
-    time: String,
-    date: String,
-    h24: Boolean,
-    actions: HomeActions,
-    updateAvailable: Boolean,
-    entrance: Entrance?,
-) {
+internal fun HomeScene.StageHome() {
     val index = shown.indexOfFirst { it.packageName == state.current }.let { if (it < 0 && state.current != ADD_KEY) 0 else it }
     val card = shown.getOrNull(index)
-    val colours = stageColours(card?.tones ?: AppColorScheme.Grey)
+    val colours = sceneColours(card?.tones ?: AppColorScheme.Grey, StageHomeTokens.Fade)
     val plus = ImageVector.vectorResource(DsR.drawable.ic_set_ui_plus)
     val add = stringResource(R.string.home_add_card)
     val text = rememberLocalizedText()
@@ -100,7 +62,6 @@ internal fun StageHome(
             ink = { colours.ink.value },
             modifier = Modifier.fillMaxSize(),
         )
-        val frame = entrance?.frame() ?: Modifier
         Row(
             frame.padding(start = HomeMargin + StageHomeTokens.ClockStart, top = StageHomeTokens.ClockTop),
             horizontalArrangement = Arrangement.spacedBy(StageHomeTokens.ClockGap),
@@ -110,8 +71,7 @@ internal fun StageHome(
             val dateStyle = MaterialTheme.typography.bodyMedium
             Text(date, style = dateStyle, color = colours.onLabel.value, modifier = Modifier.padding(bottom = StageHomeTokens.DateBottom))
         }
-        val toolbar = frame.align(Alignment.TopEnd).padding(top = HomeScreenTokens.ToolbarTop, end = HomeMargin)
-        HomeToolbar(state, actions.allApps, actions.settings, toolbar, updateAvailable)
+        HomeToolbar(frame.align(Alignment.TopEnd).padding(top = HomeScreenTokens.ToolbarTop, end = HomeMargin))
 
         StageName(card?.label ?: add, if (index < 0) shown.size else index, colours.title, entrance)
 

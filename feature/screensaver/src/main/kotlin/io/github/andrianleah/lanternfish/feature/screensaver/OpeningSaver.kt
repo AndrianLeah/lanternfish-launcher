@@ -1,17 +1,16 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
-import androidx.compose.material3.MaterialTheme
-import io.github.andrianleah.lanternfish.designsystem.HeroType
-import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
-import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutCubic
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,11 +35,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.NeutralColorScheme
+import io.github.andrianleah.lanternfish.designsystem.byDigits
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTime
+import io.github.andrianleah.lanternfish.designsystem.sceneColours
 import kotlinx.coroutines.launch
 
 /** The clock's shapes: those whose hollows leave room for any time, however they are turned. */
@@ -68,7 +69,7 @@ private const val PORTRAITS_AFTER = 0.5f
 internal fun OpeningSaver(show: Show, words: SaverWords, captions: Boolean, slideMs: Int) {
     val slide = show.slide
     val tones = slide.photos.first().tones
-    val colours = saverColours(tones)
+    val colours = sceneColours(tones, ScreensaverTokens.sceneFade())
     val left = show.index % 2 == 0
     var before by remember { mutableStateOf<Opened?>(null) }
     var now by remember { mutableStateOf(Opened(slide, show.index)) }

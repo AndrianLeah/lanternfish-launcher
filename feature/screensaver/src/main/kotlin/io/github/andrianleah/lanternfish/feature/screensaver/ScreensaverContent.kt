@@ -1,14 +1,12 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -34,7 +31,6 @@ import io.github.andrianleah.lanternfish.core.ui.LocalizedText
 import io.github.andrianleah.lanternfish.core.ui.clockUses24Hour
 import io.github.andrianleah.lanternfish.core.ui.minuteTicker
 import io.github.andrianleah.lanternfish.core.ui.rememberLocalizedText
-import io.github.andrianleah.lanternfish.designsystem.AppColorScheme
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
 import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
 import java.time.Instant
@@ -142,34 +138,6 @@ internal class SaverWords(private val now: ZonedDateTime, private val text: Loca
     /** The month [photo] was taken in, or null when it doesn't say. */
     fun taken(photo: LoadedPhoto): String? = photo.photo.takenAtMillis
         ?.let { text.monthYear(Instant.ofEpochMilli(it).atZone(now.zone).toLocalDate()).replaceFirstChar { c -> c.titlecase(text.locale) } }
-}
-
-/** The colours around a photo, moving to the next one's. */
-internal class SaverColours(
-    val night: State<Color>,
-    val nightShape: State<Color>,
-    val solid: State<Color>,
-    val solidShape: State<Color>,
-    val ink: State<Color>,
-    val title: State<Color>,
-    val label: State<Color>,
-    val onLabel: State<Color>,
-)
-
-@Composable
-internal fun saverColours(tones: AppColorScheme): SaverColours {
-    @Composable
-    fun to(color: Color) = animateColorAsState(color, ScreensaverTokens.sceneFade(), label = "colour")
-    return SaverColours(
-        to(tones.colors.surface),
-        to(tones.colors.surfaceContainerHigh),
-        to(tones.colors.primary),
-        to(tones.shapeInFocus),
-        to(tones.colors.onPrimary),
-        to(tones.colors.onSurface),
-        to(tones.colors.secondaryContainer),
-        to(tones.colors.onSecondaryContainer),
-    )
 }
 
 /**

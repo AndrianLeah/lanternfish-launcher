@@ -5,7 +5,7 @@ package io.github.andrianleah.lanternfish.core.color
  * from the colours shown at that moment, so a retarget mid-fade never jumps. The first target
  * shows at once, since there is no colour to fade from; before it, [current] is the default tint.
  */
-class ColorFade(private val durationMs: Long = 600) {
+class ColorFade(private val durationMs: Long) {
     private var from = BackgroundTint.Default
     private var to = BackgroundTint.Default
     private var startMs = 0L

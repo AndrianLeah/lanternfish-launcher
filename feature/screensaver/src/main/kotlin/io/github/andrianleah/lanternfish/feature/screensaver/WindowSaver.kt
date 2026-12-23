@@ -1,32 +1,32 @@
 package io.github.andrianleah.lanternfish.feature.screensaver
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import io.github.andrianleah.lanternfish.designsystem.HeroType
-import io.github.andrianleah.lanternfish.designsystem.byDigits
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.github.andrianleah.lanternfish.designsystem.HeroType
+import io.github.andrianleah.lanternfish.designsystem.byDigits
 import io.github.andrianleah.lanternfish.designsystem.components.Chip
 import io.github.andrianleah.lanternfish.designsystem.components.LiveShape
 import io.github.andrianleah.lanternfish.designsystem.components.rememberSlowTurn
+import io.github.andrianleah.lanternfish.designsystem.sceneColours
 import kotlinx.coroutines.launch
 
 /** The shapes the photos come in, one after the other: numbers of the app icons' shapes. */
@@ -40,7 +40,7 @@ private val WindowShapes = intArrayOf(3, 6, 1, 8, 5, 11, 4)
 @Composable
 internal fun WindowSaver(show: Show, words: SaverWords) {
     val photo = show.slide.photos.first()
-    val colours = saverColours(photo.tones)
+    val colours = sceneColours(photo.tones, ScreensaverTokens.sceneFade())
     val right = show.index % 2 == 0
     val shape = remember { LiveShape(WindowShapes[show.index % WindowShapes.size]) }
     val side = remember { Animatable(if (right) 1f else 0f) }
