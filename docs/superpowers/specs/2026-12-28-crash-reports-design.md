@@ -37,8 +37,8 @@ minSdk is 30, so Android's list of how each process ended is always there, and t
 | How it ended | Shown |
 |---|---|
 | An error in Kotlin or Java, on any screen or in the background | yes |
-| An error in native code | yes |
-| It stopped answering | yes |
+| An error in native code, with the launcher on the screen | yes |
+| It stopped answering, on the screen | yes |
 | Closed for lack of memory, in front of whoever watches | yes |
 | Closed for lack of memory in the background | no: for a home it is normal, and happens at each long video |
 | An update, a forced stop, the TV unplugged | no |
