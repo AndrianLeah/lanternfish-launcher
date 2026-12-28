@@ -15,7 +15,7 @@
     <string name="closing_again">Réessayer</string>
     <string name="closing_again_note">Ouvre l’accueil</string>
     <string name="closing_settings">Paramètres du launcher</string>
-    <string name="closing_settings_note">Changez son apparence, mettez-le à jour ou signalez le problème</string>
+    <string name="closing_settings_note">Changez le style, mettez à jour, signalez le problème</string>
     <string name="closing_device">Paramètres de l’appareil</string>
     <string name="closing_device_note">Choisissez un autre accueil ou désinstallez celui-ci</string>
 </resources>

@@ -506,7 +506,7 @@ class SettingsScreenTest {
         press(Key.DirectionDown)
         focused(SettingsTags.LICENSES)
         press(Key.DirectionCenter)
-        rule.onNodeWithText("Code: AndroidX and Kotlin, Apache 2.0.", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Code: AndroidX, Kotlin and ZXing, Apache 2.0.", substring = true).assertIsDisplayed()
         rule.onNodeWithText("Simple Icons", substring = true).assertDoesNotExist()
     }
 
@@ -532,7 +532,7 @@ class SettingsScreenTest {
         press(Key.DirectionDown)
         focused(SettingsTags.LICENSES)
         press(Key.DirectionCenter)
-        rule.onNodeWithText("Code: AndroidX and Kotlin, Apache 2.0.", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Code: AndroidX, Kotlin and ZXing, Apache 2.0.", substring = true).assertIsDisplayed()
         press(Key.DirectionLeft)
         press(Key.DirectionUp)
         press(Key.DirectionDown)
@@ -541,7 +541,7 @@ class SettingsScreenTest {
         rule.onNodeWithTag(SettingsTags.LICENSES).assertIsNotFocused()
         rule.onNodeWithTag(SettingsTags.section(SettingsSection.ABOUT)).assertIsNotFocused()
         rule.pressBackKey()
-        rule.onNodeWithText("Code: AndroidX and Kotlin, Apache 2.0.", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Code: AndroidX, Kotlin and ZXing, Apache 2.0.", substring = true).assertDoesNotExist()
         focused(SettingsTags.LICENSES)
         assertEquals(0, backs)
         assertTrue(sections.isEmpty())
