@@ -3,6 +3,7 @@ package io.github.andrianleah.lanternfish.core.report
 import android.content.Context
 import android.os.Build
 import android.os.Process
+import android.os.SystemClock
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -26,7 +27,8 @@ internal class Device(val tv: String, val android: String, val bits: Int, val fr
 
 /**
  * The report of the run [before] this one, if it crashed, and the last crash there was, each kept in [folder] as the link that
- * carries it; and whether the home keeps closing, of which [count] is told as it changes. What takes time is done in the
+ * carries it; and whether the home keeps closing, of which [count] is told as it changes: where there isn't [hasRoom] to write that
+ * down, Android says how many [crashesInARow] there were. What takes time is done in the
  * [background], from the start where the run ended on the screen or with an error, else when Settings asks.
  */
 class AndroidReports internal constructor(
@@ -36,6 +38,8 @@ class AndroidReports internal constructor(
     private val device: () -> Device,
     private val endingOf: suspend (LastRun) -> Ending,
     private val count: (Int) -> Unit,
+    private val hasRoom: Boolean,
+    private val crashesInARow: () -> Int,
     private val links: () -> ReportLinks,
     private val clock: () -> Long,
     private val background: CoroutineScope,
@@ -55,13 +59,13 @@ class AndroidReports internal constructor(
     private var lastTime: String? = null
 
     /** How many runs in a row have crashed as the home opened. */
-    private var closings = before.closingsFor(version)
+    @Volatile private var closings = before.closingsFor(version)
 
     /** Whether the home may open however often it closed: somebody chose so, or the page that asks them failed, shown or not. */
-    private var mayOpen = false
+    @Volatile private var mayOpen = trying.exists()
     private val keepsClosing get() = closings >= TOO_MANY && !mayOpen
 
-    override var waiting = before?.endedBadly == true || toCome.exists() || keepsClosing
+    override var waiting = before?.endedBadly == true || toCome.exists() || keepsClosing || !hasRoom
         private set
 
     private val looked = background.async(start = if (waiting) CoroutineStart.DEFAULT else CoroutineStart.LAZY) { look() }
@@ -73,10 +77,10 @@ class AndroidReports internal constructor(
         if (trying.exists()) {
             // It was about to show and never did: whatever stopped it, this start isn't stopped too.
             seenNow()
-            mayOpen = true
         }
         // Android may not answer: what looks for a crash must not be one.
         quietly { before?.takeIf { it.endedBadly }?.let { hearOf(it) } }
+        if (!hasRoom) quietly { closings = maxOf(closings, crashesInARow()) }
         val next = read(toCome) ?: null.also { toCome.delete() } // One that can't be read isn't waited for again.
         if (crash.value == null) crash.value = (next ?: read(kept)?.takeIf { it.version == version })?.report
         trying.delete()
@@ -89,8 +93,9 @@ class AndroidReports internal constructor(
                 // The run wrote its seconds down a moment before; much more than a moment is a clock that was set meanwhile.
                 val more = ((at - run.at) / 1000).takeIf { it in 0..MOMENT.inWholeSeconds } ?: 0
                 val ran = run.seconds + more.toInt()
-                if (run.screen == Notice.KeepsClosing.SCREEN) mayOpen = true
-                if (run.onScreen && run.home != null) counted(if (ran - run.home <= OPENING) closings + 1 else 0)
+                if (run.onScreen && run.screen == Notice.KeepsClosing.SCREEN) mayOpen = true
+                val alive = if (ending.hung) run.seconds else ran
+                if (run.onScreen && run.home != null) counted(if (alive - run.home <= OPENING) closings + 1 else 0)
                 keep(run, ran, ending.trace, at)
             }
             Ending.Unknown -> if (run.version == version) {
@@ -128,7 +133,7 @@ class AndroidReports internal constructor(
             notice = withTimeoutOrNull(MOST) {
                 looked.await()
                 background.async { next()?.takeIf { writing { trying.writeText("") } } }.await()
-            }
+            } ?: Notice.KeepsClosing.takeIf { keepsClosing } // Too late or not written down, it is still the only way out.
         } finally {
             if (notice == null) {
                 background.launch {
@@ -225,6 +230,9 @@ private fun read(file: File): Kept? = quietly {
     if (form == FORM) Kept(kind, Report(link, Instant.ofEpochMilli(at.toLong()))) else null
 }
 
+/** Bytes: with less, the few small files may not be written. */
+private const val ROOM = 1L shl 20
+
 /** The reports of the app whose [run] this is, of the [version] that runs. */
 fun reportsOf(context: Context, run: RunWatch, version: String): Reports {
     val endings = AndroidEndings(context, bootOf(context))
@@ -244,6 +252,8 @@ fun reportsOf(context: Context, run: RunWatch, version: String): Reports {
             run.notes.closings(it)
             run.notes.save()
         },
+        hasRoom = context.noBackupFilesDir.usableSpace >= ROOM,
+        crashesInARow = { endings.crashesInARow(bootedAt = System.currentTimeMillis() - SystemClock.elapsedRealtime()) },
         links = { ReportLinks(context.assets.open("words-1.txt").use { it.readBytes() }) },
         clock = System::currentTimeMillis,
         background = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1)),

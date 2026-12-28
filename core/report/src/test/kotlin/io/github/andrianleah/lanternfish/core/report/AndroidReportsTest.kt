@@ -51,6 +51,7 @@ class AndroidReportsTest {
         before: LastRun?,
         version: String = "0.6.0",
         background: CoroutineScope = backgroundScope,
+        crashesByAndroid: Int? = null,
         ending: suspend (LastRun) -> Ending = { run -> run.trace?.let { Ending.Crash(it, run.at) } ?: Ending.Unknown },
     ) = AndroidReports(
         folder = File(folder.root, "report"),
@@ -62,6 +63,8 @@ class AndroidReportsTest {
             ending(it)
         },
         count = { counted += it },
+        hasRoom = crashesByAndroid == null,
+        crashesInARow = { crashesByAndroid ?: error("the notes are enough") },
         links = { links },
         clock = { Instant.parse("2026-12-27T20:40:00Z").toEpochMilli() },
         background = background,
@@ -419,6 +422,40 @@ class AndroidReportsTest {
         }
     }
 
+    /** Android waits for a key before it asks what to do, and then for the person: that isn't a home that stayed. */
+    @Test
+    fun aHomeThatHangsCountsByWhenItLastAnswered() = runTest {
+        for ((lastAnswer, count) in listOf(9 to 2, 40 to 0)) {
+            counted.clear()
+            val run = atHome(closings = 1, seconds = lastAnswer).copy(trace = null)
+            start(run) { Ending.Crash(Trace(listOf("Not answering")), crashedAt + 50_000, hung = true) }.toShow()
+            assertEquals(listOf(count), counted)
+        }
+    }
+
+    /** Nothing may be written down, so the notes are of a run long gone, and a crash may come of just that. */
+    @Test
+    fun onAFullDiskAndroidsListSaysWhetherTheHomeKeepsClosing() = runTest {
+        File(folder.root, "report").writeText("a file where the folder should be")
+        assertNull(start(fine, crashesByAndroid = 1).toShow())
+        val reports = start(fine, crashesByAndroid = 2)
+        assertTrue(reports.waiting)
+        assertEquals(Notice.KeepsClosing, reports.toShow())
+        reports.left(Notice.KeepsClosing)
+        assertNull(reports.toShow())
+    }
+
+    /** A TV that has just started may be slow to answer, and what is known already is enough. */
+    @Test
+    fun whereLookingTakesTooLongAHomeThatKeepsClosingStaysClosedAllTheSame() = runTest {
+        val reports = start(atHome(closings = 2)) {
+            delay(5_000)
+            Ending.Unknown
+        }
+        assertEquals(Notice.KeepsClosing, reports.toShow())
+        assertEquals(1_000, currentTime)
+    }
+
     @Test
     fun closedByAPersonWithTheHomeOpenItCountsNoMore() = runTest {
         start(cut.copy(home = 4, closings = 1)) { Ending.Meant }.toShow()
@@ -450,6 +487,15 @@ class AndroidReportsTest {
         assertNull("its code, then the home", next.toShow())
         assertNull("the home alone, once that code was shown", start(page).also { runCurrent() }.toShow())
         assertEquals("no home closed", emptyList<Int>(), counted)
+    }
+
+    /** Android's settings were opened from it. */
+    @Test
+    fun aCrashBehindThePageSaysNothingAgainstIt() = runTest {
+        val behind = crash().copy(screen = Notice.KeepsClosing.SCREEN, onScreen = false, closings = 2)
+        val next = start(behind)
+        next.left(next.crashToShow()!!)
+        assertEquals(Notice.KeepsClosing, next.toShow())
     }
 
     @Test

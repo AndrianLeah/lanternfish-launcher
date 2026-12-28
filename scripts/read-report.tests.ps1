@@ -49,6 +49,7 @@ io.github.andrianleah.lanternfish.feature.home.StageKt -> g3.b0:
     Assert-Equal 'a report has its places back' $source (& $script $report -Mapping $mapping)
     Assert-Equal 'from a packed mapping too' $source (& $script $report -Mapping $packed)
     Assert-Equal 'and as it was copied' $source ($shrunk | & $script -Mapping $mapping)
+    Assert-Equal 'what a terminal would obey is left out' (@('[31mred') + $source) (& { "$([char]27)[31mred$([char]7)"; $shrunk } | & $script -Mapping $mapping)
     Assert-Equal 'another text is refused' 'This is not a report: no line says which Lanternfish Launcher it is of' (Get-Refusal { 'Hello' | & $script -Mapping $mapping })
     Assert-Equal 'a version that is a path is no version' 'This is not a report: no line says which Lanternfish Launcher it is of' (Get-Refusal { 'Lanternfish Launcher ../../secret' | & $script })
     Assert-Equal 'a mapping that is not here says how to get it' $true ((Get-Refusal { 'Lanternfish Launcher 99.0.0' | & $script }) -like '*gh release download v99.0.0 --repo AndrianLeah/lanternfish-launcher --pattern lanternfish-launcher-mapping.txt.gz*')

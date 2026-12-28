@@ -114,11 +114,45 @@ class ExitReasonsTest {
 
     @Test
     fun whatMayBeAnythingIsNotKnown() {
-        for (reason in listOf(REASON_SIGNALED, REASON_OTHER, REASON_CRASH)) {
+        for (reason in listOf(REASON_SIGNALED, REASON_OTHER)) {
             ended(reason, status = 9, pid = 100 + reason)
             assertEquals(Ending.Unknown, ending(last.copy(pid = 100 + reason)))
         }
     }
+
+    /** With no memory left, or no room on the disk. */
+    @Test
+    fun anErrorThatCouldntBeWrittenDownIsStillOne() {
+        ended(REASON_CRASH)
+        assertEquals(listOf("Error not written down") to 9_000L, ending().crash())
+    }
+
+    @Test
+    fun onlyNoAnswerIsAHang() {
+        ended(REASON_ANR)
+        ended(REASON_CRASH, pid = 8)
+        assertEquals(listOf(true, false), listOf(7, 8).map { (ending(last.copy(pid = it)) as Ending.Crash).hung })
+    }
+
+    private fun inARow(vararg ends: Pair<Int, Long>, bootedAt: Long = 0): Int {
+        ends.forEachIndexed { index, (reason, seconds) -> ended(reason, pid = 200 + index, at = seconds * 1_000) }
+        return endings().crashesInARow(bootedAt = bootedAt * 1_000)
+    }
+
+    /** Between one end and the next there is at least the run that the second one ended. */
+    @Test
+    fun crashesInARowAreThoseThatCameSoonAfterAnotherByAndroidsList() =
+        assertEquals(3, inARow(REASON_CRASH to 100, REASON_CRASH to 500, REASON_CRASH_NATIVE to 530, REASON_ANR to 540, REASON_CRASH to 541))
+
+    @Test
+    fun oneThatEndedAsItShouldOrRanForLongEndsTheRow() {
+        assertEquals("none at all", 0, inARow())
+        assertEquals(0, inARow(REASON_CRASH to 100, REASON_CRASH to 101, REASON_USER_REQUESTED to 102))
+        assertEquals(1, inARow(REASON_CRASH to 200, REASON_CRASH to 231, REASON_CRASH to 232))
+    }
+
+    @Test
+    fun crashesOfBeforeTheTVStartedAreInNoRow() = assertEquals(1, inARow(REASON_CRASH to 100, REASON_CRASH to 101, REASON_CRASH to 102, bootedAt = 101))
 
     @Test
     fun onlyTheLastRunsProcessCounts() {

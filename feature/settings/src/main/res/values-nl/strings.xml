@@ -147,5 +147,5 @@
     <string name="licenses_launcher">Lanternfish Launcher: vrije software onder de GNU GPL 3.0.</string>
     <string name="licenses_system_icons">Systeemiconen: getekend op Material Symbols, Apache 2.0.</string>
     <string name="licenses_fonts">Lettertypen: Bricolage Grotesque en Rethink Sans, SIL Open Font License 1.1.</string>
-    <string name="licenses_code">Code: AndroidX en Kotlin, Apache 2.0.</string>
+    <string name="licenses_code">Code: AndroidX, Kotlin en ZXing, Apache 2.0.</string>
 </resources>

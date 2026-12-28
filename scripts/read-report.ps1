@@ -17,7 +17,8 @@ function Resolve-File([string]$Path) {
 }
 
 $text = if ($Report) { [IO.File]::ReadAllText((Resolve-File $Report), $utf8) } else { @($input) -join "`n" }
-$lines = $text -split "`r?`n"
+# Anybody can write one, and a terminal obeys some characters that don't show.
+$lines = $text -split "`r?`n" -replace '[\x00-\x08\x0b-\x1f\x7f-\x9f]'
 # The version names a file below: nothing but a version will do.
 $version = $lines | ForEach-Object { if ($_ -match '^Lanternfish Launcher (\d+\.\d+\.\d+)$') { $Matches[1] } } | Select-Object -First 1
 if (-not $version) { throw 'This is not a report: no line says which Lanternfish Launcher it is of' }

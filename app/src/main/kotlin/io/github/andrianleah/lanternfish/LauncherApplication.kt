@@ -33,14 +33,10 @@ class LauncherApplication : Application(), SettingsStoreHolder {
 
     override fun onCreate() {
         super.onCreate()
-        if (run.lastMayHaveCrashed) {
-            // Whatever begins first, the screensaver too: how the last run ended is asked before this one writes over it.
-            // The settings wait: reading them may be what crashed.
-            reports.get()
-        } else {
-            // They start loading with the process, long before any screen draws.
-            currentSettings.get()
-        }
+        // Whatever begins first, the screensaver too: how the last run ended is asked before this one writes over it.
+        val somethingToShow = reports.get().waiting
+        // The settings start loading with the process, long before any screen draws, unless they may be what crashed.
+        if (!somethingToShow) currentSettings.get()
     }
 }
 

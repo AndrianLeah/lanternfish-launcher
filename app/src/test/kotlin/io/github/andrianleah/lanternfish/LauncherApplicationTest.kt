@@ -1,24 +1,30 @@
 package io.github.andrianleah.lanternfish
 
+import android.app.Instrumentation
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.Lazy
+import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.data.PackageRemovedReceiver
+import io.github.andrianleah.lanternfish.core.report.RunNotes
 import io.github.andrianleah.lanternfish.feature.screensaver.PhotoDreamService
+import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.util.ReflectionHelpers
 
 /** The real Hilt application: one settings store for the process, which the uninstall receiver reaches. */
 @RunWith(AndroidJUnit4::class)
@@ -54,6 +60,25 @@ class LauncherApplicationTest {
             .filter { it.isAnnotationPresent(Inject::class.java) && it.type != Lazy::class.java }.map { it.name }
         assertEquals(emptyList<String>(), eager)
     }
+
+    /** Whoever left the way-out page for Android's settings finds it again, and reading the settings may be what closes the home. */
+    @Test
+    fun theSettingsWaitForWhatThereIsToShowFirst() {
+        assertTrue("they load with the process", app.currentSettings.isMade)
+        val notes = RunNotes(File(app.noBackupFilesDir, "report"), now = { 0 }, elapsed = { 0 })
+        notes.begin(1, versionNameOf(app), boot = 0)
+        notes.shown()
+        notes.closings(2)
+        notes.left()
+        notes.save()
+        val next = Instrumentation.newApplication(LauncherApplication::class.java, app.baseContext) as LauncherApplication
+        next.onCreate()
+        assertTrue(next.reports.get().waiting)
+        assertFalse(next.currentSettings.isMade)
+    }
+
+    /** Dagger keeps what it has made in this field of its own. */
+    private val Lazy<*>.isMade get() = ReflectionHelpers.getField<Any>(this, "instance") is CurrentSettings
 
     @Test
     fun screensaverSharesTheSettingsStore() {

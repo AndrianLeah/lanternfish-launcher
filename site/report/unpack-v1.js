@@ -11,7 +11,7 @@ const FACTS = ["TV", "Memory", "Screen", "When", "Last time"];
 // What a line of an error can be: what broke, what that was wrapped in, a place in code, one in native code, what is left out.
 const LINES = [
   /^(?:wrapped in )?[\w$-]+(?:\.[\w$-]+)*(?:: .+)?$/,
-  /^(?:SIG[A-Z]+|Signal \d+|Not answering|Closed for lack of memory)$/,
+  /^(?:SIG[A-Z]+|Signal \d+|Not answering|Closed for lack of memory|Error not written down)$/,
   /^at [\w$-]+(?:\.[\w$<>-]+)+(?::(?:\d+|native))?$/,
   /^at (?:\[vdso\]|an unknown place|(?:app_process|linker)\d*|dalvik-(?:zygote-)?jit-code-cache|[\w+-]+\.[\w.+-]+) \S/,
   /^… \d+ more lines?$/,

@@ -7,8 +7,12 @@ class FakeScreenWatch : ScreenWatch {
     val screens = mutableListOf<String>()
     val screensavers = mutableListOf<String?>()
 
+    /** As it hears of one. */
+    var onScreen: (String) -> Unit = {}
+
     override fun screen(name: String, home: Boolean) {
         screens += if (home) "$name (home)" else name
+        onScreen(screens.last())
     }
 
     override fun screensaver(style: String?) {

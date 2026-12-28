@@ -122,6 +122,16 @@ class MainActivityReportTest {
         assertEquals(listOf("resume", "pause"), calls)
     }
 
+    /** Its parts may crash before it is composed: that is a home that closed as it opened, and no longer the page. */
+    @Test
+    fun theHomeIsNamedBeforeAnyOfItIsMade() = starting(crash) {
+        var made: Boolean? = null
+        TestReportModule.screens.onScreen = { name -> if (name == "Home (home)") made = it.showsTheLauncher }
+        press(Key.DirectionCenter)
+        assertEquals(false, made)
+        assertEquals("and by its style once that is known", "Home, ", TestReportModule.screens.screens.last().take(6))
+    }
+
     @Test
     fun theHomeKeyLeavesThePage() = starting(crash) { controller ->
         controller.newIntent(home)
@@ -154,7 +164,7 @@ class MainActivityReportTest {
         press(Key.DirectionCenter)
         assertTrue(controller.showsTheLauncher)
         assertEquals(Screen.Settings(SettingsSection.HOME), navigator.screen.value)
-        assertEquals("no home among the screens that showed", listOf("Keeps closing", "Settings, Home"), TestReportModule.screens.screens)
+        assertEquals("no home among the screens that showed", listOf("Keeps closing", "Settings", "Settings, Home"), TestReportModule.screens.screens)
     }
 
     @Test

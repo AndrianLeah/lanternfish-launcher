@@ -39,6 +39,13 @@ test("every example comes back with all it says", async () => {
   }
 });
 
+test("what the launcher says where there is no error to name is read too", async () => {
+  const kotlin = new URL("../../core/report/src/main/kotlin/io/github/andrianleah/lanternfish/core/report/AndroidEndings.kt", import.meta.url);
+  const said = [...readFileSync(kotlin, "utf8").matchAll(/listOf\("([^"$]+)"\)/g)].map((match) => match[1]);
+  assert.ok(said.length >= 3);
+  for (const line of said) assert.deepEqual((await read(linkOf(`Lanternfish Launcher 0.6.0\n\n${line}`))).lines, [line]);
+});
+
 test("a # written as %23 and a full stop after it change nothing", async () => {
   const digits = hashOf(CRASH).slice(1);
   const report = await read(`#${digits}`);

@@ -92,14 +92,16 @@ class MainActivity : ComponentActivity() {
     /** The launcher, on [screen]. */
     private fun open(isNew: Boolean, screen: Screen? = null) {
         opened = true
+        val asked = screen ?: if (isNew) sectionIn(intent)?.let { Screen.Settings(it) } else null
+        // Named before any of it is made: a home that crashes as its parts are made has closed as it opened.
+        if (asked == null) screens.screen("Home", home = true) else screens.screen("Settings")
         // The navigator and the focused app outlive the activity: a new one starts on the home, or on the section the
         // intent names, with no card's tint or point left over. Not when it is recreated, which keeps what it showed.
         if (isNew) {
             navigator.get().navigate(Screen.Home)
             focusedApp.get().set(null)
-            openSettingsSection(intent)
         }
-        screen?.let { navigator.get().navigate(it) }
+        asked?.let { navigator.get().navigate(it) }
         // Drawn at the display's own resolution where it is larger than the window, as on a Shield at 4K.
         val host = setFullResolutionContent {
             LauncherTheme { LauncherRoot(entries.get(), navigator.get(), currentSettings.get().settings, screens) }
@@ -121,7 +123,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (isHome) navigator.get().onHomePressed()
-        openSettingsSection(intent)
+        sectionIn(intent)?.let { navigator.get().navigate(Screen.Settings(it)) }
     }
 
     override fun onResume() {
@@ -142,11 +144,10 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
-    /** Opens the settings on the section named by [EXTRA_SETTINGS_SECTION]; an unknown name is ignored. */
-    private fun openSettingsSection(intent: Intent) {
-        val name = intent.getStringExtra(EXTRA_SETTINGS_SECTION) ?: return
-        val section = SettingsSection.entries.firstOrNull { it.name == name } ?: return
-        navigator.get().navigate(Screen.Settings(section))
+    /** The section of the settings named by [EXTRA_SETTINGS_SECTION]; an unknown name is ignored. */
+    private fun sectionIn(intent: Intent): SettingsSection? {
+        val name = intent.getStringExtra(EXTRA_SETTINGS_SECTION) ?: return null
+        return SettingsSection.entries.firstOrNull { it.name == name }
     }
 
     /** Android's own, straight from here: what the launcher opens apps with isn't made yet. */

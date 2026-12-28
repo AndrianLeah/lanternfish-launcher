@@ -24,10 +24,11 @@ Approved by Andrian with the drawings, 2026-12-28 ("Approvo tutto").
 
 Android starts the home again at once, so a home that crashes as it opens would repeat for ever, and the code alone doesn't help: it shows once.
 
-- The launcher keeps count of the crashes in a row that came **within 30 seconds of opening the home**. A run that lasts longer, or ends well, clears the count.
+- The launcher keeps count of the crashes in a row that came **within 30 seconds of opening the home**, which begins before any part of it is made. A run that lasts longer, or ends well, clears the count; one that hangs hasn't lasted, however late Android closes it.
+- With less than 1 MB free on the disk nothing can be written down, and that alone may be what closes the home. The count is then Android's: the crashes since the TV started that came within 30 seconds of the one before.
 - **After two in a row, "Lanternfish Launcher keeps closing" comes in place of the home**, with three ways on: Try again; Launcher settings, which open without the home behind them, so a style or a background can be changed and an update installed; Device settings, which are Android's own and need nothing of the launcher.
 - A kind of crash not seen before shows its code first, then this page.
-- If this page or the code's fails too, before or after it showed, the next start goes to the home: neither may become a loop of its own.
+- If this page or the code's fails too, before or after it showed, the next start goes to the home: neither may become a loop of its own. On a full disk that can't be remembered, and the way out matters more.
 - **Android itself does nothing about it.** On Android 11 a home that crashed seven times in half a minute was started again each time, 20 to 90 ms later. At each crash Android clears its choice as the home and gives it back at once, as the only one there is. Where the TV's stock launcher is enabled it is the home whatever was chosen (its priority is 2), so there a crash leads to that one, and the code waits for the launcher to be opened.
 
 ## What counts as a crash
@@ -36,7 +37,7 @@ minSdk is 30, so Android's list of how each process ended is always there, and t
 
 | How it ended | Shown |
 |---|---|
-| An error in Kotlin or Java, on any screen or in the background | yes |
+| An error in Kotlin or Java, on any screen or in the background | yes, without its lines where they couldn't be written down |
 | An error in native code, with the launcher on the screen | yes |
 | It stopped answering, on the screen | yes |
 | Closed for lack of memory, in front of whoever watches | yes |

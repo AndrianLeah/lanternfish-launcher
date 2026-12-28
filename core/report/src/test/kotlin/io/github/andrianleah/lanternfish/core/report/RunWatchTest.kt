@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -33,6 +34,7 @@ class RunWatchTest {
     private val there = Thread.getDefaultUncaughtExceptionHandler()
     private val background = TestScope()
     private var free = 300
+    private var hangs = false
 
     private fun notes() = RunNotes(folder.root, now = { 0 }, elapsed = { background.testScheduler.currentTime }).also { it.begin(1, "0.6.0", boot = 3) }
 
@@ -46,7 +48,7 @@ class RunWatchTest {
 
     @Before
     fun itFollows() {
-        run = RunWatch(notes(), freeMb = { free }, background.backgroundScope).also { it.follow(app) }
+        run = RunWatch(notes(), freeMb = { free }, answers = { if (hangs) awaitCancellation() }, background.backgroundScope).also { it.follow(app) }
     }
 
     @After fun asItWas() = Thread.setDefaultUncaughtExceptionHandler(there)
@@ -95,6 +97,17 @@ class RunWatchTest {
         assertEquals(2, written()!!.closings)
         background.advanceTimeBy(1_001)
         assertEquals(0, written()!!.closings)
+        activity.pause().stop().destroy()
+    }
+
+    @Test
+    fun aHomeThatHangsAsItOpensHasntStayed() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup()
+        run.notes.closings(2)
+        run.screen("Home, Stage", home = true)
+        hangs = true
+        background.advanceTimeBy(120_000)
+        assertEquals(2 to 0, written()!!.run { closings to seconds })
         activity.pause().stop().destroy()
     }
 

@@ -148,5 +148,5 @@
     <string name="licenses_launcher">Lanternfish Launcher: software libero con licenza GNU GPL 3.0.</string>
     <string name="licenses_system_icons">Icone di sistema: disegnate su Material Symbols, Apache 2.0.</string>
     <string name="licenses_fonts">Font: Bricolage Grotesque e Rethink Sans, SIL Open Font License 1.1.</string>
-    <string name="licenses_code">Codice: AndroidX e Kotlin, Apache 2.0.</string>
+    <string name="licenses_code">Codice: AndroidX, Kotlin e ZXing, Apache 2.0.</string>
 </resources>

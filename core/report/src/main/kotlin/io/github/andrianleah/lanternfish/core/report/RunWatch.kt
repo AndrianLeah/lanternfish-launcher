@@ -11,6 +11,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import java.io.File
+import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,19 +20,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Keeps [notes] as the launcher comes, shows its screens and goes, with the memory that is free on the TV. That is asked for and
- * written down in the [background], one thing after another: on the main thread a screen may be moving.
+ * written down in the [background], one thing after another: on the main thread a screen may be moving. A screen that stays has
+ * to be one that [answers], or a home that hangs as it opens would be taken for one that opened well.
  */
 class RunWatch(
     internal val notes: RunNotes,
     private val freeMb: () -> Int,
+    private val answers: suspend () -> Unit,
     private val background: CoroutineScope,
 ) : ScreenWatch {
-    /** Whether the last run may have crashed. Then [reportsOf] has to look before anything of this run shows and is written down. */
-    val lastMayHaveCrashed get() = notes.before?.endedBadly == true
-
     /** How many activities show. */
     private var showing = 0
 
@@ -79,6 +80,7 @@ class RunWatch(
         asking = background.launch {
             while (isActive) {
                 delay(BETWEEN)
+                answers()
                 keepNow()
             }
         }
@@ -144,8 +146,12 @@ fun watchRun(app: Application, version: String): RunWatch {
     notes.begin(Process.myPid(), version, bootOf(app))
     val freeMb = { memoryOf(app).availMem.inMb() }
     Catcher(notes, freeMb).install()
-    return RunWatch(notes, freeMb, CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))).also { it.follow(app) }
+    return RunWatch(notes, freeMb, { mainThreadOf(app) }, CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))).also { it.follow(app) }
 }
+
+/** Returns once the main thread has had time for something new. */
+private suspend fun mainThreadOf(context: Context) =
+    suspendCancellableCoroutine { answer -> context.mainExecutor.execute { answer.resume(Unit) } }
 
 /** What the launcher keeps of how it ran: it stays on this TV. */
 internal fun reportFolder(context: Context) = File(context.noBackupFilesDir, "report")

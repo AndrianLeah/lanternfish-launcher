@@ -17,5 +17,5 @@
     <string name="closing_settings">Launcher-Einstellungen</string>
     <string name="closing_settings_note">Aussehen ändern, aktualisieren oder Problem melden</string>
     <string name="closing_device">Geräteeinstellungen</string>
-    <string name="closing_device_note">Andere Startbildschirm-App wählen oder diese löschen</string>
+    <string name="closing_device_note">Andere Startbildschirm-App wählen oder diese deinstallieren</string>
 </resources>
