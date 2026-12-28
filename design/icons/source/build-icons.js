@@ -134,5 +134,8 @@ icon(11, 'ui_image', [fill(rr(2.5, 3.5, 19, 17, 3.2))],
   [rounded('M6.2 16.8 L10 11.6 L12.9 15 L14.9 12.8 L17.8 16.8 Z', 1.2), fill(circle(15.8, 8, 1.7))]);
 icon(12, 'ui_sparkle', [fill('M12 2.5 C12.9 7.6 16.4 11.1 21.5 12 C16.4 12.9 12.9 16.4 12 21.5 C11.1 16.4 7.6 12.9 2.5 12 C7.6 11.1 11.1 7.6 12 2.5 Z')]);
 
+// A speech bubble with an exclamation mark: a problem to report.
+icon(13, 'ui_report', [fill('M6.6 2.6 L17.4 2.6 C19.94 2.6 22 4.66 22 7.2 L22 13.4 C22 15.94 19.94 18 17.4 18 L12.6 18 L8.3 21.5 C7.65 22.03 6.7 21.57 6.7 20.73 L6.7 18 L6.6 18 C4.06 18 2 15.94 2 13.4 L2 7.2 C2 4.66 4.06 2.6 6.6 2.6 Z')], [fill(rr(10.75, 5.4, 2.5, 6.3, 1.25)), fill(circle(12, 14.1, 1.35))]);
+
 vc.run('artboard.setProps', { artboards: names });
 vc.log(names.length + ' icons');

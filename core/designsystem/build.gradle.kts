@@ -19,6 +19,8 @@ dependencies {
     implementation(libs.activity.compose)
     // Canvas.withTranslation and friends, for the start's picture.
     implementation(libs.core.ktx)
+    // The code of a report, for a phone to scan.
+    implementation(libs.zxing.core)
     testImplementation(project(":core:testing"))
     testImplementation(libs.coroutines.test)
 }
