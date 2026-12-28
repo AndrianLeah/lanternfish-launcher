@@ -5,6 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocusable
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -216,6 +225,20 @@ class MainActivityTest {
         }
     }
 
+    /** From one feature to another and back, with the system giving the focus away in between as it does without touch. */
+    @Test
+    fun theReportGoesBackToItsRow() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { navigator.navigate(Screen.Report) }
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Done").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Done").assertIsFocused()
+            compose.onRoot().performKeyInput { pressKey(Key.DirectionCenter) }
+            compose.waitForIdle()
+            assertEquals(Screen.Settings(SettingsSection.ABOUT, onReport = true), navigator.screen.value)
+            compose.onNode(hasText("Report a problem") and isFocusable()).assertIsFocused()
+        }
+    }
+
     @Test
     fun homeIsAmongTheFeatureEntries() {
         assertTrue(entries.any { it.handles(Screen.Home) })
@@ -224,7 +247,7 @@ class MainActivityTest {
     @Test
     fun everyScreenHasAFeatureEntry() {
         // A dropped @IntoSet binding would leave a blank screen while every other test stays green.
-        val screens = listOf(Screen.AllApps, Screen.AddToHome) + SettingsSection.entries.map { Screen.Settings(it) }
+        val screens = listOf(Screen.AllApps, Screen.AddToHome, Screen.Report) + SettingsSection.entries.map { Screen.Settings(it) }
         for (screen in screens) assertTrue("No entry handles $screen", entries.any { it.handles(screen) })
     }
 
@@ -240,11 +263,11 @@ class MainActivityTest {
     /** Every screen there is, each settings section included. */
     private fun everyScreen(): List<Screen> {
         val screens =
-            listOf(Screen.Home, Screen.AllApps, Screen.AddToHome) + SettingsSection.entries.map { Screen.Settings(it) }
+            listOf(Screen.Home, Screen.AllApps, Screen.AddToHome, Screen.Report) + SettingsSection.entries.map { Screen.Settings(it) }
         // Stops compiling when a kind of screen is added: list its values above too.
         for (screen in screens) {
             when (screen) {
-                Screen.Home, Screen.AllApps, Screen.AddToHome, is Screen.Settings -> Unit
+                Screen.Home, Screen.AllApps, Screen.AddToHome, Screen.Report, is Screen.Settings -> Unit
             }
         }
         return screens

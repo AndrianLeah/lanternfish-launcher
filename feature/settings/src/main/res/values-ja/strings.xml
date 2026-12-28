@@ -115,6 +115,8 @@
     <string name="settings_updates">アップデート</string>
     <string name="settings_updates_auto">アップデートを自動で確認</string>
     <string name="settings_updates_auto_value">1日に1回</string>
+    <string name="settings_report">問題を報告</string>
+    <string name="settings_report_last">前回のクラッシュ: %1$s %2$s</string>
     <string name="updates_installed">インストール済みのバージョン %1$s</string>
     <string name="updates_up_to_date">最新の状態です</string>
     <string name="updates_up_to_date_details">新しいバージョンは GitHub のリリースで公開されます。</string>
@@ -144,5 +146,5 @@
     <string name="licenses_launcher">Lanternfish Launcher: GNU GPL 3.0 のフリーソフトウェアです。</string>
     <string name="licenses_system_icons">システムアイコン: Material Symbols をもとに作成、Apache 2.0。</string>
     <string name="licenses_fonts">フォント: Bricolage Grotesque と Rethink Sans、SIL Open Font License 1.1。</string>
-    <string name="licenses_code">コード: AndroidX と Kotlin、Apache 2.0。</string>
+    <string name="licenses_code">コード: AndroidX、Kotlin、ZXing、Apache 2.0。</string>
 </resources>

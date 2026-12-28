@@ -89,7 +89,7 @@ The toolbar's Settings opens the launcher's own settings: the sections on the le
 | Background, only with Blocks | Black, Mosaic, Badges, Rings, Shape, Photo, Aurora, Nebula, Matrix (Mosaic) · for Photo: its folder, and how long each photo stays or the one photo to keep (1 hour) · Intensity: Low, Medium, High (Low) · Colour from the focused app (on), not for Photo |
 | Icons | A strip of icons · Open Lanternfish Icon Pack (when it is installed) · Icon pack (Lanternfish Icon Pack) · If an icon is missing: Initial of the name, App icon (Initial of the name) |
 | Screensaver | Style: Window, Opening, Album (Opening) · Folder (none) · Start after (Android's own value) · Each photo stays: 10, 20, 30, 60 s (20 s) · Order: Random, Newest first, Oldest first (Random) · for Opening: Portrait photos (Two side by side) and Time and caption (on) · Clock only at night (on, 00:00–07:00) · Start now, once there is a folder |
-| About | Version · Updates · Check for updates automatically (on, once a day) · Device · Free space · Installed apps · Licences |
+| About | Version · Updates · Check for updates automatically (on, once a day) · Report a problem (the last crash) · Device · Free space · Installed apps · Licences |
 
 - **Folder** (`Sheet · Folder · …`): browsed level by level from the storage down, among the folders with photos; Back goes up a level. The same folder on a USB drive is another folder. Without a folder the section says the screensaver shows only the clock.
 - **Start after** (`Sheet · Start after`): with the `WRITE_SETTINGS` permission, a sheet of delays; without it, the row leads to Android's own screensaver settings (`Sheet · Start after · no permission`), where the launcher's screensaver is chosen too.

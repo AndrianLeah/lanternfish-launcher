@@ -34,11 +34,17 @@ class LocalizedText(val locale: Locale, private val resources: Resources) {
     /** "August 2025" or "agosto 2025". */
     fun monthYear(d: LocalDate): String = format(d, "MMMMy")
 
+    /** "December 14" or "14 dicembre". */
+    fun day(d: LocalDate): String = format(d, "dMMMM")
+
+    /** "Dec 14" or "14 dic", for a row's value. */
+    fun shortDay(d: LocalDate): String = format(d, "dMMM")
+
     /** "today, 15:04", "yesterday, 15:04", "March 2" or "December 14, 2025", in the words of [locale]. */
     fun lastUsed(v: LastUsed, h24: Boolean): String = when (v) {
         is LastUsed.Today -> resources.getString(R.string.last_used_today, ClockText.time(v.time, h24))
         is LastUsed.Yesterday -> resources.getString(R.string.last_used_yesterday, ClockText.time(v.time, h24))
-        is LastUsed.ThisYear -> format(v.date, "dMMMM")
+        is LastUsed.ThisYear -> day(v.date)
         is LastUsed.Older -> format(v.date, "dMMMMy")
     }
 

@@ -1,6 +1,6 @@
 """Turn design/icons/*.svg (the launcher's interface icons and app icon) into Android
 VectorDrawables in :core:designsystem, and design/marea into the app's icon layers, TV banner and
-starting window in :app, and the start's name in :core:designsystem.
+starting window in :app, and the start's name and the mark in :core:designsystem.
 
 Run from the repository root: python -I design/tools/build_drawables.py
 """
@@ -210,6 +210,15 @@ def app_icon(launcher_svg, marea_svg, js_text):
     }
 
 
+def marea_tile(marea_svg, js_text):
+    """The colour mark on its night, a 100-unit square: whoever draws it rounds its corners."""
+    return _vector(
+        100, 100,
+        f'    <path android:fillColor="{NIGHT}" android:pathData="M0 0 H100 V100 H0 Z"/>\n' + _mark(marea_svg, js_text, 1, 0, 0),
+        gradients=True,
+    )
+
+
 # The start's still: the launcher's name on black, bottom right, which Android shows while the process starts and the
 # start screen until the home is ready (marea/start-name.svg, exported with its text outlined from the States page of
 # design/lanternfish-launcher.figcraft). Its words are a drawable as large as they are: a vector drawn over the whole
@@ -279,18 +288,16 @@ def start_window(box):
 
 def main_app(root, res_dir, designsystem_res_dir):
     """Writes the app icon's layers, the banner and the starting window into [res_dir]'s drawable folder, and the
-    name the starting window and the start screen share into [designsystem_res_dir]'s."""
+    name the starting window and the start screen share, and the mark for a page, into [designsystem_res_dir]'s."""
     root, drawable_dir = Path(root), Path(res_dir) / "drawable"
     shared_dir = Path(designsystem_res_dir) / "drawable"
     drawable_dir.mkdir(parents=True, exist_ok=True)
     shared_dir.mkdir(parents=True, exist_ok=True)
     marea = root / "design/marea"
     try:
-        layers = app_icon(
-            (root / "design/icons/launcher.svg").read_text(encoding="utf-8"),
-            (marea / "marea.svg").read_text(encoding="utf-8"),
-            (marea / "confluenza.js").read_text(encoding="utf-8"),
-        )
+        mark, curves = (marea / "marea.svg").read_text(encoding="utf-8"), (marea / "confluenza.js").read_text(encoding="utf-8")
+        layers = app_icon((root / "design/icons/launcher.svg").read_text(encoding="utf-8"), mark, curves)
+        tile = marea_tile(mark, curves)
         name, box = start_name((marea / "start-name.svg").read_text(encoding="utf-8"))
         layers["start_window"] = start_window(box)
     except ValueError as e:
@@ -298,6 +305,7 @@ def main_app(root, res_dir, designsystem_res_dir):
     for file, xml in layers.items():
         (drawable_dir / f"{file}.xml").write_text(xml, encoding="utf-8", newline="\n")
     (shared_dir / "start_name.xml").write_text(name, encoding="utf-8", newline="\n")
+    (shared_dir / "marea.xml").write_text(tile, encoding="utf-8", newline="\n")
 
 
 def main(svg_dir, res_dir):

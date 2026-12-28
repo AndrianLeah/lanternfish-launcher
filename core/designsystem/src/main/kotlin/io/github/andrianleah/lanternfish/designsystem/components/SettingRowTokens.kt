@@ -1,5 +1,6 @@
 package io.github.andrianleah.lanternfish.designsystem.components
 
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.lanternfish.designsystem.CornerTokens
 import io.github.andrianleah.lanternfish.designsystem.LayoutTokens
@@ -18,6 +19,13 @@ internal object SettingRowTokens {
     val BadgeSize = 64.dp
     val ChevronSize = 32.dp
     val ValueMaxWidth = 640.dp
+}
+
+/** A choice with what it does under it, joined and in focus as the rows of the settings are. */
+internal object WayOutRowTokens {
+    val Size = DpSize(776.dp, 136.dp)
+    val PaddingHorizontal = 32.dp
+    val TextGap = 4.dp
 }
 
 /** The joined options of a segment row: the selected one a pill, the ends round outside. */

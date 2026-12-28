@@ -5,7 +5,12 @@ sealed interface Screen {
     data object Home : Screen
     data object AllApps : Screen
     data object AddToHome : Screen
-    data class Settings(val section: SettingsSection) : Screen
+
+    /** The settings on [section]; [onReport] on the way back from the report that About opens, to its row. */
+    data class Settings(val section: SettingsSection, val onReport: Boolean = false) : Screen
+
+    /** The code of the last crash or of any other problem, from the settings. */
+    data object Report : Screen
 }
 
 enum class SettingsSection { HOME, BACKGROUND, ICONS, SCREENSAVER, ABOUT }

@@ -26,10 +26,13 @@ import io.github.andrianleah.lanternfish.core.data.di.DataModule
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.RenderResolution
+import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
+import io.github.andrianleah.lanternfish.core.report.ScreenWatch
 import io.github.andrianleah.lanternfish.core.testing.FakePhotos
+import io.github.andrianleah.lanternfish.core.testing.FakeScreenWatch
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.ui.R
 import org.junit.After
@@ -82,6 +85,11 @@ class PhotoDreamServiceTest {
     val currentSettings: CurrentSettings = object : CurrentSettings {
         override val settings: StateFlow<LauncherSettings> = current
     }
+
+    private val watch = FakeScreenWatch()
+
+    @BindValue @JvmField
+    val screens: ScreenWatch = watch
 
     private var host: ActivityController<Activity>? = null
     private var dream: PhotoDreamService? = null
@@ -137,6 +145,19 @@ class PhotoDreamServiceTest {
         // The slideshow draws from the photos and the decoder: both photos decoded, the one on screen and the next.
         until { decoded.size >= 2 }
         assertEquals(setOf(landscape(1).uri, landscape(2).uri), decoded.toSet())
+    }
+
+    /** The system starts it by itself, and no activity of the launcher tells of it. */
+    @Test
+    fun aReportKnowsWhichScreensaverIsOn() {
+        current.value = LauncherSettings(screensaverStyle = ScreensaverStyle.ALBUM)
+        val dream = startDream()
+        assertEquals(listOf<String?>("Album"), watch.screensavers)
+        dream.onDreamingStopped()
+        dream.onDetachedFromWindow()
+        this.dream = null
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("Album", null), watch.screensavers)
     }
 
     @Test

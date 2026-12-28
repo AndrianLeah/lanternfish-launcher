@@ -1,0 +1,145 @@
+/* The page of a report, as the page "Screens" of design/landing.figcraft draws it: one column, and in a wide window what is
+   written beside what the report says. Its tokens come first, on those of the site's stylesheet. */
+
+:root {
+  /* The launcher's About. */
+  --a: .1158;
+  --b: .059;
+
+  --report-padding: var(--space-112) var(--space-24) var(--space-64);
+  --report-column: 560px;
+  --report-gap: var(--space-32);
+  --report-words-gap: var(--space-12);
+  --report-inner-gap: var(--space-12);
+  --report-field-height: 96px;
+  --report-field-padding: var(--space-16) var(--space-20);
+  --report-field-corner: var(--md-sys-shape-corner-large);
+  --report-by-hand-height: 160px;
+  --report-card-padding: var(--space-20);
+  --report-card-corner: var(--md-sys-shape-corner-extra-large);
+  --report-facts-gap: var(--space-8) var(--space-12);
+  --report-names-width: 72px;
+  --report-line-width: 2px;
+  --report-hidden-size: 1px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --report-padding: 144px var(--layout-margin) var(--space-112);
+    --report-gap: var(--space-40);
+    --report-words-gap: var(--space-16);
+  }
+}
+
+.report {
+  display: grid;
+  max-width: calc(var(--report-column) + 2 * var(--space-24));
+  margin-inline: auto;
+  padding: var(--report-padding);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--report-gap);
+}
+.js .report:not([data-shows]) { visibility: hidden; }
+
+/* An old browser drops the whole rule for one selector it doesn't know, so there is no list inside any of these. */
+.unloaded .old,
+html:not(.unloaded) .not-loaded,
+.report:not([data-shows="report"]) .ask,
+.report:not([data-shows="report"]) .ways,
+.report:not([data-shows="report"]) .says,
+.report[data-shows="report"] .about {
+  display: none;
+}
+
+.send, .words, .ask, .says, .card { display: grid; grid-template-columns: minmax(0, 1fr); }
+.send { gap: var(--report-gap); }
+.words { gap: var(--report-words-gap); }
+.report h1 { font-size: var(--hero-credits-h1-size); }
+/* A sentence is a line of its own, and its lines come out about as long as each other. */
+.lead-in span { display: block; text-wrap: balance; }
+.report label, .report h2 {
+  font: 600 var(--md-sys-typescale-title-medium-size) / var(--md-sys-typescale-title-medium-line-height) var(--md-ref-typeface-plain);
+  letter-spacing: normal;
+}
+.about { justify-self: start; }
+
+/* What is written, and the ways to send it. */
+.ask, .says { gap: var(--report-inner-gap); }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: var(--report-field-height);
+  max-height: 60vh;
+  margin: 0;
+  padding: var(--report-field-padding);
+  border: 0;
+  border-radius: var(--report-field-corner);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+textarea::placeholder { color: var(--md-sys-color-primary-fixed); opacity: 1; }
+.report :is(textarea, pre):focus-visible { outline: var(--focus-ring-width) solid var(--md-sys-color-inverse-surface); outline-offset: var(--focus-ring-offset); }
+
+.ways { display: flex; flex-wrap: wrap; gap: var(--report-inner-gap); }
+.issue, .ways .note, .by-hand { flex: 1 0 100%; }
+.share, .copy { flex: 1 1 0; }
+/* Low enough to leave the ways to send it in sight: all of it is chosen already. */
+.by-hand { max-height: var(--report-by-hand-height); }
+.visually-hidden { position: absolute; width: var(--report-hidden-size); height: var(--report-hidden-size); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Both of its words are there, one of them unseen, so that it stays as wide as it is. */
+.copy { display: grid; place-items: center; }
+.copy span { grid-area: 1 / 1; }
+.copy.done { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.copy .after, .copy.done .before { visibility: hidden; }
+.copy.done .after { visibility: visible; }
+
+/* What the report says. */
+.card {
+  padding: var(--report-card-padding);
+  gap: var(--report-inner-gap);
+  border-radius: var(--report-card-corner);
+  background: var(--md-sys-color-surface-container-high);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+.card dl { display: grid; margin: 0; grid-template-columns: minmax(var(--report-names-width), max-content) minmax(0, 1fr); gap: var(--report-facts-gap); }
+.card dt { color: var(--md-sys-color-primary-fixed); }
+.card dd { margin: 0; overflow-wrap: anywhere; }
+.card hr { width: 100%; height: var(--report-line-width); margin: 0; border: 0; background: var(--shape-at-rest); }
+.lines {
+  margin: 0;
+  overflow-x: auto;
+  font: 600 var(--md-sys-typescale-body-medium-size) / var(--md-sys-typescale-body-medium-line-height) var(--md-ref-typeface-code);
+  scrollbar-width: thin;
+  scrollbar-color: var(--shape-at-rest) transparent;
+}
+.lines:not(.all) :is(.wide, .rest) { display: none; }
+/* A finger's room above and under it, taken from the card's own. */
+.more {
+  margin-block: calc(var(--space-12) * -1);
+  padding: var(--space-12) 0;
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--link-underline-offset);
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .report { max-width: calc(var(--report-column) + 2 * var(--layout-margin)); }
+}
+
+/* Where both columns have their room, the report stands beside what is written. */
+@media (min-width: 1100px) {
+  .report { max-width: none; }
+  .report[data-shows="report"] { grid-template-columns: minmax(0, 520fr) minmax(0, 709fr); column-gap: var(--space-96); align-items: start; }
+  .lines:not(.all) .wide { display: inline; }
+  .more.on-phones { display: none; }
+}

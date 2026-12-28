@@ -45,6 +45,9 @@ data class AppColorScheme(val hue: Hue) {
 
         /** The launcher's own colour, for the settings. */
         val Own = AppColorScheme(Hue(0.0487f, -0.1205f))
+
+        /** What the launcher says of itself: About in the settings, and a report. */
+        val About = AppColorScheme(Hue(0.1158f, 0.059f))
     }
 }
 

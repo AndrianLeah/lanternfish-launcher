@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
@@ -97,11 +98,11 @@ class RowGroupScope internal constructor() {
 }
 
 @Composable
-private fun rowShape(focused: Boolean): Shape {
+private fun rowShape(focused: Boolean, focusCorner: Dp = SettingRowTokens.FocusCorner): Shape {
     val place = LocalRowPlace.current
     @Composable
     fun corner(outer: Boolean): Dp {
-        val target = if (focused) SettingRowTokens.FocusCorner else if (outer) SettingRowTokens.OuterCorner else SettingRowTokens.InnerCorner
+        val target = if (focused) focusCorner else if (outer) SettingRowTokens.OuterCorner else SettingRowTokens.InnerCorner
         return animateDpAsState(target, LauncherMotion.settle(), label = "corner").value
     }
     val top = corner(place.top)
@@ -149,24 +150,54 @@ fun SettingRow(
 private val RowPadding = PaddingValues(start = SettingRowTokens.PaddingStart, end = SettingRowTokens.PaddingEnd)
 
 @Composable
-private fun FocusRow(onClick: () -> Unit, modifier: Modifier, content: @Composable RowScope.(focused: Boolean) -> Unit) {
+private fun FocusRow(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    size: DpSize = DpSize(SettingRowWidth, SettingRowTokens.Height),
+    padding: PaddingValues = RowPadding,
+    content: @Composable RowScope.(focused: Boolean) -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val neutral = LauncherTheme.neutral
     FlatSurface(
         onClick = onClick,
-        shape = rowShape(focused),
+        shape = rowShape(focused, focusCorner = size.height / 2),
         container = if (focused) focusFill else neutral.surfaceContainer,
         content = if (focused) focusInk else neutral.onSurface,
         interactionSource = interaction,
-        modifier = modifier.width(SettingRowWidth).height(SettingRowTokens.Height),
+        modifier = modifier.size(size),
     ) {
         Row(
-            Modifier.fillMaxSize().padding(RowPadding),
+            Modifier.fillMaxSize().padding(padding),
             horizontalArrangement = Arrangement.spacedBy(SettingRowTokens.Gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             content(focused)
+        }
+    }
+}
+
+/** A choice on a page that has nothing else: its [icon] on a shape, what it is, and [about], what it does. */
+@Composable
+fun WayOutRow(label: String, about: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FocusRow(onClick, modifier, WayOutRowTokens.Size, PaddingValues(horizontal = WayOutRowTokens.PaddingHorizontal)) { focused ->
+        ShapeBadge(icon, label, Modifier.size(SettingRowTokens.BadgeSize))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(WayOutRowTokens.TextGap)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (focused) focusInk else LauncherTheme.neutral.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                about,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (focused) focusInk else ComponentColors.ToolbarIcon,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

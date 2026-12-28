@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_crashed">Lanternfish Launcher closed unexpectedly</string>
+    <string name="report_name">Report a problem</string>
+    <string name="report_scan">Scan the code with your phone</string>
+    <string name="report_send">Read the report there, then choose how to send it</string>
+    <string name="report_write">Write what is wrong, then choose how to send it</string>
+    <string name="report_note_crashed">Nothing is sent until you do. The report says nothing about your apps, your photos or your network.</string>
+    <string name="report_note_last">It has the crash of %1$s at %2$s. It says nothing about your apps, your photos or your network.</string>
+    <string name="report_note_none">The report has the launcher’s version and this TV’s model. It says nothing about your apps, your photos or your network.</string>
+    <string name="report_continue">Continue</string>
+    <string name="report_done">Done</string>
+    <string name="closing_title">Lanternfish Launcher keeps closing</string>
+    <string name="closing_note">It closed twice in a row while opening the home.</string>
+    <string name="closing_again">Try again</string>
+    <string name="closing_again_note">Opens the home</string>
+    <string name="closing_settings">Launcher settings</string>
+    <string name="closing_settings_note">Change its look, update it or report the problem</string>
+    <string name="closing_device">Device settings</string>
+    <string name="closing_device_note">Choose another home app, or uninstall this one</string>
+</resources>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <script>
+    /* An app that opens the code of a report may write its "#" as "%23": the report is still in the address. */
+    const cut = /^(\/lanternfish-launcher\/report\/)%23(\d+)/.exec(location.pathname);
+    if (cut) location.replace(cut[1] + "#" + cut[2]);
+  </script>
+  <!-- It stands in for any address of the site, however deep: from here only whole paths lead home. -->
+  <link rel="icon" href="/lanternfish-launcher/assets/marea-v1.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/lanternfish-launcher/style-v7.css">
+  <title>Page not found | Lanternfish Launcher</title>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="brand" href="/lanternfish-launcher/" aria-label="Lanternfish Launcher"><img class="brand__mark" src="/lanternfish-launcher/assets/marea-v1.svg" alt=""><span>Lanternfish Launcher</span></a>
+  </header>
+  <main class="credits">
+    <h1>Page not found</h1>
+    <p>There is nothing at this address. The launcher is on the <a href="/lanternfish-launcher/">home page</a>.</p>
+  </main>
+</body>
+</html>

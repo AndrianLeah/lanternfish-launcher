@@ -118,6 +118,8 @@
     <string name="settings_updates">Aktualizacje</string>
     <string name="settings_updates_auto">Sprawdzaj aktualizacje automatycznie</string>
     <string name="settings_updates_auto_value">Raz dziennie</string>
+    <string name="settings_report">Zgłoś problem</string>
+    <string name="settings_report_last">Ostatnia awaria: %1$s, %2$s</string>
     <string name="updates_installed">Zainstalowana wersja %1$s</string>
     <string name="updates_up_to_date">Najnowsza wersja</string>
     <string name="updates_up_to_date_details">Nowe wersje pochodzą z wydań na GitHubie.</string>
@@ -147,5 +149,5 @@
     <string name="licenses_launcher">Lanternfish Launcher: wolne oprogramowanie na licencji GNU GPL 3.0.</string>
     <string name="licenses_system_icons">Ikony systemowe: oparte na Material Symbols, Apache 2.0.</string>
     <string name="licenses_fonts">Czcionki: Bricolage Grotesque i Rethink Sans, SIL Open Font License 1.1.</string>
-    <string name="licenses_code">Kod: AndroidX i Kotlin, Apache 2.0.</string>
+    <string name="licenses_code">Kod: AndroidX, Kotlin i ZXing, Apache 2.0.</string>
 </resources>

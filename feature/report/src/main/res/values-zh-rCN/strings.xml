@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_crashed">Lanternfish Launcher 意外关闭</string>
+    <string name="report_name">报告问题</string>
+    <string name="report_scan">用手机扫描二维码</string>
+    <string name="report_send">在手机上阅读报告，然后选择发送方式</string>
+    <string name="report_write">写下问题所在，然后选择发送方式</string>
+    <string name="report_note_crashed">在您发送之前，不会发送任何内容。报告不包含您的应用、照片或网络的任何信息。</string>
+    <string name="report_note_last">其中包含 %1$s %2$s 的崩溃。报告不包含您的应用、照片或网络的任何信息。</string>
+    <string name="report_note_none">报告包含启动器的版本和这台电视的型号，不包含您的应用、照片或网络的任何信息。</string>
+    <string name="report_continue">继续</string>
+    <string name="report_done">完成</string>
+    <string name="closing_title">Lanternfish Launcher 反复关闭</string>
+    <string name="closing_note">打开主屏幕时连续关闭了两次。</string>
+    <string name="closing_again">重试</string>
+    <string name="closing_again_note">打开主屏幕</string>
+    <string name="closing_settings">启动器设置</string>
+    <string name="closing_settings_note">更改外观、更新或报告问题</string>
+    <string name="closing_device">设备设置</string>
+    <string name="closing_device_note">选择其他主屏幕应用，或卸载此应用</string>
+</resources>

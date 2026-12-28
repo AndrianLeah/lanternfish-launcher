@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from build_drawables import (
-    EYE, NIGHT, app_icon, main, main_app, marea_curves, ribbon_path, start_name, start_window, svg_to_vector,
+    EYE, NIGHT, app_icon, main, main_app, marea_curves, marea_tile, ribbon_path, start_name, start_window, svg_to_vector,
 )
 
 NS = 'xmlns="http://www.w3.org/2000/svg"'
@@ -43,7 +43,7 @@ class SvgToVectorTest(unittest.TestCase):
             main(ROOT / "design/icons", res)
             drawables = sorted(p.stem for p in (res / "drawable").glob("ic_set_*.xml"))
             names = sorted(p.stem for p in (ROOT / "design/icons").glob("*.svg"))
-            self.assertEqual(27, len(names))
+            self.assertEqual(28, len(names))
             self.assertEqual([f"ic_set_{n}" for n in names], drawables)
             self.assertTrue(all(n == "launcher" or n.startswith("ui_") for n in names))
             self.assertFalse((res / "values").exists())
@@ -107,6 +107,12 @@ class AppIconTest(unittest.TestCase):
         self.assertIn('android:fillColor="#FF000000"', banner)
         self.assertIn("<clip-path", banner)
 
+    def test_theTileIsTheColourMarkOnItsNight(self):
+        tile = marea_tile((ROOT / "design/marea/marea.svg").read_text("utf-8"), (ROOT / "design/marea/confluenza.js").read_text("utf-8"))
+        self.assertIn('android:viewportWidth="100"', tile)
+        self.assertIn(f'android:fillColor="{NIGHT}" android:pathData="M0 0 H100 V100 H0 Z"', tile)
+        self.assertIn("#FFFFDC85", tile)
+
     def test_theNameIsItsTwoWordsAsLargeAsTheyAre(self):
         name, box = start_name((ROOT / "design/marea/start-name.svg").read_text("utf-8"))
         left, top, right, bottom = box
@@ -140,10 +146,11 @@ class AppIconTest(unittest.TestCase):
             self.assertEqual(["banner.xml", "ic_launcher_foreground.xml", "ic_launcher_monochrome.xml", "start_window.xml"], outs)
             for name in outs:
                 self.assertEqual((checked_in / name).read_text("utf-8"), (app / "drawable" / name).read_text("utf-8"), name)
-            self.assertEqual(
-                (ROOT / "core/designsystem/src/main/res/drawable/start_name.xml").read_text("utf-8"),
-                (shared / "drawable/start_name.xml").read_text("utf-8"),
-            )
+            shared_in = ROOT / "core/designsystem/src/main/res/drawable"
+            shared_outs = sorted(p.name for p in (shared / "drawable").glob("*.xml"))
+            self.assertEqual(["marea.xml", "start_name.xml"], shared_outs)
+            for name in shared_outs:
+                self.assertEqual((shared_in / name).read_text("utf-8"), (shared / "drawable" / name).read_text("utf-8"), name)
 
     def test_theOldStartLogoIsGone(self):
         self.assertFalse((ROOT / "core/designsystem/src/main/res/drawable/ic_start.xml").exists())

@@ -38,7 +38,11 @@ Serve a `latest.json` shaped like [GitHub’s latest release](https://docs.githu
 ```sh
 ./gradlew test :app:assembleDebug
 python -I -m unittest discover -s design/tools
+python -I -m unittest discover -s site
+node --test "site/tests/*.test.mjs"
 ```
+
+`.\scripts\read-report.tests.ps1` tests the script that [reads a crash report](../RELEASING.md#read-a-crash-report), on Windows and once the launcher has been built.
 
 The Gradle checks run Android lint, compile `:core:domain` against the Java 8 API, and validate resource keys, placeholders and plural forms in every supported language.
 
@@ -56,6 +60,15 @@ The app uses Kotlin, Compose for TV and Hilt. Features share only `:core:*` modu
 - **Something that takes the focus** and changes colour and corner with it: `FocusSurface`, or `FlatSurface` below it.
 - **A feature:** a module on the `launcher.android.feature` plugin, in `settings.gradle.kts` and in `:app`, with its `FeatureEntry` bound into the set.
 
+## Crash reports
+
+After a crash the next start shows a QR code whose link carries the whole report to [`site/report`](../site/report), and nothing leaves the TV by itself. [Its design](superpowers/specs/2026-12-28-crash-reports-design.md) says when, and what a report never holds. What to keep in mind elsewhere:
+
+- **Nothing of the launcher is made before the code shows,** or what crashed would crash again before it: `LauncherApplication` and `MainActivity` inject everything but the reports as `dagger.Lazy`, and their tests fail on anything else.
+- **A new screen** gets its name in `ScreenNames.kt`, from the closed list of its kinds: never what it shows. A screensaver tells its own through `ScreenWatch`.
+- **A new sentence for an error** of the launcher’s own reaches a report only once its exact shape is in `Sentences.kt`.
+- **`site/report/words/words-1.txt`** packs the reports and unpacks them on the site. A TV with an old version goes on writing with the list it was built with, so a list that was released never changes: better words are a new file with a new number, beside the old one.
+
 See [Releasing](../RELEASING.md) to publish a signed APK.
 
 ## Landing page
@@ -67,7 +80,7 @@ python -I site/build.py
 python -I -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
-Open [the local preview](http://127.0.0.1:8000/). The page is written by hand in [`site/`](../site), with no build tools or libraries, on the same design system as the launcher: Material 3 Expressive at the web’s size (one CSS pixel is one of its units), with the launcher’s tones of each app (`AppColorScheme`) and its shapes (`ShapeTable`). The custom properties at the top of the stylesheet are its tokens, named as M3E’s roles and steps (`--md-sys-color-primary`, `--md-sys-typescale-body-large-size`, `--md-sys-shape-corner-large`, `--space-16`, `--md-sys-motion-duration-medium2`) or after the component they belong to (`--button-height`); the rules take every value from them. `python -I -m unittest discover -s site` checks it: outside the custom properties, a length in px, rem, em or ch, a time, an easing curve or a colour written out fails, while percentages, viewport lengths, angles and plain numbers pass. So the page can’t drift off the design system’s steps one value at a time. The screens in it are not pictures: `screens-v3.js` draws them with the launcher’s measures and springs, and runs its shaders (`feature/background/src/main/assets/shaders`) for the backgrounds, so change them there when the launcher’s look changes. `confluenza-v1.js` draws the start's beams folding into Marea at the end of the page, from the same curves as [`design/marea/confluenza.js`](../design/marea/confluenza.js) and the launcher's `Confluenza.kt`: change the three together. The build writes the tonal Marea ([`design/marea/marea-tonal.svg`](../design/marea/marea-tonal.svg)) into the header of both pages, and, for a browser without scripts, the swim at rest ([`swim.svg`](../design/marea/swim.svg)) recoloured in the same tones into the install window, framed as `confluenza-v1.js` frames it; the stylesheet gives their gradients the page's colours. The pages in `site/` hold stand-ins in their place, so look at the build. Only the photos in `site/photos` are pictures, from [Unsplash](../site/credits.html). When you change its style or its script, give the file a new number: browsers keep the old one. Its design is [`landing.figcraft`](../design/landing.figcraft): change the two together.
+Open [the local preview](http://127.0.0.1:8000/). The page is written by hand in [`site/`](../site), with no build tools or libraries, on the same design system as the launcher: Material 3 Expressive at the web’s size (one CSS pixel is one of its units), with the launcher’s tones of each app (`AppColorScheme`) and its shapes (`ShapeTable`). The custom properties at the top of the stylesheet are its tokens, named as M3E’s roles and steps (`--md-sys-color-primary`, `--md-sys-typescale-body-large-size`, `--md-sys-shape-corner-large`, `--space-16`, `--md-sys-motion-duration-medium2`) or after the component they belong to (`--button-height`); the rules take every value from them. `python -I -m unittest discover -s site` checks it: outside the custom properties, a length in px, rem, em or ch, a time, an easing curve or a colour written out fails, while percentages, viewport lengths, angles and plain numbers pass. So the page can’t drift off the design system’s steps one value at a time. The screens in it are not pictures: `screens-v3.js` draws them with the launcher’s measures and springs, and runs its shaders (`feature/background/src/main/assets/shaders`) for the backgrounds, so change them there when the launcher’s look changes. `confluenza-v1.js` draws the start's beams folding into Marea at the end of the page, from the same curves as [`design/marea/confluenza.js`](../design/marea/confluenza.js) and the launcher's `Confluenza.kt`: change the three together. The build writes the tonal Marea ([`design/marea/marea-tonal.svg`](../design/marea/marea-tonal.svg)) into the header of every page, and, for a browser without scripts, the swim at rest ([`swim.svg`](../design/marea/swim.svg)) recoloured in the same tones into the install window, framed as `confluenza-v1.js` frames it; the stylesheet gives their gradients the page's colours. The pages in `site/` hold stand-ins in their place, so look at the build. `404.html` also mends the links of reports whose `#` an app rewrote as `%23`; Python’s server doesn’t show it, GitHub Pages does. Only the photos in `site/photos` are pictures, from [Unsplash](../site/credits.html). When you change its style or its script, give the file a new number: browsers keep the old one. Its design is [`landing.figcraft`](../design/landing.figcraft): change the two together.
 
 The social card is [a PhotoCraft file](../design/social-preview.pcraft), 1280 × 640, with live type in Bricolage Grotesque and Rethink Sans (load them from `core/designsystem/src/main/res/font` where they aren't installed). Export it as a lossless WebP with a new number, `docs/images/social-preview-v4.webp` now, and point the page's `og:image` at it; GitHub has its own copy, a PNG export uploaded under Settings › Social preview.
 

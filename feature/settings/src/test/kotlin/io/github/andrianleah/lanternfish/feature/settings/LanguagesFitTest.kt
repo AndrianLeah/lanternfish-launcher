@@ -26,6 +26,7 @@ import io.github.andrianleah.lanternfish.core.settings.ScreensaverStyle
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.ONE_PHOTO
 import io.github.andrianleah.lanternfish.designsystem.LauncherTheme
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -72,7 +73,7 @@ class LanguagesFitTest(private val language: String) {
                 SettingsScreen(
                     section = this.section,
                     state = SettingsUiState(
-                        settings, emptyList(), null, emptyList(), homeCount = 12, photos = photos, usageAccess = access,
+                        settings, emptyList(), null, emptyList(), homeCount = 12, photos = photos, usageAccess = access, lastCrash = Instant.parse("2026-09-28T20:14:00Z"),
                     ),
                     homeSignal = home,
                     onSection = { this.section = it },

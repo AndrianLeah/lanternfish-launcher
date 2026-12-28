@@ -115,6 +115,8 @@
     <string name="settings_updates">업데이트</string>
     <string name="settings_updates_auto">자동으로 업데이트 확인</string>
     <string name="settings_updates_auto_value">하루에 한 번</string>
+    <string name="settings_report">문제 신고</string>
+    <string name="settings_report_last">마지막 비정상 종료: %1$s %2$s</string>
     <string name="updates_installed">설치된 버전 %1$s</string>
     <string name="updates_up_to_date">최신 상태예요</string>
     <string name="updates_up_to_date_details">새 버전은 GitHub 릴리스에서 제공돼요.</string>
@@ -144,5 +146,5 @@
     <string name="licenses_launcher">Lanternfish Launcher: GNU GPL 3.0 라이선스의 자유 소프트웨어예요.</string>
     <string name="licenses_system_icons">시스템 아이콘: Material Symbols를 바탕으로 만들었으며 Apache 2.0이에요.</string>
     <string name="licenses_fonts">글꼴: Bricolage Grotesque와 Rethink Sans, SIL Open Font License 1.1이에요.</string>
-    <string name="licenses_code">코드: AndroidX와 Kotlin, Apache 2.0이에요.</string>
+    <string name="licenses_code">코드: AndroidX, Kotlin, ZXing, Apache 2.0이에요.</string>
 </resources>

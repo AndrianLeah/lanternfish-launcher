@@ -26,4 +26,13 @@ class BootStartGateTest {
         assertTrue(BootStartGate(context).take())
         assertFalse(BootStartGate(context).take())
     }
+
+    @Test
+    fun aBootThatShowedSomethingElseFirstHasHadItsMotion() {
+        boot(5)
+        BootStartGate(context).passed()
+        assertFalse(BootStartGate(context).take())
+        boot(6)
+        assertTrue(BootStartGate(context).take())
+    }
 }

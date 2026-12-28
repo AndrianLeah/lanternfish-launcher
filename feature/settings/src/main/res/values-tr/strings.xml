@@ -116,6 +116,8 @@
     <string name="settings_updates">Güncellemeler</string>
     <string name="settings_updates_auto">Güncellemeleri otomatik denetle</string>
     <string name="settings_updates_auto_value">Günde bir kez</string>
+    <string name="settings_report">Sorun bildir</string>
+    <string name="settings_report_last">Son çökme: %1$s, %2$s</string>
     <string name="updates_installed">Kurulu sürüm %1$s</string>
     <string name="updates_up_to_date">Güncel</string>
     <string name="updates_up_to_date_details">Yeni sürümler GitHub’daki yayınlardan gelir.</string>
@@ -145,5 +147,5 @@
     <string name="licenses_launcher">Lanternfish Launcher: GNU GPL 3.0 lisanslı özgür yazılım.</string>
     <string name="licenses_system_icons">Sistem simgeleri: Material Symbols üzerine çizilmiştir, Apache 2.0.</string>
     <string name="licenses_fonts">Yazı tipleri: Bricolage Grotesque ve Rethink Sans, SIL Open Font License 1.1.</string>
-    <string name="licenses_code">Kod: AndroidX ve Kotlin, Apache 2.0.</string>
+    <string name="licenses_code">Kod: AndroidX, Kotlin ve ZXing, Apache 2.0.</string>
 </resources>

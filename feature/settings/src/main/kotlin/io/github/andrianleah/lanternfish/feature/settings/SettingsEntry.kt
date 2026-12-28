@@ -71,6 +71,7 @@ internal fun SettingsRoute(
         photoPermission.launch(PhotoRepository.PERMISSION)
     }
     val usageAccess by vm.usageAccess.collectAsStateWithLifecycle()
+    val lastCrash by vm.lastCrash.collectAsStateWithLifecycle()
     // Android's settings open as a panel over the launcher, which is paused but never stops.
     LifecycleResumeEffect(vm) {
         vm.readUsageAccess()
@@ -89,7 +90,7 @@ internal fun SettingsRoute(
     }
     SettingsScreen(
         section = screen.section,
-        state = SettingsUiState(settings, iconPacks, about, iconPreview, homeCount, update, packUpdate?.toString(), photos, usageAccess),
+        state = SettingsUiState(settings, iconPacks, about, iconPreview, homeCount, update, packUpdate?.toString(), photos, usageAccess, lastCrash?.crashedAt),
         homeSignal = homeSignal,
         // Keeps the stored home focus: Back from the settings sets its own.
         onSection = { navigator.navigate(Screen.Settings(it), homeFocus) },
@@ -100,6 +101,8 @@ internal fun SettingsRoute(
         onBack = { navigator.navigate(Screen.Home, HomeFocus.SettingsButton) },
         photoActions = photoActions,
         onAllowUsage = vm::openUsageAccess,
+        onReport = screen.onReport,
+        onReportProblem = { navigator.navigate(Screen.Report, homeFocus) },
         screensaver = {
             // Collected only while Screensaver shows, so that each visit reads the folder again.
             val photoFolder by screensaverVm.photoFolder.collectAsStateWithLifecycle()
