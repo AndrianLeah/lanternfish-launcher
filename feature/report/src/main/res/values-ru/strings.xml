@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_crashed">Lanternfish Launcher неожиданно закрылся</string>
+    <string name="report_name">Сообщить о проблеме</string>
+    <string name="report_scan">Отсканируйте код телефоном</string>
+    <string name="report_send">Прочитайте там отчёт и выберите, как его отправить</string>
+    <string name="report_write">Напишите, что не так, и выберите, как это отправить</string>
+    <string name="report_note_crashed">Ничего не отправится, пока вы не сделаете это сами. В отчёте нет ничего о ваших приложениях, фото или сети.</string>
+    <string name="report_note_last">В нём сбой от %1$s, %2$s. В отчёте нет ничего о ваших приложениях, фото или сети.</string>
+    <string name="report_note_none">В отчёте есть версия лаунчера и модель этого телевизора. В нём нет ничего о ваших приложениях, фото или сети.</string>
+    <string name="report_continue">Продолжить</string>
+    <string name="report_done">Готово</string>
+    <string name="closing_title">Lanternfish Launcher всё время закрывается</string>
+    <string name="closing_note">Он закрылся два раза подряд при открытии главного экрана.</string>
+    <string name="closing_again">Повторить</string>
+    <string name="closing_again_note">Открывает главный экран</string>
+    <string name="closing_settings">Настройки лаунчера</string>
+    <string name="closing_settings_note">Измените вид, обновите или сообщите о проблеме</string>
+    <string name="closing_device">Настройки устройства</string>
+    <string name="closing_device_note">Выберите другой главный экран или удалите этот</string>
+</resources>

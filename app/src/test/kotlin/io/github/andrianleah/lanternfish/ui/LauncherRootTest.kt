@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -19,6 +20,7 @@ import io.github.andrianleah.lanternfish.core.navigation.Screen
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherNavigator
+import io.github.andrianleah.lanternfish.core.testing.FakeScreenWatch
 import io.github.andrianleah.lanternfish.feature.background.BackgroundView
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -37,6 +39,7 @@ class LauncherRootTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val navigator = FakeLauncherNavigator()
+    private val screens = FakeScreenWatch()
 
     /** An entry for [screens] that counts its visits in saveable state: kept state counts on, new state starts at 1. */
     private abstract class VisitCounter(private val name: String, private val screens: Set<Screen>) : FeatureEntry {
@@ -58,7 +61,7 @@ class LauncherRootTest {
     private val entries = setOf(HomeCounter(), GridsCounter())
 
     private fun show(settings: LauncherSettings = LauncherSettings(background = Background.BLACK)) {
-        rule.setContent { LauncherRoot(entries, navigator, MutableStateFlow(settings)) }
+        rule.setContent { LauncherRoot(entries, navigator, MutableStateFlow(settings), screens) }
         rule.waitForIdle()
     }
 
@@ -95,10 +98,27 @@ class LauncherRootTest {
         // No frame after the first composition: what it composed is all there is.
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            LauncherRoot(entries, navigator, MutableStateFlow(LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.AURORA)))
+            LauncherRoot(entries, navigator, MutableStateFlow(LauncherSettings(homeStyle = HomeStyle.BLOCKS, background = Background.AURORA)), screens)
         }
         // The stored Aurora, not the defaults' Black: a recreated activity never flashes black.
         assertEquals(1, backgroundViews().size)
+    }
+
+    /** A home that crashes in its very first composition has to be known by then, or nobody would count it. */
+    @Test
+    fun aScreenIsNamedBeforeItIsComposed() {
+        val named = mutableListOf<List<String>>()
+        val entry = object : FeatureEntry {
+            override fun handles(screen: Screen) = true
+
+            @Composable
+            override fun Content(screen: Screen) {
+                remember(screen) { screens.screens.toList().also { named += it } }
+            }
+        }
+        rule.setContent { LauncherRoot(setOf(entry), navigator, MutableStateFlow(LauncherSettings(homeStyle = HomeStyle.STAGE)), screens) }
+        go(Screen.AllApps)
+        assertEquals(listOf(listOf("Home, Stage (home)"), listOf("Home, Stage (home)", "All apps")), named)
     }
 
     private fun backgroundViews(): List<BackgroundView> {

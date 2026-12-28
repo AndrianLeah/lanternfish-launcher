@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_crashed">Lanternfish Launcher가 예기치 않게 종료됐어요</string>
+    <string name="report_name">문제 신고</string>
+    <string name="report_scan">휴대전화로 코드를 스캔하세요</string>
+    <string name="report_send">휴대전화에서 보고서를 읽고 보낼 방법을 선택하세요</string>
+    <string name="report_write">무엇이 문제인지 쓰고 보낼 방법을 선택하세요</string>
+    <string name="report_note_crashed">직접 보내기 전에는 아무것도 전송되지 않아요. 보고서에는 앱, 사진, 네트워크에 관한 내용이 없어요.</string>
+    <string name="report_note_last">%1$s %2$s에 발생한 비정상 종료에 대한 보고서예요. 앱, 사진, 네트워크에 관한 내용은 없어요.</string>
+    <string name="report_note_none">보고서에는 런처 버전과 이 TV의 모델이 들어 있어요. 앱, 사진, 네트워크에 관한 내용은 없어요.</string>
+    <string name="report_continue">계속</string>
+    <string name="report_done">완료</string>
+    <string name="closing_title">Lanternfish Launcher가 계속 종료돼요</string>
+    <string name="closing_note">홈을 여는 동안 두 번 연속 종료됐어요.</string>
+    <string name="closing_again">다시 시도</string>
+    <string name="closing_again_note">홈을 열어요</string>
+    <string name="closing_settings">런처 설정</string>
+    <string name="closing_settings_note">모양을 바꾸거나 업데이트하거나 문제를 신고해요</string>
+    <string name="closing_device">기기 설정</string>
+    <string name="closing_device_note">다른 홈 앱을 선택하거나 이 앱을 제거해요</string>
+</resources>

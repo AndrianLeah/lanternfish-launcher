@@ -28,7 +28,7 @@ class RunWatch(
     internal val notes: RunNotes,
     private val freeMb: () -> Int,
     private val background: CoroutineScope,
-) {
+) : ScreenWatch {
     /** Whether the last run may have crashed. Then [reportsOf] has to look before anything of this run shows and is written down. */
     val lastMayHaveCrashed get() = notes.before?.endedBadly == true
 
@@ -45,16 +45,14 @@ class RunWatch(
         app.registerComponentCallbacks(Shortages())
     }
 
-    /** A screen of the launcher shows, by its [name] alone, which is one of the launcher's own: never an app's, a photo's or a folder's. */
-    fun screen(name: String, home: Boolean = false) {
+    override fun screen(name: String, home: Boolean) {
         screen = name to home
         if (hasScreensaver) return
         notes.screen(name, home)
         keep()
     }
 
-    /** The screensaver shows, in its [style], or no longer. Android's own is no activity, so nobody else says so. */
-    fun screensaver(style: String?) {
+    override fun screensaver(style: String?) {
         hasScreensaver = style != null
         if (style != null) {
             notes.screen("Screensaver, $style")

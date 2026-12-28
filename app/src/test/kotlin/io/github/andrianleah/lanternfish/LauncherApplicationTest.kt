@@ -5,8 +5,10 @@ import android.net.Uri
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.Lazy
 import io.github.andrianleah.lanternfish.core.data.PackageRemovedReceiver
 import io.github.andrianleah.lanternfish.feature.screensaver.PhotoDreamService
+import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -43,6 +45,14 @@ class LauncherApplicationTest {
         val receivers = app.packageManager.queryBroadcastReceivers(removed, 0).map { it.activityInfo }
         val receiver = receivers.single { it.name == PackageRemovedReceiver::class.java.name }
         assertTrue(receiver.exported)
+    }
+
+    /** After a crash the reports are asked first, and what crashed may be in anything made with the process. */
+    @Test
+    fun nothingIsMadeWithTheProcess() {
+        val eager = LauncherApplication::class.java.declaredFields
+            .filter { it.isAnnotationPresent(Inject::class.java) && it.type != Lazy::class.java }.map { it.name }
+        assertEquals(emptyList<String>(), eager)
     }
 
     @Test

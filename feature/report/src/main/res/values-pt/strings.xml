@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_crashed">O Lanternfish Launcher fechou inesperadamente</string>
+    <string name="report_name">Relatar um problema</string>
+    <string name="report_scan">Escaneie o código com o celular</string>
+    <string name="report_send">Leia o relatório lá e escolha como enviar</string>
+    <string name="report_write">Escreva o que está errado e escolha como enviar</string>
+    <string name="report_note_crashed">Nada é enviado até você enviar. O relatório não diz nada sobre seus apps, suas fotos ou sua rede.</string>
+    <string name="report_note_last">Ele traz a falha de %1$s às %2$s. Não diz nada sobre seus apps, suas fotos ou sua rede.</string>
+    <string name="report_note_none">O relatório traz a versão do launcher e o modelo desta TV. Não diz nada sobre seus apps, suas fotos ou sua rede.</string>
+    <string name="report_continue">Continuar</string>
+    <string name="report_done">Pronto</string>
+    <string name="closing_title">O Lanternfish Launcher não para de fechar</string>
+    <string name="closing_note">Ele fechou duas vezes seguidas ao abrir o início.</string>
+    <string name="closing_again">Tentar de novo</string>
+    <string name="closing_again_note">Abre o início</string>
+    <string name="closing_settings">Configurações do launcher</string>
+    <string name="closing_settings_note">Mude o visual, atualize ou relate o problema</string>
+    <string name="closing_device">Configurações do dispositivo</string>
+    <string name="closing_device_note">Escolha outro app de início ou desinstale este</string>
+</resources>

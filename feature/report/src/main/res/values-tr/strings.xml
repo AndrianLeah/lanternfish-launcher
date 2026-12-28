@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_crashed">Lanternfish Launcher beklenmedik şekilde kapandı</string>
+    <string name="report_name">Sorun bildir</string>
+    <string name="report_scan">Kodu telefonunla tara</string>
+    <string name="report_send">Raporu orada oku, sonra nasıl göndereceğini seç</string>
+    <string name="report_write">Sorunun ne olduğunu yaz, sonra nasıl göndereceğini seç</string>
+    <string name="report_note_crashed">Sen göndermeden hiçbir şey gönderilmez. Rapor uygulamaların, fotoğrafların veya ağın hakkında bir şey söylemez.</string>
+    <string name="report_note_last">%1$s, %2$s tarihli çökmeyi içerir. Uygulamaların, fotoğrafların veya ağın hakkında bir şey söylemez.</string>
+    <string name="report_note_none">Rapor, launcher’ın sürümünü ve bu TV’nin modelini içerir. Uygulamaların, fotoğrafların veya ağın hakkında bir şey söylemez.</string>
+    <string name="report_continue">Devam</string>
+    <string name="report_done">Bitti</string>
+    <string name="closing_title">Lanternfish Launcher sürekli kapanıyor</string>
+    <string name="closing_note">Ana ekranı açarken art arda iki kez kapandı.</string>
+    <string name="closing_again">Yeniden dene</string>
+    <string name="closing_again_note">Ana ekranı açar</string>
+    <string name="closing_settings">Launcher ayarları</string>
+    <string name="closing_settings_note">Görünümünü değiştir, güncelle veya sorunu bildir</string>
+    <string name="closing_device">Cihaz ayarları</string>
+    <string name="closing_device_note">Başka bir ana ekran uygulaması seç veya bunu kaldır</string>
+</resources>
