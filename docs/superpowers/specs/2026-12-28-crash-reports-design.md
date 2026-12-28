@@ -90,7 +90,7 @@ minSdk is 30, so Android's list of how each process ended is always there, and t
 ## Checks
 
 - Tests first: hidden package names, photo addresses, folders and hosts in errors of every shape; nothing else of the launcher made while the code shows; the Home key; the count of crashes in a row; the longest report within 89 modules.
-- On `ShieldLauncherTV`, the minified build: a Kotlin crash, a native one, one in the screensaver, a home that crashes at each start and the way out of it, not answering, closed in the background, an update, a forced stop, the TV started again. A normal start takes what it took before: the home is ready in about 380 ms.
+- On `ShieldLauncherTV`, the minified build: a Kotlin crash, a native one, one in the screensaver, a home that crashes at each start as its parts are made or drawn, or hangs, and the way out of it, on a full disk too; an endless recursion, not answering, closed in the background, an update, a forced stop, the TV started again. A normal start takes what it took before: the home is ready in about 400 ms. After a run that ended on the screen it takes some 40 ms more, to ask Android why.
 - Android keeps its list of endings in memory and writes it down now and then: right after the TV is started again it may be empty, and that run ended for no known reason.
 - On the Shield, only with Andrian: the code read from the sofa.
 
