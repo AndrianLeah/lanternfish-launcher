@@ -15,6 +15,17 @@ git push origin v0.1.0
 
 Tags use `vX.Y.Z`, with minor and patch below 100. The version code is `X × 10000 + Y × 100 + Z`, so each new release needs a higher version. The website’s download points to the [latest signed APK](https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk).
 
+## Read a crash report
+
+A release’s report names places in the shrunk code (`at t4.b0.k:214`). `lanternfish-launcher-mapping.txt.gz`, which each release carries from 0.6.0 on, turns them into those of the source: save the report’s text in a file, or copy it, and run
+
+```powershell
+.\scripts\read-report.ps1 report.txt
+Get-Clipboard | .\scripts\read-report.ps1
+```
+
+The first time it reads a version it says how to download that version’s mapping. `-Mapping <file>` reads the report of a build that isn’t a release, with its own `app/build/outputs/mapping/release/mapping.txt`.
+
 ## Signing
 
 Keep the Launcher’s PKCS12 keystore outside the repository and keep a separate backup. The Launcher key alias is `lanternfish-launcher`, and the key uses the store password. Android uses the same signing certificate to accept each update.

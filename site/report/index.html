@@ -1,0 +1,64 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    /* What to show is known once the link is read; until then nothing does. When a script doesn't come (`unloaded`), or
+       this browser can't run it, the page's own words say so. */
+    document.documentElement.classList.replace("no-js", "js");
+    function withoutScripts(why) {
+      document.documentElement.className = why ? "no-js " + why : "no-js";
+    }
+    addEventListener("error", function () { withoutScripts(); });
+    addEventListener("unhandledrejection", function () { withoutScripts(); });
+  </script>
+  <script nomodule>withoutScripts();</script>
+  <title>Report | Lanternfish Launcher</title>
+  <meta name="description" content="Shows the report that Lanternfish Launcher put in a link on a TV, and helps to send it.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#210504">
+  <link rel="icon" href="../assets/marea-v1.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style-v7.css">
+  <link rel="stylesheet" href="report-v1.css">
+  <link rel="preload" href="words/words-1.txt" as="fetch" crossorigin data-words="1">
+  <link rel="modulepreload" href="message-v1.js">
+  <link rel="modulepreload" href="unpack-v1.js">
+  <script type="module" src="report-v1.js" onerror="withoutScripts('unloaded')"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="brand" href="../" aria-label="Lanternfish Launcher"><img class="brand__mark" src="../assets/marea-v1.svg" alt=""><span>Lanternfish Launcher</span></a>
+  </header>
+  <main class="report">
+    <div class="send">
+      <div class="words">
+        <h1>No report here</h1>
+        <p class="lead-in"><span class="old">This browser is too old to read the report. Open the link in another one.</span><span class="not-loaded">This page did not load completely. Check the connection, then reload it.</span></p>
+      </div>
+      <a class="button button--quiet about" href="../">About Lanternfish Launcher</a>
+      <div class="ask">
+        <label for="written"></label>
+        <textarea id="written" rows="2"></textarea>
+      </div>
+      <div class="ways">
+        <a class="button button--solid issue" href="https://github.com/AndrianLeah/lanternfish-launcher/issues/new">Open a GitHub issue</a>
+        <p class="note">GitHub is public, and you need an account there.</p>
+        <button class="button button--quiet share" type="button">Share</button>
+        <button class="button button--quiet copy" type="button"><span class="before">Copy</span><span class="after">Copied</span></button>
+        <p class="note said visually-hidden" role="status"></p>
+        <textarea class="by-hand" aria-label="What the report says" readonly hidden></textarea>
+      </div>
+    </div>
+    <section class="says" aria-labelledby="says">
+      <h2 id="says">What the report says</h2>
+      <div class="card">
+        <dl></dl>
+        <hr>
+        <pre class="lines" tabindex="0" role="region" aria-label="Lines of the error"><span class="first"></span><span class="wide"></span><span class="rest"></span></pre>
+        <button class="more" type="button" aria-expanded="false"></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

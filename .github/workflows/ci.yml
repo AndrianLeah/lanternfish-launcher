@@ -18,8 +18,10 @@ jobs:
           persist-credentials: false
       - name: Test the design tools
         run: python3 -I -m unittest discover -s design/tools
-      - name: Check that the website's stylesheet keeps to its tokens
+      - name: Check that the website has all it names and keeps to its tokens
         run: python3 -I -m unittest discover -s site
+      - name: Test the page of a report
+        run: node --test "site/tests/*.test.mjs"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

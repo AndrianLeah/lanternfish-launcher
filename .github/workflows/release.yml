@@ -75,6 +75,8 @@ jobs:
             exit 1
           fi
           cp "$apk" lanternfish-launcher.apk
+          # What reads the places of a crash report back (scripts/read-report.ps1).
+          gzip -9 -c app/build/outputs/mapping/release/mapping.txt > lanternfish-launcher-mapping.txt.gz
           # The start-up profile for each range of Android, named by it, for the updater to install with the APK.
           python3 -I - app/build/outputs/apk/release <<'PY'
           import json, shutil, sys
@@ -94,5 +96,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" lanternfish-launcher.apk lanternfish-launcher-sdk*.dm --verify-tag \
+          gh release create "$GITHUB_REF_NAME" lanternfish-launcher.apk lanternfish-launcher-sdk*.dm \
+            lanternfish-launcher-mapping.txt.gz --verify-tag \
             --title "Lanternfish Launcher $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"

@@ -1,4 +1,4 @@
-"""The website's stylesheet takes every value from its tokens: the custom properties at its top.
+"""The website's stylesheets take every value from their tokens: the custom properties at their top.
 
 A rule may hold a custom property (`var(--…)`), a percentage, a viewport length, an angle, a bare 0 or a plain
 number (a scale, an opacity, a line height); a length in px, rem, em or ch, a time, an easing curve or a colour
@@ -110,11 +110,12 @@ class StyleTokensTest(unittest.TestCase):
         for d in ["background: linear-gradient(var(--x), var(--y))", "animation-name: ease-out-of-view"]:
             self.assertFalse(offends(d), d)
 
-    def test_the_stylesheet_holds_no_values_of_its_own(self):
-        css = (SITE / "style-v7.css").read_text(encoding="utf-8")
-        found = declarations(css)
-        self.assertGreater(len(found), 500, "the stylesheet was not read")
-        self.assertEqual([], [d for d in found if offends(d)])
+    def test_the_stylesheets_hold_no_values_of_their_own(self):
+        for name, most in (("style-v7.css", 500), ("report/report-v1.css", 100)):
+            with self.subTest(name):
+                found = declarations((SITE / name).read_text(encoding="utf-8"))
+                self.assertGreater(len(found), most, "the stylesheet was not read")
+                self.assertEqual([], [d for d in found if offends(d)])
 
 
 if __name__ == "__main__":

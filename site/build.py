@@ -63,18 +63,25 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     mark = (ROOT / "design/marea/marea-tonal.svg").read_text(encoding="utf-8").strip()
     mark = mark.replace("<svg ", '<svg class="brand__mark" aria-hidden="true" ', 1)
-    drawings = {'<img class="brand__mark" src="assets/marea-v1.svg" alt="">': mark}
-    pages = {"index.html": {**drawings, '<svg class="install__still"></svg>': swim_in_tones()}, "credits.html": drawings}
-    for name, replacements in pages.items():
+    pages = {
+        "index.html": ("", {'<svg class="install__still"></svg>': swim_in_tones()}),
+        "credits.html": ("", {}),
+        "404.html": ("/lanternfish-launcher/", {}),
+        "report/index.html": ("../", {}),
+    }
+    for name, (home, drawings) in pages.items():
         page = (SITE / name).read_text(encoding="utf-8")
-        for stand_in, drawing in replacements.items():
+        for stand_in, drawing in {f'<img class="brand__mark" src="{home}assets/marea-v1.svg" alt="">': mark, **drawings}.items():
             if page.count(stand_in) != 1:
                 raise SystemExit(f"site/{name}: {stand_in} was not found once")
             page = page.replace(stand_in, drawing)
+        (output / name).parent.mkdir(exist_ok=True)
         (output / name).write_text(page, encoding="utf-8")
 
     for name in ("style-v7.css", "app-v4.js", "screens-v3.js", "confluenza-v1.js"):
         copy(SITE / name, output / name)
+    for file in sorted(f for f in (SITE / "report").rglob("*") if f.suffix in (".css", ".js", ".txt")):
+        copy(file, output / file.relative_to(SITE))
     for asset in sorted((SITE / "assets").glob("*.svg")):
         copy(asset, output / "assets" / asset.name)
     for photo in sorted((SITE / "photos").glob("*.avif")):
