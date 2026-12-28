@@ -17,5 +17,5 @@
     <string name="closing_settings">ランチャーの設定</string>
     <string name="closing_settings_note">見た目の変更、アップデート、問題の報告</string>
     <string name="closing_device">デバイスの設定</string>
-    <string name="closing_device_note">別のホームアプリを選ぶか、このアプリをアンインストール</string>
+    <string name="closing_device_note">ホームアプリの変更、このアプリの削除</string>
 </resources>
