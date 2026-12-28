@@ -50,6 +50,7 @@ class RunWatch(
         if (hasScreensaver) return
         notes.screen(name, home)
         keep()
+        if (asking != null) askOnAndOn()
     }
 
     override fun screensaver(style: String?) {
@@ -72,8 +73,9 @@ class RunWatch(
         notes.save()
     }
 
+    /** From now: a home that stays is written down as soon as it has, or a TV unplugged meanwhile would call it one that closed. */
     private fun askOnAndOn() {
-        if (asking != null) return
+        asking?.cancel()
         asking = background.launch {
             while (isActive) {
                 delay(BETWEEN)
@@ -129,7 +131,7 @@ class RunWatch(
     }
 
     private companion object {
-        val BETWEEN = 30.seconds
+        val BETWEEN = (OPENING + 1).seconds
     }
 }
 

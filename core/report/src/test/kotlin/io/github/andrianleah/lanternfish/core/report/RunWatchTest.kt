@@ -34,7 +34,7 @@ class RunWatchTest {
     private val background = TestScope()
     private var free = 300
 
-    private fun notes() = RunNotes(folder.root, now = { 0 }, elapsed = { 0 }).also { it.begin(1, "0.6.0", boot = 3) }
+    private fun notes() = RunNotes(folder.root, now = { 0 }, elapsed = { background.testScheduler.currentTime }).also { it.begin(1, "0.6.0", boot = 3) }
 
     /** What a start after this moment would read. */
     private fun written(): LastRun? {
@@ -74,13 +74,27 @@ class RunWatchTest {
         val activity = Robolectric.buildActivity(Activity::class.java).setup()
         written()
         free = 200
-        background.advanceTimeBy(29_000)
+        background.advanceTimeBy(30_000)
         assertEquals(300, written()!!.freeMb)
         background.advanceTimeBy(1_001)
         assertEquals(200, written()!!.freeMb)
         free = 60
         app.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
         assertEquals(60, written()!!.freeMb)
+        activity.pause().stop().destroy()
+    }
+
+    /** The TV may be unplugged or started again at any time, and the way-out page must not come back after a home that opened. */
+    @Test
+    fun aHomeThatStaysIsWrittenDownAsSoonAsItHas() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup()
+        run.notes.closings(2)
+        background.advanceTimeBy(19_000) // Another page was there before it.
+        run.screen("Home, Stage", home = true)
+        background.advanceTimeBy(30_000)
+        assertEquals(2, written()!!.closings)
+        background.advanceTimeBy(1_001)
+        assertEquals(0, written()!!.closings)
         activity.pause().stop().destroy()
     }
 
@@ -131,7 +145,7 @@ class RunWatchTest {
         run.screensaver("Album")
         assertEquals("Screensaver, Album" to true, written()!!.run { screen to onScreen })
         free = 200
-        background.advanceTimeBy(30_001)
+        background.advanceTimeBy(31_001)
         assertEquals("its memory is asked for too", 200, written()!!.freeMb)
         run.screensaver(null)
         assertFalse(written()!!.onScreen)
