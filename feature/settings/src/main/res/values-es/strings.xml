@@ -117,6 +117,8 @@
     <string name="settings_updates">Actualizaciones</string>
     <string name="settings_updates_auto">Buscar actualizaciones automáticamente</string>
     <string name="settings_updates_auto_value">Una vez al día</string>
+    <string name="settings_report">Informar de un problema</string>
+    <string name="settings_report_last">Último cierre inesperado: %1$s, %2$s</string>
     <string name="updates_installed">Versión instalada %1$s</string>
     <string name="updates_up_to_date">Al día</string>
     <string name="updates_up_to_date_details">Las nuevas versiones llegan desde las publicaciones de GitHub.</string>

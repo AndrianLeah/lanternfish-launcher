@@ -42,9 +42,10 @@ class BeforeHomeTest {
     private val went = mutableListOf<String>()
     private var homePresses by mutableIntStateOf(0)
 
+    /** As the activity does: what comes after takes the place of what came before. */
+    private var before by mutableStateOf(true)
+
     private fun start(reports: FakeReports) = rule.setContent {
-        // As the activity does: what comes after takes the place of what came before.
-        var before by mutableStateOf(true)
         LauncherTheme {
             if (before) {
                 BeforeHome(

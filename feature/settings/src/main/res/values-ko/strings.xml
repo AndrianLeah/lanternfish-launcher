@@ -115,6 +115,8 @@
     <string name="settings_updates">업데이트</string>
     <string name="settings_updates_auto">자동으로 업데이트 확인</string>
     <string name="settings_updates_auto_value">하루에 한 번</string>
+    <string name="settings_report">문제 신고</string>
+    <string name="settings_report_last">마지막 비정상 종료: %1$s %2$s</string>
     <string name="updates_installed">설치된 버전 %1$s</string>
     <string name="updates_up_to_date">최신 상태예요</string>
     <string name="updates_up_to_date_details">새 버전은 GitHub 릴리스에서 제공돼요.</string>

@@ -48,7 +48,7 @@ fun BeforeHome(
         pagesLeft++
     }
     key(shown) {
-        AppTheme(AppColorScheme.Own) {
+        AppTheme(AppColorScheme.About) {
             Box(Modifier.fillMaxSize().background(LauncherTheme.neutral.background)) {
                 when (shown) {
                     is Notice.Crash -> {

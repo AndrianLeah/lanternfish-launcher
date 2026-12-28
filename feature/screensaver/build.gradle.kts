@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:report"))
     // ScreensaverActivity's setContent.
     implementation(libs.activity.compose)
 

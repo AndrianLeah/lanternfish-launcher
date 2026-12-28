@@ -7,11 +7,10 @@ import io.github.andrianleah.lanternfish.designsystem.CornerTokens
 
 /** The settings: the title and the sidebar on the left, the section's panel of rows on the right. */
 internal object SettingsScreenTokens {
-    /** The colours of the sections, each drawn as an app's; Home takes the launcher's own. */
+    /** The colours of the sections, each drawn as an app's; Home takes the launcher's own, and About has its own too. */
     val Background = AppColorScheme(Hue(-0.1126f, 0.065f))
     val Icons = AppColorScheme(Hue(0.0181f, 0.1287f))
     val Screensaver = AppColorScheme(Hue(-0.0727f, -0.1078f))
-    val About = AppColorScheme(Hue(0.1158f, 0.059f))
 
     /** Where the title and the panel begin, and where the panel's last row ends. */
     val Top = 84.dp

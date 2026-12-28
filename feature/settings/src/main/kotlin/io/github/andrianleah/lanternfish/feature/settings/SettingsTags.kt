@@ -26,6 +26,7 @@ internal object SettingsTags {
     const val UPDATES_AUTO = "settings.updatesAuto"
     const val UPDATE_STATUS = "settings.updateStatus"
     const val UPDATE_STEP = "settings.updateStep"
+    const val REPORT = "settings.report"
     const val LICENSES = "settings.licenses"
     const val FOLDER = "settings.folder"
     const val START_DELAY = "settings.startDelay"

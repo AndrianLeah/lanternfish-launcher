@@ -118,6 +118,8 @@
     <string name="settings_updates">Aktualizacje</string>
     <string name="settings_updates_auto">Sprawdzaj aktualizacje automatycznie</string>
     <string name="settings_updates_auto_value">Raz dziennie</string>
+    <string name="settings_report">Zgłoś problem</string>
+    <string name="settings_report_last">Ostatnia awaria: %1$s, %2$s</string>
     <string name="updates_installed">Zainstalowana wersja %1$s</string>
     <string name="updates_up_to_date">Najnowsza wersja</string>
     <string name="updates_up_to_date_details">Nowe wersje pochodzą z wydań na GitHubie.</string>

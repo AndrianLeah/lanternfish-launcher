@@ -116,6 +116,8 @@
     <string name="settings_updates">Updates</string>
     <string name="settings_updates_auto">Automatisch naar updates zoeken</string>
     <string name="settings_updates_auto_value">Eén keer per dag</string>
+    <string name="settings_report">Probleem melden</string>
+    <string name="settings_report_last">Laatste crash: %1$s, %2$s</string>
     <string name="updates_installed">Geïnstalleerde versie %1$s</string>
     <string name="updates_up_to_date">Bijgewerkt</string>
     <string name="updates_up_to_date_details">Nieuwe versies komen van de releases op GitHub.</string>

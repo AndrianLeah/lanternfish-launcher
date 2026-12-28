@@ -37,6 +37,7 @@ import io.github.andrianleah.lanternfish.core.navigation.SettingsSection
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.ClockFormat
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
+import io.github.andrianleah.lanternfish.core.ui.localizedText
 import io.github.andrianleah.lanternfish.core.update.Release
 import io.github.andrianleah.lanternfish.core.update.UpdateState
 import io.github.andrianleah.lanternfish.core.update.Version
@@ -47,7 +48,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
+import java.time.Instant
 import java.time.LocalDate
+import java.util.TimeZone
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -80,6 +83,8 @@ class SettingsScreenTest {
     private var backs = 0
     private var usageAccess = true
     private var usageAsked = 0
+    private var reportsAsked = 0
+    private var lastCrash: Instant? = null
     private var update: UpdateState by mutableStateOf(UpdateState.NotChecked)
     private var packUpdate: String? by mutableStateOf(null)
     private val updateCalls = mutableListOf<String>()
@@ -101,7 +106,7 @@ class SettingsScreenTest {
     ))
 
     /** Like the view model: the section and the settings follow the callbacks. */
-    private fun show(start: SettingsSection = SettingsSection.HOME) {
+    private fun show(start: SettingsSection = SettingsSection.HOME, onReport: Boolean = false) {
         section = start
         rule.setContent {
             LauncherTheme {
@@ -116,6 +121,7 @@ class SettingsScreenTest {
                         update = update,
                         packUpdate = packUpdate,
                         usageAccess = usageAccess,
+                        lastCrash = lastCrash,
                     ),
                     homeSignal = signal,
                     onSection = {
@@ -131,6 +137,8 @@ class SettingsScreenTest {
                     updateActions = updateActions,
                     onBack = { backs++ },
                     onAllowUsage = { usageAsked++ },
+                    onReport = onReport,
+                    onReportProblem = { reportsAsked++ },
                     screensaver = {
                         SectionScreensaver(
                             state = ScreensaverSectionState(PhotoFolder.Ready(3), emptyList(), 600_000L, canWriteSystem = true),
@@ -495,6 +503,7 @@ class SettingsScreenTest {
         press(Key.DirectionRight)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
+        press(Key.DirectionDown)
         focused(SettingsTags.LICENSES)
         press(Key.DirectionCenter)
         rule.onNodeWithText("Code: AndroidX and Kotlin, Apache 2.0.", substring = true).assertIsDisplayed()
@@ -507,6 +516,7 @@ class SettingsScreenTest {
         press(Key.DirectionRight)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
+        press(Key.DirectionDown)
         focused(SettingsTags.LICENSES)
         press(Key.DirectionCenter)
         rule.onNodeWithText("Lanternfish Launcher: free software under the GNU GPL 3.0.", substring = true).assertIsDisplayed()
@@ -517,6 +527,7 @@ class SettingsScreenTest {
         show(SettingsSection.ABOUT)
         rule.onNodeWithText("656 MB of 5 GB").assertIsDisplayed()
         press(Key.DirectionRight)
+        press(Key.DirectionDown)
         press(Key.DirectionDown)
         press(Key.DirectionDown)
         focused(SettingsTags.LICENSES)
@@ -638,6 +649,48 @@ class SettingsScreenTest {
         assertEquals(0, backs)
         rule.pressBackOnDispatcher()
         assertEquals(1, backs)
+    }
+
+    @Test
+    fun aProblemIsReportedFromAbout() {
+        show(SettingsSection.ABOUT)
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        focused(SettingsTags.REPORT)
+        rule.onNodeWithTag(SettingsTags.REPORT).assertTextEquals("Report a problem")
+        press(Key.DirectionCenter)
+        assertEquals(1, reportsAsked)
+    }
+
+    @Test
+    fun theReportsRowSaysWhenItLastCrashed() {
+        val zone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Rome"))
+        try {
+            lastCrash = Instant.parse("2026-12-27T20:14:00Z")
+            show(SettingsSection.ABOUT)
+            // The order of the words is Android's, which Robolectric's SDK 30 doesn't have (LocalizedTextTest).
+            val day = localizedText(rule.activity).shortDay(LocalDate.of(2026, 12, 27))
+            rule.onNodeWithTag(SettingsTags.REPORT).assertTextEquals("Report a problem", "Last crash: $day, 9:14 PM")
+        } finally {
+            TimeZone.setDefault(zone)
+        }
+    }
+
+    /** Whoever closes the report finds themselves on the row that opened it, and Back goes on from there. */
+    @Test
+    fun theReportGivesTheFocusBackToItsRow() {
+        show(SettingsSection.ABOUT, onReport = true)
+        focused(SettingsTags.REPORT)
+        assertEquals("the section stayed", emptyList<SettingsSection>(), sections)
+        rule.pressBackKey()
+        focused(SettingsTags.section(SettingsSection.ABOUT))
+        assertEquals(0, backs)
+        press(Key.DirectionUp)
+        focused(SettingsTags.section(SettingsSection.SCREENSAVER))
+        press(Key.DirectionDown)
+        focused(SettingsTags.section(SettingsSection.ABOUT))
     }
 
     private fun dots() = rule.onAllNodesWithTag(DOT_TAG, useUnmergedTree = true)

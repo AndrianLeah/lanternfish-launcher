@@ -60,10 +60,11 @@ import io.github.andrianleah.lanternfish.designsystem.color
 import io.github.andrianleah.lanternfish.core.icons.IconSource
 import io.github.andrianleah.lanternfish.designsystem.components.NavItem
 import io.github.andrianleah.lanternfish.designsystem.components.SettingRowWidth
+import java.time.Instant
 
 /**
  * What the settings show: the settings, the installed icon packs, About, the Icons preview, where
- * the launcher's update stands and the version Lanternfish's own pack can update to.
+ * the launcher's update stands, the version Lanternfish's own pack can update to, and when it last crashed.
  */
 data class SettingsUiState(
     val settings: LauncherSettings,
@@ -75,6 +76,7 @@ data class SettingsUiState(
     val packUpdate: String? = null,
     val photos: BackgroundPhotos = BackgroundPhotos(),
     val usageAccess: Boolean = true,
+    val lastCrash: Instant? = null,
 )
 
 /**
@@ -92,7 +94,7 @@ private val SidebarSections = listOf(
     SidebarEntry(SettingsSection.BACKGROUND, DsR.drawable.ic_set_ui_sparkle, R.string.settings_section_background, SettingsScreenTokens.Background),
     SidebarEntry(SettingsSection.ICONS, DsR.drawable.ic_set_ui_apps, R.string.settings_section_icons, SettingsScreenTokens.Icons),
     SidebarEntry(SettingsSection.SCREENSAVER, DsR.drawable.ic_set_ui_image, R.string.settings_section_screensaver, SettingsScreenTokens.Screensaver),
-    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, SettingsScreenTokens.About),
+    SidebarEntry(SettingsSection.ABOUT, DsR.drawable.ic_set_ui_info, R.string.settings_section_about, AppColorScheme.About),
 )
 
 internal val SettingsSection.tones: AppColorScheme get() = SidebarSections.first { it.section == this }.tones
@@ -104,6 +106,9 @@ internal val SettingsSection.tones: AppColorScheme get() = SidebarSections.first
 private class FocusArea {
     var inPanel = false
     var sidebarSection: SettingsSection? = null
+
+    /** The report was just left: focus goes back to its row. */
+    var toReport = false
 
     /** Focus is on its way from the panel to the sidebar because the user went there. */
     var leavingPanel = false
@@ -122,6 +127,8 @@ private class FocusArea {
  *
  * Background is there only with the home's blocks: the other styles fill the screen themselves.
  *
+ * [onReportProblem] opens the report, and [onReport] is the way back from it: About opens on that row.
+ *
  * [screensaver] draws the Screensaver panel.
  */
 @Composable
@@ -137,6 +144,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     photoActions: BackgroundPhotoActions = BackgroundPhotoActions(),
     onAllowUsage: () -> Unit = {},
+    onReport: Boolean = false,
+    onReportProblem: () -> Unit = {},
     screensaver: @Composable SectionScope.() -> Unit,
 ) {
     val entries = SidebarSections.filter { it.section != SettingsSection.BACKGROUND || state.settings.homeStyle == HomeStyle.BLOCKS }
@@ -148,8 +157,9 @@ fun SettingsScreen(
     val deviceSettings = remember { FocusRequester() }
     val firstRow = remember { FocusRequester() }
     val lastRow = remember { FocusRequester() }
+    val reportRow = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    val area = remember { FocusArea() }
+    val area = remember { FocusArea().apply { toReport = onReport } }
     // Keyed by the section: a section set from outside drops the sheet in the same frame as the rows
     // it came from, so closing it never sends focus to a row that has left.
     var sheet by remember(section) { mutableStateOf<OpenedSheet?>(null) }
@@ -167,7 +177,9 @@ fun SettingsScreen(
     LaunchedEffect(section) {
         // The old section's rows left with it: that is no lost row.
         area.lostRow = false
-        if (area.sidebarSection != section) sidebar.getValue(section).requestFocus()
+        if (area.toReport) reportRow.requestFocus()
+        else if (area.sidebarSection != section) sidebar.getValue(section).requestFocus()
+        area.toReport = false
     }
 
     // A row that went away with the focus: the section's first row takes it, once the system is done moving it.
@@ -307,7 +319,7 @@ fun SettingsScreen(
                     SettingsSection.BACKGROUND -> SectionBackground(state.photos, photoActions)
                     SettingsSection.ICONS -> SectionIcons(state.iconPacks, state.iconPreview, state.packUpdate, onOpenPack)
                     SettingsSection.SCREENSAVER -> screensaver()
-                    SettingsSection.ABOUT -> SectionAbout(state.about, state.update, updateActions)
+                    SettingsSection.ABOUT -> SectionAbout(state.about, state.update, updateActions, state.lastCrash, reportRow, onReportProblem)
                 }
             }
         }

@@ -1,6 +1,7 @@
 package io.github.andrianleah.lanternfish.ui
 
 import io.github.andrianleah.lanternfish.core.navigation.Screen
+import io.github.andrianleah.lanternfish.core.report.word
 import io.github.andrianleah.lanternfish.core.settings.Background
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 
@@ -10,7 +11,5 @@ internal fun screenName(screen: Screen, settings: LauncherSettings): String = wh
     Screen.AllApps -> "All apps"
     Screen.AddToHome -> "Add to home"
     is Screen.Settings -> "Settings, ${screen.section.word}"
+    Screen.Report -> "Report"
 }
-
-/** Its own name, as a word. */
-private val Enum<*>.word get() = name.lowercase().replaceFirstChar(Char::uppercase)

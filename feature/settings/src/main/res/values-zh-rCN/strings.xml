@@ -115,6 +115,8 @@
     <string name="settings_updates">更新</string>
     <string name="settings_updates_auto">自动检查更新</string>
     <string name="settings_updates_auto_value">每天一次</string>
+    <string name="settings_report">报告问题</string>
+    <string name="settings_report_last">上次崩溃：%1$s %2$s</string>
     <string name="updates_installed">已安装版本 %1$s</string>
     <string name="updates_up_to_date">已是最新版本</string>
     <string name="updates_up_to_date_details">新版本来自 GitHub 上的发布页面。</string>

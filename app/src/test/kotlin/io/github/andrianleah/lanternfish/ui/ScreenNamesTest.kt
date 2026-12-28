@@ -25,5 +25,6 @@ class ScreenNamesTest {
         assertEquals("All apps", name(Screen.AllApps))
         assertEquals("Add to home", name(Screen.AddToHome))
         assertEquals("Settings, About", name(Screen.Settings(SettingsSection.ABOUT)))
+        assertEquals("Report", name(Screen.Report))
     }
 }

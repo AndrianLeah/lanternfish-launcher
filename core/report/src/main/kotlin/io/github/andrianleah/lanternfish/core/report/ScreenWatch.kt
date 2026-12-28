@@ -11,3 +11,6 @@ interface ScreenWatch {
     /** The screensaver shows, in its [style], or no longer. Android's own is no activity, so nobody else says so. */
     fun screensaver(style: String?)
 }
+
+/** What a report calls an option of the launcher: its own name, as a word. */
+val Enum<*>.word: String get() = name.lowercase().replaceFirstChar(Char::uppercase)

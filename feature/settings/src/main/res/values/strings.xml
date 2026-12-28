@@ -120,6 +120,8 @@
     <string name="settings_updates">Updates</string>
     <string name="settings_updates_auto">Check for updates automatically</string>
     <string name="settings_updates_auto_value">Once a day</string>
+    <string name="settings_report">Report a problem</string>
+    <string name="settings_report_last">Last crash: %1$s, %2$s</string>
     <string name="updates_installed">Installed version %1$s</string>
     <string name="updates_up_to_date">Up to date</string>
     <string name="updates_up_to_date_details">New versions come from the releases on GitHub.</string>

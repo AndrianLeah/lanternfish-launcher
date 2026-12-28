@@ -4,13 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.data.PhotoDecoder
 import io.github.andrianleah.lanternfish.core.data.Photos
+import io.github.andrianleah.lanternfish.core.report.ScreenWatch
+import io.github.andrianleah.lanternfish.core.report.word
 import io.github.andrianleah.lanternfish.core.screensaver.Photo
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
@@ -28,14 +33,18 @@ class DeviceScreensaver @Inject constructor(
     private val photos: Photos,
     private val decoder: PhotoDecoder,
     private val currentSettings: CurrentSettings,
+    private val screens: ScreenWatch,
 ) {
     /**
      * Reads the settings and the chosen folder's photos once, then shows [ScreensaverContent]; black until both are read.
      * When the folder holds photos just copied to the device, which MediaStore does not list yet, the clock shows while
-     * they are scanned, then the slideshow starts.
+     * they are scanned, then the slideshow starts. A report knows of it before the first photo is drawn.
      */
     @Composable
     fun Content() {
+        val style = currentSettings.settings.collectAsStateWithLifecycle().value.screensaverStyle
+        LaunchedEffect(style) { screens.screensaver(style.word) }
+        DisposableEffect(Unit) { onDispose { screens.screensaver(null) } }
         val input by produceState<ScreensaverInput?>(null) {
             val settings = settingsStore.settings.first()
             if (!photos.hasPermission()) {

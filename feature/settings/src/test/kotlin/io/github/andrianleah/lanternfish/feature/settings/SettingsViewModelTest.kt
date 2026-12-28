@@ -17,6 +17,7 @@ import io.github.andrianleah.lanternfish.core.testing.FakeAppIcons
 import io.github.andrianleah.lanternfish.core.testing.FakeDeviceInfo
 import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
+import io.github.andrianleah.lanternfish.core.testing.FakeReports
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
 import io.github.andrianleah.lanternfish.core.testing.testApp
@@ -87,7 +88,7 @@ class SettingsViewModelTest {
         runCurrent()
         val factory = viewModelFactory {
             initializer {
-                SettingsViewModel(settingsStore, storedSettings, homeAppsStore, catalogStore, appActions, deviceInfo, usage, FakeLauncherUpdates())
+                SettingsViewModel(settingsStore, storedSettings, homeAppsStore, catalogStore, appActions, deviceInfo, usage, FakeLauncherUpdates(), FakeReports())
             }
         }
         return ViewModelProvider(store, factory)[SettingsViewModel::class.java]

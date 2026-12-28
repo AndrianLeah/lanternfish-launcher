@@ -118,6 +118,8 @@
     <string name="settings_updates">Обновления</string>
     <string name="settings_updates_auto">Проверять обновления автоматически</string>
     <string name="settings_updates_auto_value">Раз в день</string>
+    <string name="settings_report">Сообщить о проблеме</string>
+    <string name="settings_report_last">Последний сбой: %1$s, %2$s</string>
     <string name="updates_installed">Установлена версия %1$s</string>
     <string name="updates_up_to_date">Последняя версия</string>
     <string name="updates_up_to_date_details">Новые версии выходят в релизах на GitHub.</string>

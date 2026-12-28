@@ -13,6 +13,8 @@ import io.github.andrianleah.lanternfish.core.data.CurrentSettings
 import io.github.andrianleah.lanternfish.core.data.DeviceInfo
 import io.github.andrianleah.lanternfish.core.data.HomeApps
 import io.github.andrianleah.lanternfish.core.data.HomeAppsStore
+import io.github.andrianleah.lanternfish.core.report.Report
+import io.github.andrianleah.lanternfish.core.report.Reports
 import io.github.andrianleah.lanternfish.core.settings.LauncherSettings
 import io.github.andrianleah.lanternfish.core.settings.SettingsStore
 import io.github.andrianleah.lanternfish.core.update.LauncherUpdates
@@ -47,7 +49,11 @@ class SettingsViewModel @Inject constructor(
     private val usage: UsageStatsSource,
     /** The launcher's updates, which outlive this screen. */
     val updates: LauncherUpdates,
+    reports: Reports,
 ) : ViewModel() {
+    /** The last crash, for About. */
+    val lastCrash: StateFlow<Report?> = reports.last
+
     /** The stored settings, already loaded when the screen first draws. */
     val settings: StateFlow<LauncherSettings> = currentSettings.settings
 

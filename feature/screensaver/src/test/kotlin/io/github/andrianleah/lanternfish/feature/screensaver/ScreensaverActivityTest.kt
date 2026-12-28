@@ -11,6 +11,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.testing.BindValue
+import io.github.andrianleah.lanternfish.core.report.ScreenWatch
+import io.github.andrianleah.lanternfish.core.testing.FakeScreenWatch
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -32,6 +35,9 @@ class ScreensaverActivityTest {
     @get:Rule val hilt = HiltAndroidRule(this)
 
     @Before fun still() = ApplicationProvider.getApplicationContext<Context>().stillAnimations()
+
+    @BindValue @JvmField
+    val screens: ScreenWatch = FakeScreenWatch()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 

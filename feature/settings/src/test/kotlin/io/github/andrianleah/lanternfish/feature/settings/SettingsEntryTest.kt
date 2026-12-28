@@ -41,6 +41,7 @@ import io.github.andrianleah.lanternfish.core.testing.FakeInstalledApps
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherUpdates
 import io.github.andrianleah.lanternfish.core.testing.FakeLauncherNavigator
 import io.github.andrianleah.lanternfish.core.testing.FakePhotos
+import io.github.andrianleah.lanternfish.core.testing.FakeReports
 import io.github.andrianleah.lanternfish.core.testing.FakeSystemScreensaver
 import io.github.andrianleah.lanternfish.core.testing.FakeUsageStatsSource
 import io.github.andrianleah.lanternfish.core.testing.inMemorySettingsStore
@@ -103,7 +104,7 @@ class SettingsEntryTest {
         val factory = viewModelFactory {
             initializer { SettingsViewModel(
                     settingsStore, StoredSettings(settingsStore, scope), homeAppsStore, catalogStore, appActions, FakeDeviceInfo(), usage,
-                    updates,
+                    updates, FakeReports(last = FakeReports.CRASHED),
                 ) }
             initializer { ScreensaverSettingsViewModel(photos, systemScreensaver, appActions, StoredSettings(settingsStore, scope), Dispatchers.Main.immediate) }
             initializer { BackgroundPhotosViewModel(photos, { null }, StoredSettings(settingsStore, scope)) }
@@ -136,7 +137,7 @@ class SettingsEntryTest {
     fun entryHandlesOnlyTheSettings() {
         val entry = SettingsEntry(navigator)
         for (section in SettingsSection.entries) assertTrue(entry.handles(Screen.Settings(section)))
-        for (screen in listOf(Screen.Home, Screen.AllApps, Screen.AddToHome)) assertFalse(entry.handles(screen))
+        for (screen in listOf(Screen.Home, Screen.AllApps, Screen.AddToHome, Screen.Report)) assertFalse(entry.handles(screen))
     }
 
     @Test
@@ -248,6 +249,18 @@ class SettingsEntryTest {
         rule.onNodeWithTag(SettingsTags.START_NOW).assertIsFocused()
         press(Key.DirectionCenter)
         assertEquals(1, appActions.screensaverStarts)
+    }
+
+    @Test
+    fun theReportOpensOverTheSettings() {
+        navigator.homeFocus.value = HomeFocus.Card("app.x")
+        show(SettingsSection.ABOUT)
+        press(Key.DirectionRight)
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertEquals(Screen.Report, navigator.screen.value)
+        assertEquals("the home keeps its place", HomeFocus.Card("app.x"), navigator.homeFocus.value)
     }
 
     @Test
