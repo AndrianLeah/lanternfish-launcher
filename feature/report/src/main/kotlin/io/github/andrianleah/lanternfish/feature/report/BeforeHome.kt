@@ -66,7 +66,7 @@ fun BeforeHome(
                         )
                     }
                     Notice.KeepsClosing -> {
-                        remember { "Keeps closing".also(screens::screen) }
+                        remember { Notice.KeepsClosing.SCREEN.also(screens::screen) }
                         KeepsClosingPage(
                             onShown = { reports.shown(shown) },
                             onAgain = ::leave,

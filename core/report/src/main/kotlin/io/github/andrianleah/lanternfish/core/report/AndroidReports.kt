@@ -57,7 +57,7 @@ class AndroidReports internal constructor(
     /** How many runs in a row have crashed as the home opened. */
     private var closings = before.closingsFor(version)
 
-    /** Whether the home may open however often it closed: somebody chose so, or the page that asks them failed. */
+    /** Whether the home may open however often it closed: somebody chose so, or the page that asks them failed, shown or not. */
     private var mayOpen = false
     private val keepsClosing get() = closings >= TOO_MANY && !mayOpen
 
@@ -89,6 +89,7 @@ class AndroidReports internal constructor(
                 // The run wrote its seconds down a moment before; much more than a moment is a clock that was set meanwhile.
                 val more = ((at - run.at) / 1000).takeIf { it in 0..MOMENT.inWholeSeconds } ?: 0
                 val ran = run.seconds + more.toInt()
+                if (run.screen == Notice.KeepsClosing.SCREEN) mayOpen = true
                 if (run.onScreen && run.home != null) counted(if (ran - run.home <= OPENING) closings + 1 else 0)
                 keep(run, ran, ending.trace, at)
             }

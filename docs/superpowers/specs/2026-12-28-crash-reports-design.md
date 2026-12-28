@@ -27,8 +27,8 @@ Android starts the home again at once, so a home that crashes as it opens would 
 - The launcher keeps count of the crashes in a row that came **within 30 seconds of opening the home**. A run that lasts longer, or ends well, clears the count.
 - **After two in a row, "Lanternfish Launcher keeps closing" comes in place of the home**, with three ways on: Try again; Launcher settings, which open without the home behind them, so a style or a background can be changed and an update installed; Device settings, which are Android's own and need nothing of the launcher.
 - A kind of crash not seen before shows its code first, then this page.
-- If this page or the code's fails too, the next start goes straight to the home: neither may become a loop of its own.
-- Android has rules of its own for a home that crashes repeatedly (it can stop starting it, or forget that it is the chosen home). They are observed on the emulator, and written here with what the launcher does about them.
+- If this page or the code's fails too, before or after it showed, the next start goes to the home: neither may become a loop of its own.
+- **Android itself does nothing about it.** On Android 11 a home that crashed seven times in half a minute was started again each time, 20 to 90 ms later. At each crash Android clears its choice as the home and gives it back at once, as the only one there is. Where the TV's stock launcher is enabled it is the home whatever was chosen (its priority is 2), so there a crash leads to that one, and the code waits for the launcher to be opened.
 
 ## What counts as a crash
 
@@ -89,7 +89,8 @@ minSdk is 30, so Android's list of how each process ended is always there, and t
 ## Checks
 
 - Tests first: hidden package names, photo addresses, folders and hosts in errors of every shape; nothing else of the launcher made while the code shows; the Home key; the count of crashes in a row; the longest report within 89 modules.
-- On `ShieldLauncherTV`, the minified build: a Kotlin crash, a native one, one in the screensaver, a home that crashes at each start, closed in the background, the time of a normal start before and after.
+- On `ShieldLauncherTV`, the minified build: a Kotlin crash, a native one, one in the screensaver, a home that crashes at each start and the way out of it, not answering, closed in the background, an update, a forced stop, the TV started again. A normal start takes what it took before: the home is ready in about 380 ms.
+- Android keeps its list of endings in memory and writes it down now and then: right after the TV is started again it may be empty, and that run ended for no known reason.
 - On the Shield, only with Andrian: the code read from the sofa.
 
 ## Decided with the drawings

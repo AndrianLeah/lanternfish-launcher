@@ -1,3 +1,15 @@
+at an unknown place android.os.MessageQueue.next+
+at libart.so void art::interpreter::ExecuteSwitchImplCpp<true, false>(art::interpreter::SwitchImplContext*)+
+at libart.so ExecuteSwitchImplAsm+
+at framework.jar android.app.ActivityThread.main
+at libart.so art::interpreter::EnterInterpreterFromEntryPoint(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*)+
+at libart.so artQuickToInterpreterBridge+
+at libart.so art_quick_to_interpreter_bridge+
+at libart.so art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)+
+at libart.so art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+
+at boot.oat art_jni_trampoline+
+at framework.jar com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+
+at libart.so art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, char*)+
 at libGLESv2.so 
 at libEGL.so 
 at libgui.so 
@@ -243,6 +255,11 @@ at android.view.DisplayEventReceiver.dispatchVsync:
 at android.text.Layout.draw:
 at android.view.ViewRootImpl.onDescendantInvalidated:
 at android.view.View.invalidateInternal:
+android.content.pm.PackageManager$NameNotFoundException
+at android.app.ApplicationPackageManager.getApplicationInfoAsUser:
+at android.app.ApplicationPackageManager.getApplicationInfo:
+android.system.ErrnoException
+at java.io.FileInputStream.<init>:
 at android.view.ViewRootImpl.scheduleTraversals:
 at android.view.ViewRootImpl.invalidate:
 at android.view.ViewGroup.invalidateChild:

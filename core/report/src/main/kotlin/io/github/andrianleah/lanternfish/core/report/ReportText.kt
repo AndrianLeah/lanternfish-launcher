@@ -34,9 +34,9 @@ private const val MOST_LETTERS = 200
 fun reportOf(facts: Facts, trace: Trace?, kept: Int = MOST_LINES): String = buildList {
     add("Lanternfish Launcher ${facts.version.onOneLine()}")
     add("TV: ${facts.tv.onOneLine()}, Android ${facts.android.onOneLine()}, ${facts.bits}-bit")
-    add("Memory: ${facts.freeMb} MB free of ${"%.1f".format(Locale.ENGLISH, facts.totalMb / 1024f)} GB")
+    add("Memory: ${facts.freeMb} MB free of ${"%.1f".format(Locale.ROOT, facts.totalMb / 1024f)} GB")
     facts.secondsIn?.let { add("Screen: ${facts.screen ?: "none yet"}, ${timeOf(it)} after the start") }
-    add("When: ${facts.at.format(WHEN)}")
+    add("When: ${facts.at.run { "$dayOfMonth ${MONTHS[monthValue - 1]} ${format(YEAR_AND_TIME)}" }}")
     facts.lastTime?.let { add("Last time: $it") }
     if (trace != null) {
         add("")
@@ -44,7 +44,8 @@ fun reportOf(facts: Facts, trace: Trace?, kept: Int = MOST_LINES): String = buil
     }
 }.joinToString("\n")
 
-private val WHEN = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", Locale.ENGLISH)
+private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+private val YEAR_AND_TIME = DateTimeFormatter.ofPattern("uuuu, HH:mm", Locale.ROOT)
 
 private fun timeOf(seconds: Int) = when {
     seconds < 120 -> "$seconds s"

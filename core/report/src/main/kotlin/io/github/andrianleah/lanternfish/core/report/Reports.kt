@@ -30,7 +30,10 @@ sealed interface Notice {
     data class Crash(val report: Report) : Notice
 
     /** The home crashed as it opened, more than once in a row: opened again, it may well do the same. */
-    data object KeepsClosing : Notice
+    data object KeepsClosing : Notice {
+        /** What a report calls its page. A crash there lets the home open again. */
+        const val SCREEN = "Keeps closing"
+    }
 }
 
 /** A [link] that carries a report to a phone, and when what it tells of happened, if that is a crash. */

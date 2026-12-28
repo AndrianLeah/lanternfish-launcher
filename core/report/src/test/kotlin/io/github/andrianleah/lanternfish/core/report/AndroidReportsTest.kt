@@ -442,6 +442,17 @@ class AndroidReportsTest {
     }
 
     @Test
+    fun aPageThatCrashesOnceItShowedLetsTheHomeOpen() = runTest {
+        val page = crash("java.lang.IllegalStateException", "at com.example.KeepsClosing.draw:1")
+            .copy(screen = Notice.KeepsClosing.SCREEN, onScreen = true, closings = 2)
+        val next = start(page)
+        next.left(next.crashToShow()!!)
+        assertNull("its code, then the home", next.toShow())
+        assertNull("the home alone, once that code was shown", start(page).also { runCurrent() }.toShow())
+        assertEquals("no home closed", emptyList<Int>(), counted)
+    }
+
+    @Test
     fun aPageThatShowedMayShowAgain() = runTest {
         val reports = start(fine.copy(closings = 2))
         reports.toShow()

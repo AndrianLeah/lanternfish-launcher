@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { issueAddress, titleOf, whole } from "../report/message-v1.js";
@@ -22,6 +23,11 @@ function linkOf(text) {
   const packed = [1, 1, bytes.length & 255, bytes.length >> 8, ~bytes.length & 255, (~bytes.length >> 8) & 255, ...bytes];
   return `#${BigInt(`0x${packed.map((byte) => byte.toString(16).padStart(2, "0")).join("")}`)}`;
 }
+
+// The launchers out there pack with the list that they were built with. Better words are a new file, with the next number.
+test("a list of words that was released never changes", () => {
+  assert.equal(createHash("sha256").update(WORDS).digest("hex"), "451adb89d8120e20f4244fe7179de6b7b1320f854203dc01e1a600b47f6bf337");
+});
 
 test("every example comes back with all it says", async () => {
   assert.ok(EXAMPLES.length >= 5);
