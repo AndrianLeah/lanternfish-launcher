@@ -67,6 +67,9 @@ Version 0.1.0 is public, and each new one has to be downloaded and installed by 
 - **Android TV's permission screen is a list**, with the icon pack above the launcher when both can install. The sheet says which one to turn on.
 - **Android's question never opens over another app.** If the launcher isn't in front when the download ends, the offer stays for later.
 - **Android's installer closes before the install ends**, so the launcher is back in front when a refusal arrives. The sheet says "Installing" for up to 20 seconds and then offers the update again; a failure is told whenever it comes.
+- **An update of the only home hung a Shield** (0.5.4 to 0.6.0, 2026-12-30, fixed in 0.6.1). Android 11 freezes the launcher while it installs the update. With no other app open behind it, Android opens the home at once, can't start it, stops it and opens it again until the install ends: 224 times in 15 seconds. For each it put up the theme's start window, 8 MB, faster than it took them down. The memory ran out, the TV's composer failed and the screen turned green, and Android restarted itself after five minutes. The home's theme now asks for no start window (`StartWindowTest`). Android goes on opening the home, at no cost.
+  - The first update to 0.6.1 still has the windows: Android reads the theme that it kept of the version before. There are none with another app open behind the home, or with the TV asleep.
+  - To see it on an emulator, turn off every other home, close every app, and count `Splash Screen` in `dumpsys SurfaceFlinger --list` while a release build installs over itself.
 - **Install asks GitHub again first.** The stored offer may be a day old; the newest release is the one installed.
 - **The download names the launcher, not the device.** The platform's own User-Agent holds the device's model.
 

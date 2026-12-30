@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Android 11 shows while the launcher's process starts: black, with the name where the start screen
-     draws it, so the two look like one. Written by design/tools/build_drawables.py. -->
+<!-- What the window shows while the launcher looks for a crash to tell of: black, with the name where the start
+     screen draws it, so the two look like one. Written by design/tools/build_drawables.py. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/black" />
     <item

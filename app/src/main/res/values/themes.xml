@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The home's window until the launcher draws: MainActivity sets Theme.Launcher as it is created. -->
+    <!-- The home until the launcher draws: MainActivity sets Theme.Launcher as it is created. Android 11 puts up no window
+         of its own meanwhile, as it opens the only home over and over while it installs an update of it, and a window
+         for each fills the memory (StartWindowTest). -->
     <style name="Theme.Launcher.Start">
-        <item name="android:windowBackground">@drawable/start_window</item>
+        <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>
