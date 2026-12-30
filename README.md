@@ -73,6 +73,13 @@ You need Android TV 11 or later.
 2. Press Home and choose Lanternfish Launcher when Android TV asks which launcher to use.
 3. For the photo screensaver, copy photos to any folder on the TV and choose it in **Settings › Screensaver › Folder**. **Start after**, below it, takes you to Android's settings, where you choose Lanternfish Launcher as the screensaver and when it starts.
 
+## More for your TV
+
+Made by the same person, free and open source too:
+
+- **[Cathode](https://github.com/AndrianLeah/cathode)** is a video app with SmartTube's engine and an interface of its own, with comments and live chat beside the video.
+- **[Xtra TV](https://github.com/AndrianLeah/xtra-tv)** is a Twitch app made for the remote, with the chat beside the video or over it.
+
 ## Build it yourself
 
 The [development guide](docs/development.md) has the build, the checks and how the pieces fit. The [design files](design) hold every screen.
