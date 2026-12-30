@@ -4,7 +4,7 @@
 
 <h1 align="center">Lanternfish Launcher</h1>
 
-<p align="center"><strong>Your apps. Your home. Lit up.</strong><br>A free, open-source Android TV launcher made for OLED screens and the remote in your hand.</p>
+<p align="center"><strong>Your apps. Your home. Lit up.</strong><br>A free, open-source Android TV launcher made for the remote in your hand.</p>
 
 <p align="center">
   <a href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk"><strong>Download the APK</strong></a> ·
@@ -60,7 +60,6 @@ Choose a folder on the TV, and the screensaver dresses itself in the colours of 
 ## Made for the couch
 
 - **Everything with the remote.** Once it's installed, every setting is in the launcher or in the Android screen it opens for you. No PC, no commands.
-- **Kind to OLED.** Black wherever it can be, and whatever is large and bright turns or moves, so nothing burns in.
 - **Sharp, or lighter.** On a 4K TV it draws at the TV's own resolution; **Settings › Home › Resolution** lowers it to 1440p or 1080p to make it lighter.
 - **Speaks your language.** It follows your TV's, in any of 13 languages.
 - **Keeps itself up to date.** A dot on the gear means a new version, and **Settings › About › Updates** installs it. It connects only to GitHub, once a day, to look for new versions of itself and of the icon pack, and you can turn that off there.
