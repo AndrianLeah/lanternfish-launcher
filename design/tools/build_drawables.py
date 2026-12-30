@@ -219,8 +219,8 @@ def marea_tile(marea_svg, js_text):
     )
 
 
-# The start's still: the launcher's name on black, bottom right, which Android shows while the process starts and the
-# start screen until the home is ready (marea/start-name.svg, exported with its text outlined from the States page of
+# The start's still: the launcher's name on black, bottom right, which the window shows while the launcher looks
+# for a crash to tell of and the start screen until the home is ready (marea/start-name.svg, exported with its text outlined from the States page of
 # design/lanternfish-launcher.figcraft). Its words are a drawable as large as they are: a vector drawn over the whole
 # screen would be cached at the screen's size. Its picture is 1920 x 1080 units, half as many dp: a TV's 960 x 540.
 SCREEN = (1920, 1080)
@@ -265,14 +265,14 @@ def start_name(name_svg):
 
 
 def start_window(box):
-    """What Android 11 shows while the launcher's process starts: black, with the name where the start screen draws
-    it, so the two look like one."""
+    """What the window shows while the launcher looks for a crash to tell of: black, with the name where the start screen
+    draws it, so the two look like one."""
     left, top, right, bottom = box
     width, height = SCREEN
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<!-- What Android 11 shows while the launcher's process starts: black, with the name where the start screen\n"
-        "     draws it, so the two look like one. Written by design/tools/build_drawables.py. -->\n"
+        "<!-- What the window shows while the launcher looks for a crash to tell of: black, with the name where the start\n"
+        "     screen draws it, so the two look like one. Written by design/tools/build_drawables.py. -->\n"
         '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '    <item android:drawable="@android:color/black" />\n'
         "    <item\n"

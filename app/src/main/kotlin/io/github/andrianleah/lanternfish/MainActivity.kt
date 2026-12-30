@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
     private var homePresses by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The manifest's theme is only for the window the system shows while the process starts.
+        // The manifest's theme is only for the time until the process has started.
         setTheme(DsR.style.Theme_Launcher)
         super.onCreate(savedInstanceState)
         // A launcher never finishes on Back. Screens that handle Back register after this callback,
@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
 
     /** What there may be to show before the launcher, in the plain window: its 4K layer may be what crashed. */
     private fun showBefore(isNew: Boolean) {
-        // Until it is known, the window looks as it does while the process starts.
+        // Until it is known, the window looks like the start's first frame.
         window.setBackgroundDrawableResource(R.drawable.start_window)
         fun go(afterPage: Boolean, screen: Screen? = null) {
             window.setBackgroundDrawableResource(android.R.color.black)
