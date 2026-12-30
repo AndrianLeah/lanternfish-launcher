@@ -4,7 +4,7 @@
 
 <h1 align="center">Lanternfish Launcher</h1>
 
-<p align="center"><strong>Your apps. Your home. Lit up.</strong><br>A free, open-source Android TV launcher made for OLED screens and the remote in your hand.</p>
+<p align="center"><strong>Your apps. Your home. Lit up.</strong><br>A free, open-source Android TV launcher made for the remote in your hand.</p>
 
 <p align="center">
   <a href="https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk"><strong>Download the APK</strong></a> ·
@@ -60,7 +60,6 @@ Choose a folder on the TV, and the screensaver dresses itself in the colours of 
 ## Made for the couch
 
 - **Everything with the remote.** Once it's installed, every setting is in the launcher or in the Android screen it opens for you. No PC, no commands.
-- **Kind to OLED.** Black wherever it can be, and whatever is large and bright turns or moves, so nothing burns in.
 - **Sharp, or lighter.** On a 4K TV it draws at the TV's own resolution; **Settings › Home › Resolution** lowers it to 1440p or 1080p to make it lighter.
 - **Speaks your language.** It follows your TV's, in any of 13 languages.
 - **Keeps itself up to date.** A dot on the gear means a new version, and **Settings › About › Updates** installs it. It connects only to GitHub, once a day, to look for new versions of itself and of the icon pack, and you can turn that off there.
@@ -72,6 +71,13 @@ You need Android TV 11 or later.
 1. [Download the APK](https://github.com/AndrianLeah/lanternfish-launcher/releases/latest/download/lanternfish-launcher.apk) and install it on the TV with an APK installer or `adb install -r lanternfish-launcher.apk`.
 2. Press Home and choose Lanternfish Launcher when Android TV asks which launcher to use.
 3. For the photo screensaver, copy photos to any folder on the TV and choose it in **Settings › Screensaver › Folder**. **Start after**, below it, takes you to Android's settings, where you choose Lanternfish Launcher as the screensaver and when it starts.
+
+## More for your TV
+
+Made by the same person, free and open source too:
+
+- **[Cathode](https://github.com/AndrianLeah/cathode)** is a video app with SmartTube's engine and an interface of its own, with comments and live chat beside the video.
+- **[Xtra TV](https://github.com/AndrianLeah/xtra-tv)** is a Twitch app made for the remote, with the chat beside the video or over it.
 
 ## Build it yourself
 
